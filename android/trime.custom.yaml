@@ -1,0 +1,43 @@
+# 同文 Trime 鍵盤：搜狗 26 鍵排法＋小鶴雙拼提示（12-01 使用者指定）
+# 每個字母鍵：中間大字＝字母，上方小字＝往上滑或長按出來的數字／符號，下方小字＝小鶴雙拼的韻母
+# 底排：符號／123／逗號（上滑句號）／空白／中英切換／Enter（打字中按＝送出英文）
+patch:
+  "preset_keyboards/default/name": 搜狗小鶴26鍵
+  "preset_keyboards/default/height": 55
+  "preset_keyboards/default/keys":
+    - {click: 'q', label: 'Q', label_symbol: '1', hint: 'iu', long_click: '1', swipe_up: '1'}
+    - {click: 'w', label: 'W', label_symbol: '2', hint: 'ei', long_click: '2', swipe_up: '2'}
+    - {click: 'e', label: 'E', label_symbol: '3', hint: 'e', long_click: '3', swipe_up: '3'}
+    - {click: 'r', label: 'R', label_symbol: '4', hint: 'uan', long_click: '4', swipe_up: '4'}
+    - {click: 't', label: 'T', label_symbol: '5', hint: 'ue', long_click: '5', swipe_up: '5'}
+    - {click: 'y', label: 'Y', label_symbol: '6', hint: 'un', long_click: '6', swipe_up: '6'}
+    - {click: 'u', label: 'U', label_symbol: '7', hint: 'sh', long_click: '7', swipe_up: '7'}
+    - {click: 'i', label: 'I', label_symbol: '8', hint: 'ch', long_click: '8', swipe_up: '8'}
+    - {click: 'o', label: 'O', label_symbol: '9', hint: 'uo', long_click: '9', swipe_up: '9'}
+    - {click: 'p', label: 'P', label_symbol: '0', hint: 'ie', long_click: '0', swipe_up: '0'}
+    - {width: 5}
+    - {click: 'a', label: 'A', label_symbol: '@', hint: 'a', long_click: '@', swipe_up: '@'}
+    - {click: 's', label: 'S', label_symbol: '*', hint: 'ong', long_click: '*', swipe_up: '*'}
+    - {click: 'd', label: 'D', label_symbol: '+', hint: 'ai', long_click: '+', swipe_up: '+'}
+    - {click: 'f', label: 'F', label_symbol: '-', hint: 'en', long_click: '-', swipe_up: '-'}
+    - {click: 'g', label: 'G', label_symbol: '=', hint: 'eng', long_click: '=', swipe_up: '='}
+    - {click: 'h', label: 'H', label_symbol: '/', hint: 'ang', long_click: '/', swipe_up: '/'}
+    - {click: 'j', label: 'J', label_symbol: '#', hint: 'an', long_click: '#', swipe_up: '#'}
+    - {click: 'k', label: 'K', label_symbol: '(', hint: 'ing', long_click: '(', swipe_up: '('}
+    - {click: 'l', label: 'L', label_symbol: ')', hint: 'iang', long_click: ')', swipe_up: ')'}
+    - {width: 5}
+    - {click: Shift_L, width: 15}
+    - {click: 'z', label: 'Z', label_symbol: '"', hint: 'ou', long_click: '"', swipe_up: '"'}
+    - {click: 'x', label: 'X', label_symbol: ':', hint: 'ua', long_click: ':', swipe_up: ':'}
+    - {click: 'c', label: 'C', label_symbol: '''', hint: 'ao', long_click: '''', swipe_up: ''''}
+    - {click: 'v', label: 'V', label_symbol: '_', hint: 'zh', long_click: '_', swipe_up: '_'}
+    - {click: 'b', label: 'B', label_symbol: ';', hint: 'in', long_click: ';', swipe_up: ';'}
+    - {click: 'n', label: 'N', label_symbol: '!', hint: 'iao', long_click: '!', swipe_up: '!'}
+    - {click: 'm', label: 'M', label_symbol: '?', hint: 'ian', long_click: '?', swipe_up: '?'}
+    - {click: BackSpace, width: 15}
+    - {click: Keyboard_symbols, width: 12.5}
+    - {click: Keyboard_number, width: 12.5}
+    - {click: ',', label_symbol: '。', long_click: '.', swipe_up: '.', width: 10}
+    - {click: space, width: 35}
+    - {click: Mode_switch, long_click: Menu, width: 15}
+    - {click: Return, composing: Return1, width: 15}

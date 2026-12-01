@@ -1,0 +1,51 @@
+# 小鶴雙拼（手機用）：跟全拼一樣的繁體、Enter、模糊音
+patch:
+  switches/@2/reset: 1
+  traditionalize/opencc_config: s2twp.json
+  # Enter 直接送出打的英文字母；選中文用空白鍵或點候選字
+  editor/bindings/Return: commit_raw_input
+  editor/bindings/KP_Enter: commit_raw_input
+  # 模糊拼音（12-01 使用者勾選），加在小鶴原本的拼寫規則前面
+  speller/algebra:
+    - 'derive/^([zcs])h/$1/'
+    - 'derive/^([zcs])([^h])/$1h$2/'
+    - 'derive/eng$/en/'
+    - 'derive/en$/eng/'
+    - 'derive/ing$/in/'
+    - 'derive/in$/ing/'
+    - 'derive/ang$/an/'
+    - 'derive/an$/ang/'
+    - 'derive/iang$/ian/'
+    - 'derive/ian$/iang/'
+    - 'derive/uang$/uan/'
+    - 'derive/uan$/uang/'
+    - 'erase/^xx$/'
+    - 'derive/^([jqxy])u$/$1v/'
+    - 'derive/^([aoe])([ioun])$/$1$1$2/'
+    - 'xform/^([aoe])(ng)?$/$1$1$2/'
+    - 'xform/iu$/Ⓠ/'
+    - 'xform/(.)ei$/$1Ⓦ/'
+    - 'xform/uan$/Ⓡ/'
+    - 'xform/[uv]e$/Ⓣ/'
+    - 'xform/un$/Ⓨ/'
+    - 'xform/^sh/Ⓤ/'
+    - 'xform/^ch/Ⓘ/'
+    - 'xform/^zh/Ⓥ/'
+    - 'xform/uo$/Ⓞ/'
+    - 'xform/ie$/Ⓟ/'
+    - 'xform/(.)i?ong$/$1Ⓢ/'
+    - 'xform/ing$|uai$/Ⓚ/'
+    - 'xform/(.)ai$/$1Ⓓ/'
+    - 'xform/(.)en$/$1Ⓕ/'
+    - 'xform/(.)eng$/$1Ⓖ/'
+    - 'xform/[iu]ang$/Ⓛ/'
+    - 'xform/(.)ang$/$1Ⓗ/'
+    - 'xform/ian$/Ⓜ/'
+    - 'xform/(.)an$/$1Ⓙ/'
+    - 'xform/(.)ou$/$1Ⓩ/'
+    - 'xform/[iu]a$/Ⓧ/'
+    - 'xform/iao$/Ⓝ/'
+    - 'xform/(.)ao$/$1Ⓒ/'
+    - 'xform/ui$/Ⓥ/'
+    - 'xform/in$/Ⓑ/'
+    - 'xlit/ⓆⓌⓇⓉⓎⓊⒾⓄⓅⓈⒹⒻⒼⒽⒿⓀⓁⓏⓍⒸⓋⒷⓃⓂ/qwrtyuiopsdfghjklzxcvbnm/'

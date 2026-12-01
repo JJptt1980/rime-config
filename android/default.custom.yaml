@@ -1,0 +1,6 @@
+# 手機用小鶴雙拼（12-01 使用者指定）；全拼留著備用
+patch:
+  schema_list:
+    - schema: double_pinyin_flypy
+    - schema: rime_ice
+  menu/page_size: 9
