@@ -21,6 +21,7 @@ patch:
   style/candidate_text_size: 22
   style/shadow_radius: 0.0
   style/keyboard_padding_bottom: 4
+  style/keyboard_height: 290          # 內建鎖 250，按鍵會被壓扁、小鶴提示跟字母疊在一起
   preset_color_schemes/default:
     name: 仿 iPhone
     author: rime-config
@@ -122,8 +123,8 @@ patch:
       - {click: 'm', label: 'M', hint: 'ian', swipe_up: '?'}
       - {width: 1}
       - {click: BackSpace, label: '⌫', width: 14, key_back_color: fn_back, hilited_key_back_color: key_back_color}
-      - {click: Keyboard_number, label: '123', long_click: Keyboard_symbols, width: 13, key_back_color: fn_back, hilited_key_back_color: key_back_color}
-      - {click: Mode_switch, long_click: Keyboard_symbols, width: 13, key_back_color: fn_back, hilited_key_back_color: key_back_color}
+      - {click: Keyboard_number, label: '123', label_symbol: ' ', long_click: Keyboard_symbols, width: 13, key_back_color: fn_back, hilited_key_back_color: key_back_color}
+      - {click: Mode_switch, label_symbol: ' ', long_click: Keyboard_symbols, width: 13, key_back_color: fn_back, hilited_key_back_color: key_back_color}
       - {click: space, label: '空格', swipe_up: ',', swipe_down: '.', swipe_left: Left, swipe_right: Right, width: 49}
       - {click: Return, label: '換行', composing: Return1, width: 25, key_back_color: fn_back, hilited_key_back_color: key_back_color}
   # 同文會依方案名稱自動挑鍵盤（不然會挑到內建 qwerty_），所以小鶴、全拼都指向同一套
