@@ -1,10 +1,90 @@
-# 同文 Trime 鍵盤：搜狗 26 鍵排法＋小鶴雙拼提示（12-01 使用者指定）
-# 每個字母鍵：中間大字＝字母，上方小字＝往上滑或長按出來的數字／符號，下方小字＝小鶴雙拼的韻母
-# 底排：符號／123／逗號（上滑句號）／空白／中英切換／Enter（打字中按＝送出英文）
+# 同文 Trime 鍵盤：iPhone 外觀＋小鶴雙拼提示＋搜狗式工具列（12-01 使用者勾選）
+# 字母鍵：中間＝字母，上方小字＝往上滑／長按出來的數字符號，下方小字＝小鶴韻母
+# 工具列（候選字那排，沒在打字時出現）：繁簡、剪貼簿、常用語（收藏夾）、語音（Google 語音輸入）、手寫（切到 vivo 輸入法）、收起鍵盤
 patch:
-  "preset_keyboards/default/name": 搜狗小鶴26鍵
-  "preset_keyboards/default/height": 55
-  "preset_keyboards/default/keys":
+  # ---- 字型：JJSans（使用者自己做的字，完整版）----
+  style/candidate_font: jjsans.ttf
+  style/comment_font: jjsans.ttf
+  style/key_font: jjsans.ttf
+  style/label_font: jjsans.ttf
+  style/latin_font: jjsans.ttf
+  style/preview_font: jjsans.ttf
+  style/symbol_font: jjsans.ttf
+  style/text_font: jjsans.ttf
+  # ---- iPhone 外觀 ----
+  style/round_corner: 6
+  style/horizontal_gap: 6
+  style/vertical_gap: 6
+  style/key_text_size: 20
+  style/symbol_text_size: 10
+  style/key_long_text_size: 16
+  style/candidate_text_size: 22
+  style/shadow_radius: 0.0
+  style/keyboard_padding_bottom: 4
+  preset_color_schemes/default:
+    name: 仿 iPhone
+    author: rime-config
+    back_color: 0xd1d4d9              # 候選列背景＝鍵盤底色
+    border_color: 0xd1d4d9
+    candidate_separator_color: 0xd1d4d9
+    candidate_text_color: 0x000000
+    comment_text_color: 0x6d6d72
+    hilited_back_color: 0x00000000
+    hilited_candidate_back_color: 0xffffff
+    hilited_candidate_text_color: 0x007aff   # 第一個候選字用 iPhone 藍
+    hilited_comment_text_color: 0x6d6d72
+    hilited_key_back_color: 0xacb3bc
+    hilited_key_symbol_color: 0x3c3c43
+    hilited_key_text_color: 0x000000
+    hilited_off_key_back_color: 0xffffff
+    hilited_off_key_text_color: 0x000000
+    hilited_on_key_back_color: 0xffffff
+    hilited_on_key_text_color: 0x000000
+    hilited_text_color: 0x000000
+    key_back_color: 0xffffff             # 字母鍵白色
+    key_border_color: 0x898a8d           # 鍵下緣淡淡陰影
+    key_symbol_color: 0x8e8e93           # 上下小字灰色
+    key_text_color: 0x000000
+    keyboard_back_color: 0xd1d4d9        # iPhone 鍵盤淺灰底
+    label_color: 0x8e8e93
+    off_key_back_color: 0xacb3bc
+    off_key_text_color: 0x000000
+    on_key_back_color: 0xffffff
+    on_key_text_color: 0x000000
+    preview_back_color: 0xffffff
+    preview_text_color: 0x000000
+    shadow_color: 0x00000000
+    text_color: 0x3c3c43
+    text_back_color: 0xd1d4d9
+    fn_back: 0xacb3bc                    # 功能鍵（Shift、退格、123、換行）深一點的灰
+  # ---- 工具列按鍵定義 ----
+  preset_keys/Trad_switch: {toggle: traditionalization, send: SWITCH_CHARSET, states: [簡, 繁]}
+  preset_keys/Phrase_window: {label: 常用語, send: FUNCTION, command: clipboard_window, option: '1'}
+  preset_keys/Clip_window: {label: 剪貼簿, send: FUNCTION, command: clipboard_window, option: '0'}
+  preset_keys/Voice_input: {label: 語音, send: VOICE_ASSIST}          # 同文內建：直接切到 Google 語音輸入，講完自動回來
+  preset_keys/Handwrite: {label: 手寫, send: LANGUAGE_SWITCH}        # 跳出輸入法選單，選 vivo 輸入法用手寫，寫完按地球鍵切回同文
+  tool_bar:
+    button_spacing: 8
+    back_style: "ic@arrow-left"
+    primary_button:
+      foreground: {style: "ic@cog", normal: candidate_text_color, padding: 10}
+      action: Settings
+    buttons:
+      - {foreground: {style: "ic@keyboard_close", normal: candidate_text_color, padding: 8}, action: Hide}
+      - {foreground: {style: "ic@microphone", normal: candidate_text_color, padding: 8}, action: Voice_input}
+      - {foreground: {style: "手寫", normal: candidate_text_color, font_size: 15}, action: Handwrite}
+      - {foreground: {style: "常用語", normal: candidate_text_color, font_size: 15}, action: Phrase_window}
+      - {foreground: {style: "ic@clipboard", normal: candidate_text_color, padding: 8}, action: Clip_window}
+      - {foreground: {option_styles: ["簡", "繁"], normal: candidate_text_color, font_size: 17}, action: Trad_switch}
+  # ---- 字母鍵盤 ----
+  "preset_keyboards/default": &kb
+    name: 仿iPhone小鶴
+    author: rime-config
+    width: 10
+    height: 58
+    ascii_mode: 0
+    lock: true
+    keys:
     - {click: 'q', label: 'Q', label_symbol: '1', hint: 'iu', long_click: '1', swipe_up: '1'}
     - {click: 'w', label: 'W', label_symbol: '2', hint: 'ei', long_click: '2', swipe_up: '2'}
     - {click: 'e', label: 'E', label_symbol: '3', hint: 'e', long_click: '3', swipe_up: '3'}
@@ -26,7 +106,8 @@ patch:
     - {click: 'k', label: 'K', label_symbol: '(', hint: 'ing', long_click: '(', swipe_up: '('}
     - {click: 'l', label: 'L', label_symbol: ')', hint: 'iang', long_click: ')', swipe_up: ')'}
     - {width: 5}
-    - {click: Shift_L, width: 15}
+    - {click: Shift_L, label: '⇧', width: 14, key_back_color: fn_back, hilited_key_back_color: key_back_color}
+    - {width: 1}
     - {click: 'z', label: 'Z', label_symbol: '"', hint: 'ou', long_click: '"', swipe_up: '"'}
     - {click: 'x', label: 'X', label_symbol: ':', hint: 'ua', long_click: ':', swipe_up: ':'}
     - {click: 'c', label: 'C', label_symbol: '''', hint: 'ao', long_click: '''', swipe_up: ''''}
@@ -34,10 +115,14 @@ patch:
     - {click: 'b', label: 'B', label_symbol: ';', hint: 'in', long_click: ';', swipe_up: ';'}
     - {click: 'n', label: 'N', label_symbol: '!', hint: 'iao', long_click: '!', swipe_up: '!'}
     - {click: 'm', label: 'M', label_symbol: '?', hint: 'ian', long_click: '?', swipe_up: '?'}
-    - {click: BackSpace, width: 15}
-    - {click: Keyboard_symbols, width: 12.5}
-    - {click: Keyboard_number, width: 12.5}
-    - {click: ',', label_symbol: '。', long_click: '.', swipe_up: '.', width: 10}
-    - {click: space, width: 35}
-    - {click: Mode_switch, long_click: Menu, width: 15}
-    - {click: Return, composing: Return1, width: 15}
+    - {width: 1}
+    - {click: BackSpace, label: '⌫', width: 14, key_back_color: fn_back, hilited_key_back_color: key_back_color}
+    - {click: Keyboard_number, label: '123', width: 13, key_back_color: fn_back, hilited_key_back_color: key_back_color}
+    - {click: Keyboard_symbols, label: '符', width: 11, key_back_color: fn_back, hilited_key_back_color: key_back_color}
+    - {click: ',', label: '，', label_symbol: '。', long_click: '.', swipe_up: '.', width: 10}
+    - {click: space, label: '空格', width: 36}
+    - {click: Mode_switch, long_click: Menu, width: 13, key_back_color: fn_back, hilited_key_back_color: key_back_color}
+    - {click: Return, label: '換行', composing: Return1, width: 17, key_back_color: fn_back, hilited_key_back_color: key_back_color}
+  # 同文會依方案名稱自動挑鍵盤（不然會挑到內建 qwerty_），所以小鶴、全拼都指向同一套
+  "preset_keyboards/double_pinyin_flypy": *kb
+  "preset_keyboards/rime_ice": *kb
