@@ -9,15 +9,15 @@ patch:
   style/font_face: "JJ Sans"
   style/label_font_face: "JJ Sans"
   style/comment_font_face: "JJ Sans"
-  style/font_point: 18
-  style/label_font_point: 14
-  style/comment_font_point: 13
+  style/font_point: 24
+  style/label_font_point: 18
+  style/comment_font_point: 17
   style/candidate_format: "[label] [candidate] [comment]"
   style/corner_radius: 10
   style/hilited_corner_radius: 6
-  style/border_height: 6
-  style/border_width: 10
-  style/line_spacing: 6
+  style/border_height: 8
+  style/border_width: 12
+  style/line_spacing: 8
   style/spacing: 8                     # 拼音列和候選列的距離
   style/shadow_size: 2
   style/translucency: false
