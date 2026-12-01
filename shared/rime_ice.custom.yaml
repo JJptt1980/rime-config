@@ -1,0 +1,7 @@
+# 使用者自訂：預設輸出台灣繁體（含台灣用詞）
+patch:
+  switches/@2/reset: 1
+  traditionalize/opencc_config: s2twp.json
+  # Enter 直接送出打的英文字母（打 alt 按 Enter 就是 alt），跟搜狗一樣；選中文用空白鍵或數字
+  editor/bindings/Return: commit_raw_input
+  editor/bindings/KP_Enter: commit_raw_input
