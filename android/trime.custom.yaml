@@ -21,8 +21,8 @@ patch:
   style/candidate_text_size: 22
   style/shadow_radius: 0.0
   style/keyboard_padding_bottom: 4
-  style/key_height: 46
-  style/keyboard_height: 230          # 評審團第 1 輪：鍵盤總高約佔螢幕 38%（原本 45% 太大）
+  style/key_height: 37
+  style/keyboard_height: 184          # 12-02 使用者：再縮 20%（原 230）
   preset_color_schemes/default:
     name: 仿 iPhone
     author: rime-config
@@ -88,7 +88,7 @@ patch:
     name: 仿iPhone小鶴B
     author: rime-config
     width: 10
-    height: 46
+    height: 37
     ascii_mode: 0
     lock: true
     key_symbol_offset_x: 14             # 第 2 輪：數字靠右上角
