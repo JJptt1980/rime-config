@@ -15,8 +15,8 @@ patch:
   style/round_corner: 8
   style/horizontal_gap: 4
   style/vertical_gap: 8
-  style/key_text_size: 22
-  style/symbol_text_size: 9
+  style/key_text_size: 23
+  style/symbol_text_size: 8
   style/key_long_text_size: 16
   style/candidate_text_size: 22
   style/shadow_radius: 0.0
@@ -72,7 +72,7 @@ patch:
     button_spacing: 6
     back_style: "ic@arrow-left"
     primary_button:
-      foreground: {option_styles: ["繁/簡", "繁/簡"], normal: 0xff000000, font_size: 18}
+      foreground: {option_styles: ["簡", "繁"], normal: 0xff000000, font_size: 18}
       action: Trad_switch
       long_press_action: Settings
     buttons:
@@ -91,7 +91,10 @@ patch:
     height: 46
     ascii_mode: 0
     lock: true
-    key_symbol_offset_x: 12
+    key_symbol_offset_x: 14             # 第 2 輪：數字靠右上角
+    key_symbol_offset_y: -2
+    key_text_offset_y: -4               # 第 2 輪：字母往上一點
+    key_hint_offset_y: 3                # 第 2 輪：小鶴提示往下貼鍵底，不跟字母疊
     keys:
       - {click: 'q', label: 'Q', label_symbol: '1', hint: 'iu', long_click: '1', swipe_up: '1'}
       - {click: 'w', label: 'W', label_symbol: '2', hint: 'ei', long_click: '2', swipe_up: '2'}
@@ -127,8 +130,12 @@ patch:
       - {click: BackSpace, label: '⌫', width: 14, key_back_color: fn_back, hilited_key_back_color: key_back_color}
       - {click: Keyboard_number, label: '123', label_symbol: ' ', long_click: Keyboard_symbols, width: 13, key_back_color: fn_back, hilited_key_back_color: key_back_color}
       - {click: Mode_switch, label_symbol: ' ', long_click: Keyboard_symbols, width: 13, key_back_color: fn_back, hilited_key_back_color: key_back_color}
-      - {click: space, label: ' ', swipe_up: ',', swipe_down: '.', swipe_left: Left, swipe_right: Right, width: 49}
+      - {click: space, label: '空格', swipe_up: ',', swipe_down: '.', swipe_left: Left, swipe_right: Right, width: 49}
       - {click: Return, label: '換行', composing: Return1, width: 25, key_back_color: fn_back, hilited_key_back_color: key_back_color}
   # 同文會依方案名稱自動挑鍵盤（不然會挑到內建 qwerty_），所以小鶴、全拼都指向同一套
   "preset_keyboards/double_pinyin_flypy": *kb
   "preset_keyboards/rime_ice": *kb
+  # 同文有時會記住或自動挑內建的 qwerty／qwerty_／qwerty0，一律也指向這套
+  "preset_keyboards/qwerty": *kb
+  "preset_keyboards/qwerty_": *kb
+  "preset_keyboards/qwerty0": *kb
