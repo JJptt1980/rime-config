@@ -22,7 +22,7 @@ patch:
   style/candidate_view_height: 32      # 工具列照搜狗比例
   style/comment_height: 4
   style/shadow_radius: 0.0
-  style/keyboard_padding_bottom: 2   # 12-09 使用者：底下留白太多，整體往下
+  style/keyboard_padding_bottom: 0   # 12-09 使用者：底下留白太多，整體往下
   style/key_height: 39
   style/keyboard_height: 255          # 12-09 加數字列、行距縮一半後
   preset_color_schemes/iphone_light:   # 舊的淺色，留著備用
