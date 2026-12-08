@@ -110,10 +110,10 @@ patch:
   preset_keys/Clip_window: {label: 剪貼簿, send: FUNCTION, command: clipboard_window, option: '0'}
   preset_keys/Voice_input: {label: 語音, send: VOICE_ASSIST}     # 同文內建：切到 Google 語音輸入，講完自動回來
   preset_keys/Handwrite: {label: 手寫, send: LANGUAGE_SWITCH}   # 跳出輸入法選單，選 vivo 輸入法手寫，寫完按地球鍵切回
-  # 工具列照 B 圖（12-01 使用者選）：左到右＝繁簡、剪貼簿、常用語、手寫、麥克風、收起，全黑
+  # 工具列（12-09 使用者）：左到右＝剪貼簿、常用語、麥克風、繁簡、收起；拿掉筆（跳輸入法選單），X200 左下角就有
   # 同文的 buttons 是「從右往左」排，最左邊的繁簡放 primary_button
   tool_bar:
-    button_spacing: 29                # 工具列圖示照搜狗平均分開
+    button_spacing: 45                # 工具列圖示照搜狗平均分開
     back_style: "ic@arrow-left"
     primary_button:
       foreground: {style: "ic@clipboard_outline", normal: tool_fg, padding: 8}
@@ -123,7 +123,6 @@ patch:
       - {foreground: {style: "ic@keyboard_close", normal: tool_fg, padding: 8}, action: Hide}
       - {foreground: {option_styles: ["簡", "繁"], normal: tool_fg, font_size: 20}, action: Trad_switch}
       - {foreground: {style: "ic@microphone", normal: tool_fg, padding: 8}, action: Voice_input}
-      - {foreground: {style: "ic@pen", normal: tool_fg, padding: 8}, action: Handwrite}
       - {foreground: {style: "ic@comment_text_outline", normal: tool_fg, padding: 8}, action: Phrase_window}   # 12-09 使用者：常用語改符號（文字會被拉長）
   # ---- 字母鍵盤（照 B 圖）----
   # 第一排右上角灰色小數字；每個字母正下方灰色小鶴韻母；第二、三排往上滑出符號（不顯示，保持乾淨）
