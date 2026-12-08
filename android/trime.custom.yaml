@@ -19,7 +19,7 @@ patch:
   style/symbol_text_size: 10           # 12-08 使用者：小鶴提示太小看不清
   style/key_long_text_size: 16
   style/candidate_text_size: 22
-  style/candidate_view_height: 30      # 12-08 使用者：工具列那排太高（原 28＋12）
+  style/candidate_view_height: 28      # 12-08 使用者：工具列那排太高（原 28＋12）
   style/comment_height: 4
   style/shadow_radius: 0.0
   style/keyboard_padding_bottom: 4
@@ -74,15 +74,15 @@ patch:
     button_spacing: 6
     back_style: "ic@arrow-left"
     primary_button:
-      foreground: {option_styles: ["簡", "繁"], normal: 0xff000000, font_size: 18}
+      foreground: {option_styles: ["簡", "繁"], normal: 0xff000000, font_size: 15}
       action: Trad_switch
       long_press_action: Settings
     buttons:
-      - {foreground: {style: "ic@keyboard_close", normal: 0xff000000, padding: 8}, action: Hide}
-      - {foreground: {style: "ic@microphone", normal: 0xff000000, padding: 8}, action: Voice_input}
-      - {foreground: {style: "ic@pen", normal: 0xff000000, padding: 8}, action: Handwrite}
-      - {foreground: {style: "常用語", normal: 0xff000000, font_size: 15}, action: Phrase_window}
-      - {foreground: {style: "ic@clipboard_outline", normal: 0xff000000, padding: 8}, action: Clip_window}
+      - {foreground: {style: "ic@keyboard_close", normal: 0xff000000, padding: 10}, action: Hide}
+      - {foreground: {style: "ic@microphone", normal: 0xff000000, padding: 10}, action: Voice_input}
+      - {foreground: {style: "ic@pen", normal: 0xff000000, padding: 10}, action: Handwrite}
+      - {foreground: {style: "常用語", normal: 0xff000000, font_size: 13}, action: Phrase_window}
+      - {foreground: {style: "ic@clipboard_outline", normal: 0xff000000, padding: 10}, action: Clip_window}
   # ---- 字母鍵盤（照 B 圖）----
   # 第一排右上角灰色小數字；每個字母正下方灰色小鶴韻母；第二、三排往上滑出符號（不顯示，保持乾淨）
   # 底排：123（長按＝符號）｜中英（長按＝符號）｜空格（上滑＝逗號、下滑＝句號、左右滑＝移游標）｜換行
@@ -119,7 +119,7 @@ patch:
       - {click: 'k', label: 'K', hint: 'ing', swipe_up: '('}
       - {click: 'l', label: 'L', hint: 'iang', swipe_up: ')'}
       - {width: 5}
-      - {click: Shift_L, label: '⇧', width: 14, key_back_color: fn_back, hilited_key_back_color: key_back_color}
+      - {key_text_offset_y: -1, click: Shift_L, label: '⇧', width: 14, key_back_color: fn_back, hilited_key_back_color: key_back_color}
       - {width: 1}
       - {click: 'z', label: 'Z', hint: 'ou', swipe_up: '"'}
       - {click: 'x', label: 'X', hint: 'ua', swipe_up: ':'}
@@ -129,11 +129,11 @@ patch:
       - {click: 'n', label: 'N', hint: 'iao', swipe_up: '!'}
       - {click: 'm', label: 'M', hint: 'ian', swipe_up: '?'}
       - {width: 1}
-      - {click: BackSpace, label: '⌫', width: 14, key_back_color: fn_back, hilited_key_back_color: key_back_color}
-      - {click: Keyboard_number, label: '123', label_symbol: ' ', long_click: Keyboard_symbols, width: 13, key_back_color: fn_back, hilited_key_back_color: key_back_color}
-      - {click: Mode_switch, label_symbol: ' ', long_click: Keyboard_symbols, width: 13, key_back_color: fn_back, hilited_key_back_color: key_back_color}
-      - {click: space, label: '空格', key_text_size: 16, swipe_up: ',', swipe_down: '.', swipe_left: Left, swipe_right: Right, width: 49}
-      - {click: Return, label: '換行', composing: Return1, width: 25, key_back_color: fn_back, hilited_key_back_color: key_back_color}
+      - {key_text_offset_y: -1, click: BackSpace, label: '⌫', width: 14, key_back_color: fn_back, hilited_key_back_color: key_back_color}
+      - {key_text_offset_y: -1, click: Keyboard_number, label: '123', label_symbol: ' ', long_click: Keyboard_symbols, width: 13, key_back_color: fn_back, hilited_key_back_color: key_back_color}
+      - {key_text_offset_y: -1, click: Mode_switch, label_symbol: ' ', long_click: Keyboard_symbols, width: 13, key_back_color: fn_back, hilited_key_back_color: key_back_color}
+      - {key_text_offset_y: -1, click: space, label: '空格', key_text_size: 16, swipe_up: ',', swipe_down: '.', swipe_left: Left, swipe_right: Right, width: 49}
+      - {key_text_offset_y: -1, click: Return, label: '換行', composing: Return1, width: 25, key_back_color: fn_back, hilited_key_back_color: key_back_color}
   # 同文會依方案名稱自動挑鍵盤（不然會挑到內建 qwerty_），所以小鶴、全拼都指向同一套
   "preset_keyboards/double_pinyin_flypy": *kb
   "preset_keyboards/rime_ice": *kb
