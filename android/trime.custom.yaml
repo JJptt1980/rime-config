@@ -13,19 +13,19 @@ patch:
   style/text_font: jjsans.ttf
   # ---- iPhone 外觀 ----
   style/round_corner: 8
-  style/horizontal_gap: 4
-  style/vertical_gap: 6
-  style/key_text_size: 16             # 12-08 對照搜狗：字母小一點，讓出空間給提示
-  style/symbol_text_size: 10           # 12-08 使用者：小鶴提示太小看不清
-  style/key_long_text_size: 16
+  style/horizontal_gap: 3
+  style/vertical_gap: 8
+  style/key_text_size: 18             # 12-08 使用者：改成跟搜狗一模一樣（照 X200 搜狗截圖量）
+  style/symbol_text_size: 9           # 上方聲母、下方韻母
+  style/key_long_text_size: 16        # 符、123、分詞
   style/candidate_text_size: 22
-  style/candidate_view_height: 28      # 12-08 使用者：工具列那排太高（原 28＋12）
+  style/candidate_view_height: 32      # 工具列照搜狗比例
   style/comment_height: 4
   style/shadow_radius: 0.0
-  style/keyboard_padding_bottom: 4
-  style/key_height: 37
-  style/keyboard_height: 184          # 12-02 使用者：再縮 20%（原 230）
-  preset_color_schemes/default:
+  style/keyboard_padding_bottom: 15
+  style/key_height: 41
+  style/keyboard_height: 235          # 12-08 照搜狗高度
+  preset_color_schemes/iphone_light:   # 舊的淺色，留著備用
     name: 仿 iPhone
     author: rime-config
     back_color: 0xd1d5db              # 候選列背景＝鍵盤底色
@@ -61,8 +61,46 @@ patch:
     text_color: 0x3c3c43
     text_back_color: 0xd1d4d9
     fn_back: 0xaeb4bc                    # 功能鍵（Shift、退格、123、換行）柔和的灰（評審團：#AEB4BC）
+    tool_fg: 0xff000000
+  preset_color_schemes/default:       # 12-08 使用者：跟 X200 搜狗一模一樣（深色）
+    name: 仿搜狗深色
+    author: rime-config
+    back_color: 0x393a40              # 工具列（照 X200 搜狗截圖取色）
+    border_color: 0x393a40
+    candidate_separator_color: 0x393a40
+    candidate_text_color: 0xffffff
+    comment_text_color: 0xa0a0a5
+    hilited_back_color: 0x00000000
+    hilited_candidate_back_color: 0x48494e
+    hilited_candidate_text_color: 0xd09474
+    hilited_comment_text_color: 0xa0a0a5
+    hilited_key_back_color: 0x48494e
+    hilited_key_symbol_color: 0xd09474
+    hilited_key_text_color: 0xffffff
+    hilited_off_key_back_color: 0x232428
+    hilited_off_key_text_color: 0xffffff
+    hilited_on_key_back_color: 0x232428
+    hilited_on_key_text_color: 0xffffff
+    hilited_text_color: 0xffffff
+    key_back_color: 0x232428             # 鍵：接近黑
+    key_border_color: 0x1a1b1f
+    key_symbol_color: 0xd09474           # 上方聲母：搜狗橘
+    key_text_color: 0xffffff
+    keyboard_back_color: 0x5f6165        # 鍵盤底：灰
+    label_color: 0xa0a0a5
+    off_key_back_color: 0x232428
+    off_key_text_color: 0xffffff
+    on_key_back_color: 0x232428
+    on_key_text_color: 0xffffff
+    preview_back_color: 0x48494e
+    preview_text_color: 0xffffff
+    shadow_color: 0x00000000
+    text_color: 0xffffff
+    text_back_color: 0x393a40
+    fn_back: 0x232428                    # 搜狗功能鍵跟字母鍵同色
+    tool_fg: 0xffe7e6e9
   # ---- 工具列按鍵定義 ----
-  preset_keys/Mode_switch: {toggle: ascii_mode, send: SWITCH_CHARSET, states: [中英, 中英]}   # 評審團：「中文」會被誤會成只能打中文
+  preset_keys/Mode_switch: {toggle: ascii_mode, send: SWITCH_CHARSET, states: [中/英, 中/英]}   # 評審團：「中文」會被誤會成只能打中文
   preset_keys/Trad_switch: {toggle: traditionalization, send: SWITCH_CHARSET, states: [簡, 繁]}
   preset_keys/Phrase_window: {label: 常用語, send: FUNCTION, command: clipboard_window, option: '1'}
   preset_keys/Clip_window: {label: 剪貼簿, send: FUNCTION, command: clipboard_window, option: '0'}
@@ -71,69 +109,73 @@ patch:
   # 工具列照 B 圖（12-01 使用者選）：左到右＝繁簡、剪貼簿、常用語、手寫、麥克風、收起，全黑
   # 同文的 buttons 是「從右往左」排，最左邊的繁簡放 primary_button
   tool_bar:
-    button_spacing: 6
+    button_spacing: 26                # 工具列圖示照搜狗平均分開
     back_style: "ic@arrow-left"
     primary_button:
-      foreground: {option_styles: ["簡", "繁"], normal: 0xff000000, font_size: 15}
-      action: Trad_switch
+      foreground: {style: "ic@clipboard_outline", normal: tool_fg, padding: 8}
+      action: Clip_window
       long_press_action: Settings
     buttons:
-      - {foreground: {style: "ic@keyboard_close", normal: 0xff000000, padding: 10}, action: Hide}
-      - {foreground: {style: "ic@microphone", normal: 0xff000000, padding: 10}, action: Voice_input}
-      - {foreground: {style: "ic@pen", normal: 0xff000000, padding: 10}, action: Handwrite}
-      - {foreground: {style: "常用語", normal: 0xff000000, font_size: 13}, action: Phrase_window}
-      - {foreground: {style: "ic@clipboard_outline", normal: 0xff000000, padding: 10}, action: Clip_window}
+      - {foreground: {style: "ic@keyboard_close", normal: tool_fg, padding: 8}, action: Hide}
+      - {foreground: {option_styles: ["簡", "繁"], normal: tool_fg, font_size: 20}, action: Trad_switch}
+      - {foreground: {style: "ic@microphone", normal: tool_fg, padding: 8}, action: Voice_input}
+      - {foreground: {style: "ic@pen", normal: tool_fg, padding: 8}, action: Handwrite}
+      - {foreground: {style: "常用語", normal: tool_fg, font_size: 15}, action: Phrase_window}
   # ---- 字母鍵盤（照 B 圖）----
   # 第一排右上角灰色小數字；每個字母正下方灰色小鶴韻母；第二、三排往上滑出符號（不顯示，保持乾淨）
   # 底排：123（長按＝符號）｜中英（長按＝符號）｜空格（上滑＝逗號、下滑＝句號、左右滑＝移游標）｜換行
+  # 12-08 使用者：照 X200 搜狗截圖「一模一樣」：小寫大字母、上方橘色聲母、下方韻母、第三排分詞／Delete、底排 符 123 ， 雙拼 。 中英 ↵
   "preset_keyboards/default": &kb
-    name: 仿iPhone小鶴B
+    name: 仿搜狗小鶴
     author: rime-config
     width: 10
-    height: 37
+    height: 41
     ascii_mode: 0
     lock: true
-    key_symbol_offset_x: 14             # 第 2 輪：數字靠右上角
-    key_symbol_offset_y: -2
-    key_text_offset_y: -6               # 12-08 對照搜狗量過：字母上、韻母下，不重疊
-    key_hint_offset_y: 4                # 12-08 韻母放大後往下，跟字母留空隙
+    key_symbol_offset_x: 0              # 聲母在正上方
+    key_symbol_offset_y: -9
+    key_text_offset_y: 0
+    key_hint_offset_y: 6
     keys:
-      - {click: 'q', label: 'Q', label_symbol: '1', hint: 'iu', long_click: '1', swipe_up: '1'}
-      - {click: 'w', label: 'W', label_symbol: '2', hint: 'ei', long_click: '2', swipe_up: '2'}
-      - {click: 'e', label: 'E', label_symbol: '3', hint: 'e', long_click: '3', swipe_up: '3'}
-      - {click: 'r', label: 'R', label_symbol: '4', hint: 'uan', long_click: '4', swipe_up: '4'}
-      - {click: 't', label: 'T', label_symbol: '5', hint: 'ue', long_click: '5', swipe_up: '5'}
-      - {click: 'y', label: 'Y', label_symbol: '6', hint: 'un', long_click: '6', swipe_up: '6'}
-      - {click: 'u', label: 'U', label_symbol: '7', hint: 'sh', long_click: '7', swipe_up: '7'}
-      - {click: 'i', label: 'I', label_symbol: '8', hint: 'ch', long_click: '8', swipe_up: '8'}
-      - {click: 'o', label: 'O', label_symbol: '9', hint: 'uo', long_click: '9', swipe_up: '9'}
-      - {click: 'p', label: 'P', label_symbol: '0', hint: 'ie', long_click: '0', swipe_up: '0'}
+      - {click: 'q', label: 'q', label_symbol: 'q', hint: 'iu', long_click: '1', swipe_up: '1'}
+      - {click: 'w', label: 'w', label_symbol: 'w', hint: 'ei', long_click: '2', swipe_up: '2'}
+      - {click: 'e', label: 'e', label_symbol: ' ', hint: 'e', long_click: '3', swipe_up: '3'}
+      - {click: 'r', label: 'r', label_symbol: 'r', hint: 'uan van', symbol_text_size: 7, long_click: '4', swipe_up: '4'}
+      - {click: 't', label: 't', label_symbol: 't', hint: 'ue ve', symbol_text_size: 7, long_click: '5', swipe_up: '5'}
+      - {click: 'y', label: 'y', label_symbol: 'y', hint: 'un vn', symbol_text_size: 7, long_click: '6', swipe_up: '6'}
+      - {click: 'u', label: 'u', label_symbol: 'sh', hint: 'u', long_click: '7', swipe_up: '7'}
+      - {click: 'i', label: 'i', label_symbol: 'ch', hint: 'i', long_click: '8', swipe_up: '8'}
+      - {click: 'o', label: 'o', label_symbol: ' ', hint: 'o uo', symbol_text_size: 7, long_click: '9', swipe_up: '9'}
+      - {click: 'p', label: 'p', label_symbol: 'p', hint: 'ie', long_click: '0', swipe_up: '0'}
       - {width: 5}
-      - {click: 'a', label: 'A', hint: 'a', swipe_up: '@'}
-      - {click: 's', label: 'S', hint: 'ong', swipe_up: '*'}
-      - {click: 'd', label: 'D', hint: 'ai', swipe_up: '+'}
-      - {click: 'f', label: 'F', hint: 'en', swipe_up: '-'}
-      - {click: 'g', label: 'G', hint: 'eng', swipe_up: '='}
-      - {click: 'h', label: 'H', hint: 'ang', swipe_up: '/'}
-      - {click: 'j', label: 'J', hint: 'an', swipe_up: '#'}
-      - {click: 'k', label: 'K', hint: 'ing', swipe_up: '('}
-      - {click: 'l', label: 'L', hint: 'iang', swipe_up: ')'}
+      - {click: 'a', label: 'a', label_symbol: ' ', hint: 'a', swipe_up: '@'}
+      - {click: 's', label: 's', label_symbol: 's', hint: 'ong iong', symbol_text_size: 6, swipe_up: '*'}
+      - {click: 'd', label: 'd', label_symbol: 'd', hint: 'ai', swipe_up: '+'}
+      - {click: 'f', label: 'f', label_symbol: 'f', hint: 'en', swipe_up: '-'}
+      - {click: 'g', label: 'g', label_symbol: 'g', hint: 'eng', swipe_up: '='}
+      - {click: 'h', label: 'h', label_symbol: 'h', hint: 'ang', swipe_up: '/'}
+      - {click: 'j', label: 'j', label_symbol: 'j', hint: 'an', swipe_up: '#'}
+      - {click: 'k', label: 'k', label_symbol: 'k', hint: 'uai ing', symbol_text_size: 7, swipe_up: '('}
+      - {click: 'l', label: 'l', label_symbol: 'l', hint: 'iang uang', symbol_text_size: 6, swipe_up: ')'}
       - {width: 5}
-      - {key_text_offset_y: -1, click: Shift_L, label: '⇧', width: 14, key_back_color: fn_back, hilited_key_back_color: key_back_color}
+      - {click: "'", label: '分詞', label_symbol: ' ', long_click: Shift_L, width: 14, key_back_color: fn_back}
       - {width: 1}
-      - {click: 'z', label: 'Z', hint: 'ou', swipe_up: '"'}
-      - {click: 'x', label: 'X', hint: 'ua', swipe_up: ':'}
-      - {click: 'c', label: 'C', hint: 'ao', swipe_up: ''''}
-      - {click: 'v', label: 'V', hint: 'zh', swipe_up: '_'}
-      - {click: 'b', label: 'B', hint: 'in', swipe_up: ';'}
-      - {click: 'n', label: 'N', hint: 'iao', swipe_up: '!'}
-      - {click: 'm', label: 'M', hint: 'ian', swipe_up: '?'}
+      - {click: 'z', label: 'z', label_symbol: 'z', hint: 'ou', swipe_up: '"'}
+      - {click: 'x', label: 'x', label_symbol: 'x', hint: 'ia ua', swipe_up: ':'}
+      - {click: 'c', label: 'c', label_symbol: 'c', hint: 'ao', swipe_up: ''''}
+      - {click: 'v', label: 'v', label_symbol: 'zh', hint: 'ui v', swipe_up: '_'}
+      - {click: 'b', label: 'b', label_symbol: 'b', hint: 'in', swipe_up: ';'}
+      - {click: 'n', label: 'n', label_symbol: 'n', hint: 'iao', swipe_up: '!'}
+      - {click: 'm', label: 'm', label_symbol: 'm', hint: 'ian', swipe_up: '?'}
       - {width: 1}
-      - {key_text_offset_y: -1, click: BackSpace, label: '⌫', width: 14, key_back_color: fn_back, hilited_key_back_color: key_back_color}
-      - {key_text_offset_y: -1, click: Keyboard_number, label: '123', label_symbol: ' ', long_click: Keyboard_symbols, width: 13, key_back_color: fn_back, hilited_key_back_color: key_back_color}
-      - {key_text_offset_y: -1, click: Mode_switch, label_symbol: ' ', long_click: Keyboard_symbols, width: 13, key_back_color: fn_back, hilited_key_back_color: key_back_color}
-      - {key_text_offset_y: -1, click: space, label: '空格', key_text_size: 16, swipe_up: ',', swipe_down: '.', swipe_left: Left, swipe_right: Right, width: 49}
-      - {key_text_offset_y: -1, click: Return, label: '換行', composing: Return1, width: 25, key_back_color: fn_back, hilited_key_back_color: key_back_color}
+      - {click: BackSpace, label: 'Delete', label_symbol: '⌫', key_text_size: 11, key_symbol_offset_x: 12, key_symbol_offset_y: -6, key_text_offset_y: 3, width: 14, key_back_color: fn_back}
+      - {click: Keyboard_symbols, label: '符', label_symbol: ' ', width: 15, key_back_color: fn_back}
+      - {click: Keyboard_number, label: '123', label_symbol: ' ', long_click: Keyboard_symbols, width: 12, key_back_color: fn_back}
+      - {click: ',', label: '，', label_symbol: ' ', width: 10, key_back_color: fn_back}
+      - {click: space, label: ' ', label_symbol: ' ', hint: '雙拼', long_click: Voice_input, swipe_left: Left, swipe_right: Right, width: 26}
+      - {click: '.', label: '。', label_symbol: ' ', width: 10, key_back_color: fn_back}
+      - {click: Mode_switch, label_symbol: ' ', key_text_size: 14, long_click: Keyboard_symbols, width: 12, key_back_color: fn_back}
+      - {click: Return, label: '↵', label_symbol: ' ', key_text_size: 28, composing: Return1, width: 15, key_back_color: fn_back}
   # 同文會依方案名稱自動挑鍵盤（不然會挑到內建 qwerty_），所以小鶴、全拼都指向同一套
   "preset_keyboards/double_pinyin_flypy": *kb
   "preset_keyboards/rime_ice": *kb
