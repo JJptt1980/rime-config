@@ -23,7 +23,7 @@ patch:
   style/comment_height: 4
   style/shadow_radius: 0.0
   style/keyboard_padding_bottom: 15
-  style/key_height: 41
+  style/key_height: 39
   style/keyboard_height: 235          # 12-08 照搜狗高度
   preset_color_schemes/iphone_light:   # 舊的淺色，留著備用
     name: 仿 iPhone
@@ -109,7 +109,7 @@ patch:
   # 工具列照 B 圖（12-01 使用者選）：左到右＝繁簡、剪貼簿、常用語、手寫、麥克風、收起，全黑
   # 同文的 buttons 是「從右往左」排，最左邊的繁簡放 primary_button
   tool_bar:
-    button_spacing: 26                # 工具列圖示照搜狗平均分開
+    button_spacing: 29                # 工具列圖示照搜狗平均分開
     back_style: "ic@arrow-left"
     primary_button:
       foreground: {style: "ic@clipboard_outline", normal: tool_fg, padding: 8}
@@ -120,7 +120,7 @@ patch:
       - {foreground: {option_styles: ["簡", "繁"], normal: tool_fg, font_size: 20}, action: Trad_switch}
       - {foreground: {style: "ic@microphone", normal: tool_fg, padding: 8}, action: Voice_input}
       - {foreground: {style: "ic@pen", normal: tool_fg, padding: 8}, action: Handwrite}
-      - {foreground: {style: "常用語", normal: tool_fg, font_size: 15}, action: Phrase_window}
+      - {foreground: {style: "ic@comment_text_outline", normal: tool_fg, padding: 8}, action: Phrase_window}   # 12-09 使用者：常用語改符號（文字會被拉長）
   # ---- 字母鍵盤（照 B 圖）----
   # 第一排右上角灰色小數字；每個字母正下方灰色小鶴韻母；第二、三排往上滑出符號（不顯示，保持乾淨）
   # 底排：123（長按＝符號）｜中英（長按＝符號）｜空格（上滑＝逗號、下滑＝句號、左右滑＝移游標）｜換行
@@ -129,34 +129,34 @@ patch:
     name: 仿搜狗小鶴
     author: rime-config
     width: 10
-    height: 41
+    height: 39
     ascii_mode: 0
     lock: true
     key_symbol_offset_x: 0              # 聲母在正上方
-    key_symbol_offset_y: -9
-    key_text_offset_y: 0
-    key_hint_offset_y: 6
+    key_symbol_offset_y: -5
+    key_text_offset_y: -1
+    key_hint_offset_y: 3
     keys:
       - {click: 'q', label: 'q', label_symbol: 'q', hint: 'iu', long_click: '1', swipe_up: '1'}
       - {click: 'w', label: 'w', label_symbol: 'w', hint: 'ei', long_click: '2', swipe_up: '2'}
       - {click: 'e', label: 'e', label_symbol: ' ', hint: 'e', long_click: '3', swipe_up: '3'}
-      - {click: 'r', label: 'r', label_symbol: 'r', hint: 'uan van', symbol_text_size: 7, long_click: '4', swipe_up: '4'}
-      - {click: 't', label: 't', label_symbol: 't', hint: 'ue ve', symbol_text_size: 7, long_click: '5', swipe_up: '5'}
-      - {click: 'y', label: 'y', label_symbol: 'y', hint: 'un vn', symbol_text_size: 7, long_click: '6', swipe_up: '6'}
+      - {click: 'r', label: 'r', label_symbol: 'r', hint: 'uan van', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 1, long_click: '4', swipe_up: '4'}
+      - {click: 't', label: 't', label_symbol: 't', hint: 'ue ve', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 1, long_click: '5', swipe_up: '5'}
+      - {click: 'y', label: 'y', label_symbol: 'y', hint: 'un vn', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 1, long_click: '6', swipe_up: '6'}
       - {click: 'u', label: 'u', label_symbol: 'sh', hint: 'u', long_click: '7', swipe_up: '7'}
       - {click: 'i', label: 'i', label_symbol: 'ch', hint: 'i', long_click: '8', swipe_up: '8'}
-      - {click: 'o', label: 'o', label_symbol: ' ', hint: 'o uo', symbol_text_size: 7, long_click: '9', swipe_up: '9'}
+      - {click: 'o', label: 'o', label_symbol: ' ', hint: 'o uo', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 1, long_click: '9', swipe_up: '9'}
       - {click: 'p', label: 'p', label_symbol: 'p', hint: 'ie', long_click: '0', swipe_up: '0'}
       - {width: 5}
       - {click: 'a', label: 'a', label_symbol: ' ', hint: 'a', swipe_up: '@'}
-      - {click: 's', label: 's', label_symbol: 's', hint: 'ong iong', symbol_text_size: 6, swipe_up: '*'}
+      - {click: 's', label: 's', label_symbol: 's', hint: 'ong iong', symbol_text_size: 6, key_symbol_offset_y: -3, key_hint_offset_y: 1, swipe_up: '*'}
       - {click: 'd', label: 'd', label_symbol: 'd', hint: 'ai', swipe_up: '+'}
       - {click: 'f', label: 'f', label_symbol: 'f', hint: 'en', swipe_up: '-'}
       - {click: 'g', label: 'g', label_symbol: 'g', hint: 'eng', swipe_up: '='}
       - {click: 'h', label: 'h', label_symbol: 'h', hint: 'ang', swipe_up: '/'}
       - {click: 'j', label: 'j', label_symbol: 'j', hint: 'an', swipe_up: '#'}
-      - {click: 'k', label: 'k', label_symbol: 'k', hint: 'uai ing', symbol_text_size: 7, swipe_up: '('}
-      - {click: 'l', label: 'l', label_symbol: 'l', hint: 'iang uang', symbol_text_size: 6, swipe_up: ')'}
+      - {click: 'k', label: 'k', label_symbol: 'k', hint: 'uai ing', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 1, swipe_up: '('}
+      - {click: 'l', label: 'l', label_symbol: 'l', hint: 'iang uang', symbol_text_size: 6, key_symbol_offset_y: -3, key_hint_offset_y: 1, swipe_up: ')'}
       - {width: 5}
       - {click: "'", label: '分詞', label_symbol: ' ', long_click: Shift_L, width: 14, key_back_color: fn_back}
       - {width: 1}
