@@ -102,6 +102,10 @@ patch:
   # ---- 工具列按鍵定義 ----
   preset_keys/Mode_switch: {toggle: ascii_mode, send: SWITCH_CHARSET, states: [中/英, 中/英]}   # 評審團：「中文」會被誤會成只能打中文
   preset_keys/Trad_switch: {toggle: traditionalization, send: SWITCH_CHARSET, states: [簡, 繁]}
+  preset_keys/Num_del: {label: Delete, send: BackSpace, repeatable: true}   # 數字鍵盤用（直接寫 label 會被蓋掉）
+  preset_keys/Num_sym: {label: 符, send: Eisu_toggle, select: symbols}
+  preset_keys/Num_space: {label: '␣', send: space}
+  preset_keys/Num_ret: {label: '↵', send: Return}
   preset_keys/Phrase_window: {label: 常用語, send: FUNCTION, command: clipboard_window, option: '1'}
   preset_keys/Clip_window: {label: 剪貼簿, send: FUNCTION, command: clipboard_window, option: '0'}
   preset_keys/Voice_input: {label: 語音, send: VOICE_ASSIST}     # 同文內建：切到 Google 語音輸入，講完自動回來
@@ -186,6 +190,35 @@ patch:
       - {click: '.', label: '。', label_symbol: ' ', width: 10, key_back_color: fn_back}
       - {click: Mode_switch, label_symbol: ' ', key_text_size: 14, long_click: Keyboard_symbols, width: 12, key_back_color: fn_back}
       - {click: Return, label: '↵', label_symbol: ' ', key_text_size: 28, composing: Return1, width: 15, key_back_color: fn_back}
+  # 12-09 使用者：按 123 後的數字鍵盤照 X200 搜狗截圖（左欄符號、中間九宮格、右欄 Delete . @、底排 符 返回 0 空白 ↵）
+  "preset_keyboards/number":
+    name: 仿搜狗數字
+    author: rime-config
+    width: 22
+    height: 46
+    lock: false
+    key_text_size: 24
+    keys:
+      - {click: '/', label: '/', label_symbol: ' ', long_click: '%', width: 17, key_back_color: fn_back}
+      - {click: '1', label: '1'}
+      - {click: '2', label: '2'}
+      - {click: '3', label: '3'}
+      - {click: Num_del, label_symbol: '⌫', key_text_size: 11, key_symbol_offset_x: 12, key_symbol_offset_y: -6, key_text_offset_y: 3, width: 17, key_back_color: fn_back}
+      - {click: '-', label: '-', label_symbol: ' ', long_click: '_', width: 17, key_back_color: fn_back}
+      - {click: '4', label: '4'}
+      - {click: '5', label: '5'}
+      - {click: '6', label: '6'}
+      - {click: '.', label: '.', width: 17, key_back_color: fn_back}
+      - {click: '+', label: '+', label_symbol: ' ', long_click: '*', width: 17, key_back_color: fn_back}
+      - {click: '7', label: '7'}
+      - {click: '8', label: '8'}
+      - {click: '9', label: '9'}
+      - {click: '@', label: '@', width: 17, key_back_color: fn_back}
+      - {click: Num_sym, width: 17, key_back_color: fn_back}
+      - {click: Keyboard_default, label: '返回', key_text_size: 18}
+      - {click: '0', label: '0', key_text_size: 28}
+      - {click: Num_space}
+      - {click: Num_ret, key_text_size: 28, width: 17, key_back_color: fn_back}
   # 同文會依方案名稱自動挑鍵盤（不然會挑到內建 qwerty_），所以小鶴、全拼都指向同一套
   "preset_keyboards/double_pinyin_flypy": *kb
   "preset_keyboards/rime_ice": *kb
