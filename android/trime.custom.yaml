@@ -14,9 +14,9 @@ patch:
   # ---- iPhone 外觀 ----
   style/round_corner: 8
   style/horizontal_gap: 4
-  style/vertical_gap: 8
-  style/key_text_size: 21
-  style/symbol_text_size: 8
+  style/vertical_gap: 6
+  style/key_text_size: 18
+  style/symbol_text_size: 7
   style/key_long_text_size: 16
   style/candidate_text_size: 22
   style/shadow_radius: 0.0
@@ -93,8 +93,8 @@ patch:
     lock: true
     key_symbol_offset_x: 14             # 第 2 輪：數字靠右上角
     key_symbol_offset_y: -2
-    key_text_offset_y: -4               # 第 2 輪：字母往上一點
-    key_hint_offset_y: 5                # 第 2-3 輪：小鶴提示往下貼鍵底，不跟字母疊
+    key_text_offset_y: -3               # 字母往上一點
+    key_hint_offset_y: 1                # 鍵縮矮後提示不能再往下，否則超出鍵框
     keys:
       - {click: 'q', label: 'Q', label_symbol: '1', hint: 'iu', long_click: '1', swipe_up: '1'}
       - {click: 'w', label: 'W', label_symbol: '2', hint: 'ei', long_click: '2', swipe_up: '2'}
