@@ -14,7 +14,7 @@ patch:
   # ---- iPhone 外觀 ----
   style/round_corner: 8
   style/horizontal_gap: 3
-  style/vertical_gap: 8
+  style/vertical_gap: 4              # 12-09 使用者：行距縮一半
   style/key_text_size: 18             # 12-08 使用者：改成跟搜狗一模一樣（照 X200 搜狗截圖量）
   style/symbol_text_size: 9           # 上方聲母、下方韻母
   style/key_long_text_size: 16        # 符、123、分詞
@@ -22,9 +22,9 @@ patch:
   style/candidate_view_height: 32      # 工具列照搜狗比例
   style/comment_height: 4
   style/shadow_radius: 0.0
-  style/keyboard_padding_bottom: 15
+  style/keyboard_padding_bottom: 2   # 12-09 使用者：底下留白太多，整體往下
   style/key_height: 39
-  style/keyboard_height: 235          # 12-08 照搜狗高度
+  style/keyboard_height: 255          # 12-09 加數字列、行距縮一半後
   preset_color_schemes/iphone_light:   # 舊的淺色，留著備用
     name: 仿 iPhone
     author: rime-config
@@ -137,6 +137,16 @@ patch:
     key_text_offset_y: -1
     key_hint_offset_y: 3
     keys:
+      - {click: '1', label: '1', label_symbol: ' ', height: 30}
+      - {click: '2', label: '2', label_symbol: ' ', height: 30}
+      - {click: '3', label: '3', label_symbol: ' ', height: 30}
+      - {click: '4', label: '4', label_symbol: ' ', height: 30}
+      - {click: '5', label: '5', label_symbol: ' ', height: 30}
+      - {click: '6', label: '6', label_symbol: ' ', height: 30}
+      - {click: '7', label: '7', label_symbol: ' ', height: 30}
+      - {click: '8', label: '8', label_symbol: ' ', height: 30}
+      - {click: '9', label: '9', label_symbol: ' ', height: 30}
+      - {click: '0', label: '0', label_symbol: ' ', height: 30}
       - {click: 'q', label: 'q', label_symbol: 'q', hint: 'iu', long_click: '1', swipe_up: '1'}
       - {click: 'w', label: 'w', label_symbol: 'w', hint: 'ei', long_click: '2', swipe_up: '2'}
       - {click: 'e', label: 'e', label_symbol: ' ', hint: 'e', long_click: '3', swipe_up: '3'}
