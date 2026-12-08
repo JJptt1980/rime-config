@@ -15,10 +15,12 @@ patch:
   style/round_corner: 8
   style/horizontal_gap: 4
   style/vertical_gap: 6
-  style/key_text_size: 18
-  style/symbol_text_size: 7
+  style/key_text_size: 16             # 12-08 對照搜狗：字母小一點，讓出空間給提示
+  style/symbol_text_size: 10           # 12-08 使用者：小鶴提示太小看不清
   style/key_long_text_size: 16
   style/candidate_text_size: 22
+  style/candidate_view_height: 30      # 12-08 使用者：工具列那排太高（原 28＋12）
+  style/comment_height: 4
   style/shadow_radius: 0.0
   style/keyboard_padding_bottom: 4
   style/key_height: 37
@@ -93,8 +95,8 @@ patch:
     lock: true
     key_symbol_offset_x: 14             # 第 2 輪：數字靠右上角
     key_symbol_offset_y: -2
-    key_text_offset_y: -3               # 字母往上一點
-    key_hint_offset_y: 1                # 鍵縮矮後提示不能再往下，否則超出鍵框
+    key_text_offset_y: -6               # 12-08 對照搜狗量過：字母上、韻母下，不重疊
+    key_hint_offset_y: 4                # 12-08 韻母放大後往下，跟字母留空隙
     keys:
       - {click: 'q', label: 'Q', label_symbol: '1', hint: 'iu', long_click: '1', swipe_up: '1'}
       - {click: 'w', label: 'W', label_symbol: '2', hint: 'ei', long_click: '2', swipe_up: '2'}
