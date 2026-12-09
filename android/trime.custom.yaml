@@ -109,6 +109,13 @@ patch:
   preset_keys/To_chinese: {label: 英, send: Eisu_toggle, select: .default}
   preset_keys/En_space: {label: ' ', send: space}
   preset_keys/Sym_back: {label: ABC, send: Eisu_toggle, select: .last_lock}   # 回到上一個主鍵盤（中文或英文）
+  # 12-09 使用者：數字鍵盤左欄長按字用灰色小字標在右上角；直接打出半形字（不讓中文標點換成大底線）
+  preset_keys/Num_slash: {label: '/', commit: '/', functional: true}
+  preset_keys/Num_minus: {label: '-', commit: '-', functional: true}
+  preset_keys/Num_plus: {label: '+', commit: '+', functional: true}
+  preset_keys/Num_percent: {label: '%', commit: '%', functional: true}
+  preset_keys/Num_under: {label: '_', commit: '_', functional: true}
+  preset_keys/Num_star: {label: '*', commit: '*', functional: true}
   preset_keys/Num_back: {label: 返回, send: Eisu_toggle, select: .last_lock}
   preset_keys/Trad_switch: {toggle: traditionalization, send: SWITCH_CHARSET, states: [簡, 繁]}
   # 12-09 使用者：功能鍵一律用圖示，不寫中文或英文字：退格＝⌫ 圖示、Shift＝箭頭（長按鎖定）、Enter＝轉角箭頭、數字＝123、符號＝#+=
@@ -140,6 +147,18 @@ patch:
       - {foreground: {option_styles: ["簡", "繁"], normal: tool_fg, font_size: 20}, action: Trad_switch}
       - {foreground: {style: "ic@microphone", normal: tool_fg, padding: 8}, action: Voice_input}
       - {foreground: {style: "ic@comment_text_outline", normal: tool_fg, padding: 8}, action: Phrase_window}   # 12-09 使用者：常用語改符號（文字會被拉長）
+  # ---- 「更多」符號頁（liquid keyboard）----
+  # 12-09 使用者：更多頁排版亂、底下出現 ic@backspace_outline 字、回车簡體 → 底排跟主鍵盤一樣：返回、空白圖示、退格圖示、Enter 圖示；分頁只留常用幾類、名稱繁體
+  liquid_keyboard/fixed_key_bar/keys: [liquid_keyboard_exit, Num_space, BackSpace, Return]
+  liquid_keyboard/keyboards: [cn, ascii, math, unit, history, emoji, yanwenzi]
+  liquid_keyboard/cn/name: 中文
+  liquid_keyboard/ascii/name: 英文
+  liquid_keyboard/math/name: 數學
+  liquid_keyboard/unit/name: 單位
+  liquid_keyboard/history/name: 最近
+  liquid_keyboard/emoji/name: 表情
+  liquid_keyboard/yanwenzi/name: 顏文字
+  preset_keys/liquid_keyboard_switch: {label: 更多, send: FUNCTION, command: liquid_keyboard, option: 中文}
   # ---- 字母鍵盤（照 B 圖）----
   # 第一排右上角灰色小數字；每個字母正下方灰色小鶴韻母；第二、三排往上滑出符號（不顯示，保持乾淨）
   # 底排：123（長按＝符號）｜中英（長按＝符號）｜空格（上滑＝逗號、下滑＝句號、左右滑＝移游標）｜換行
@@ -320,17 +339,17 @@ patch:
     lock: false
     key_text_size: 24
     keys:
-      - {click: '/', label: '/', label_symbol: ' ', long_click: '%', width: 17, key_back_color: fn_back}
+      - {click: Num_slash, label: '/', label_symbol: '%', long_click: Num_percent, key_symbol_color: dim_gray, symbol_text_size: 12, key_symbol_offset_x: 16, key_symbol_offset_y: -4, width: 17, key_back_color: fn_back}
       - {click: '1', label: '1'}
       - {click: '2', label: '2'}
       - {click: '3', label: '3'}
       - {click: Num_del, label_symbol: ' ', key_text_size: 22, width: 17, key_back_color: fn_back}
-      - {click: '-', label: '-', label_symbol: ' ', long_click: '_', width: 17, key_back_color: fn_back}
+      - {click: Num_minus, label: '-', label_symbol: '_', long_click: Num_under, key_symbol_color: dim_gray, symbol_text_size: 12, key_symbol_offset_x: 16, key_symbol_offset_y: -4, width: 17, key_back_color: fn_back}
       - {click: '4', label: '4'}
       - {click: '5', label: '5'}
       - {click: '6', label: '6'}
       - {click: '.', label: '.', width: 17, key_back_color: fn_back}
-      - {click: '+', label: '+', label_symbol: ' ', long_click: '*', width: 17, key_back_color: fn_back}
+      - {click: Num_plus, label: '+', label_symbol: '*', long_click: Num_star, key_symbol_color: dim_gray, symbol_text_size: 12, key_symbol_offset_x: 16, key_symbol_offset_y: -4, width: 17, key_back_color: fn_back}
       - {click: '7', label: '7'}
       - {click: '8', label: '8'}
       - {click: '9', label: '9'}
