@@ -20,6 +20,7 @@ import splitties.views.dsl.constraintlayout.startOfParent
 import splitties.views.dsl.constraintlayout.startToEndOf
 import splitties.views.dsl.core.Ui
 import splitties.views.dsl.core.add
+import splitties.views.dsl.core.wrapContent
 
 class CandidateUi(
     override val ctx: Context,
@@ -51,7 +52,7 @@ class CandidateUi(
         ctx.constraintLayout {
             add(
                 preeditView,
-                lParams {
+                lParams(wrapContent, wrapContent) {
                     centerVertically()
                     startOfParent(dp(6))
                 },

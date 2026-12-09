@@ -74,12 +74,9 @@ class PreeditDelegate(override val di: DI) :
     private val touchEventReceiverWindow = TouchEventReceiverWindow(ui.root)
 
     override fun onCompositionUpdate(data: CompositionProto) {
+        // jj：拼音改顯示在鍵盤候選列（InputBarDelegate），這個浮動小框不再出現
         ui.update(data)
-        ui.root.visibility = if (ui.visible) View.VISIBLE else View.INVISIBLE
-        if (data.length > 0) {
-            touchEventReceiverWindow.show()
-        } else {
-            touchEventReceiverWindow.dismiss()
-        }
+        ui.root.visibility = View.INVISIBLE
+        touchEventReceiverWindow.dismiss()
     }
 }
