@@ -150,7 +150,11 @@ patch:
   # ---- 「更多」符號頁（liquid keyboard）----
   # 12-09 使用者：更多頁排版亂、底下出現 ic@backspace_outline 字、回车簡體 → 底排跟主鍵盤一樣：返回、空白圖示、退格圖示、Enter 圖示；分頁只留常用幾類、名稱繁體
   liquid_keyboard/fixed_key_bar/keys: [liquid_keyboard_exit, Num_space, BackSpace, Return]
-  liquid_keyboard/keyboards: [cn, ascii, math, unit, history, emoji, yanwenzi]
+  # 12-09 使用者：格子太大太少、浪費 → 每格窄一點、一排放 8 格、一頁 5 排
+  liquid_keyboard/single_width: 40
+  liquid_keyboard/key_height: 44
+  liquid_keyboard/row: 5
+  liquid_keyboard/keyboards: [history, cn, ascii, math, unit, emoji, yanwenzi]
   liquid_keyboard/cn/name: 中文
   liquid_keyboard/ascii/name: 英文
   liquid_keyboard/math/name: 數學
@@ -158,7 +162,7 @@ patch:
   liquid_keyboard/history/name: 最近
   liquid_keyboard/emoji/name: 表情
   liquid_keyboard/yanwenzi/name: 顏文字
-  preset_keys/liquid_keyboard_switch: {label: 更多, send: FUNCTION, command: liquid_keyboard, option: 中文}
+  preset_keys/liquid_keyboard_switch: {label: 更多, send: FUNCTION, command: liquid_keyboard, option: 最近}  # 最近沒東西時程式自動跳中文
   # ---- 字母鍵盤（照 B 圖）----
   # 第一排右上角灰色小數字；每個字母正下方灰色小鶴韻母；第二、三排往上滑出符號（不顯示，保持乾淨）
   # 底排：123（長按＝符號）｜中英（長按＝符號）｜空格（上滑＝逗號、下滑＝句號、左右滑＝移游標）｜換行
