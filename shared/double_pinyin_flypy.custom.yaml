@@ -1,5 +1,6 @@
 # 小鶴雙拼（手機用）：跟全拼一樣的繁體、Enter、模糊音
 patch:
+  schema/name: 小鶴雙拼               # 12-09 使用者：空白鍵上的方案名改繁體
   switches/@2/reset: 1
   traditionalize/opencc_config: s2twp.json
   # Enter 直接送出打的英文字母；選中文用空白鍵或點候選字

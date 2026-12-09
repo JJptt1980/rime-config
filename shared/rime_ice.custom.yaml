@@ -1,5 +1,6 @@
 # 使用者自訂：預設輸出台灣繁體（含台灣用詞）
 patch:
+  schema/name: 霧凇拼音               # 方案名改繁體
   switches/@2/reset: 1
   traditionalize/opencc_config: s2twp.json
   # Enter 直接送出打的英文字母（打 alt 按 Enter 就是 alt），跟搜狗一樣；選中文用空白鍵或數字
