@@ -123,7 +123,7 @@ class LiquidLayout(
                         btns.forEachIndexed { i, btn ->
                             add(
                                 btn,
-                                lParams(dp(64), matchConstraints) { // jj：底排每顆固定 64dp，圖示鍵才不會被擠扁
+                                lParams(dp(if (fixedKeys[i] == "Num_space") 136 else 64), matchConstraints) { // jj：底排固定寬，空白鍵加倍寬（AI 建議）
                                     if (i == 0) {
                                         startOfParent()
                                     } else {
