@@ -9,9 +9,8 @@ import android.content.res.Configuration
 import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.shapes.RectShape
 import android.view.ContextThemeWrapper
-import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.flexbox.FlexboxLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.osfans.trime.R
 import com.osfans.trime.core.Candidates
 import com.osfans.trime.daemon.RimeSession
@@ -110,32 +109,12 @@ class CompactCandidateDelegate(override val di: DI) :
         layoutFlexGrow = flexGrow
     }
 
+    // JJ：候選字列改成可以左右滑（原本 Flexbox 寫死不能滑）
     val layoutManager by lazy {
-        object : FlexboxLayoutManager(context) {
-            override fun canScrollHorizontally(): Boolean = false
-
-            override fun canScrollVertically(): Boolean = false
-
+        object : LinearLayoutManager(context, HORIZONTAL, false) {
             override fun onLayoutCompleted(state: RecyclerView.State?) {
                 super.onLayoutCompleted(state)
-                val cnt = this.childCount
-                if (secondLayoutPassNeeded) {
-                    if (cnt < adapter.itemCount) {
-                        // [^2] RecyclerView can't display all candidates
-                        // update LayoutParams in onLayoutCompleted would trigger another
-                        // onLayoutCompleted, skip the second one to avoid infinite loop
-                        if (secondLayoutPassDone) return
-                        secondLayoutPassDone = true
-                        for (i in 0 until cnt) {
-                            getChildAt(i)!!.updateLayoutParams<LayoutParams> {
-                                flexGrow = 1f
-                            }
-                        }
-                    } else {
-                        secondLayoutPassNeeded = false
-                    }
-                }
-                refreshUnrolled(cnt)
+                refreshUnrolled(this.childCount)
             }
         }
     }
@@ -202,6 +181,7 @@ class CompactCandidateDelegate(override val di: DI) :
 
         adapter.updateLayoutParams(layoutMinWidth, layoutFlexGrow)
         adapter.updateCandidates(candidates, total, highlighted)
+        layoutManager.scrollToPosition(0) // JJ：新的一批候選字從頭顯示
 
         // not sure why empty candidates won't trigger `FlexboxLayoutManager#onLayoutCompleted()`
         if (candidates.isEmpty()) {

@@ -190,7 +190,7 @@ class Rime {
   }
 
   std::tuple<int, int, std::vector<CandidateProto>> getBulkCandidates() {
-    constexpr int limit = 16;
+    constexpr int limit = 64;  // JJ：橫滑一次多放一些候選字
     auto list = getCandidates(0, limit);
     // use -1 to indicate it's not sure how many candidates now
     auto size = list.size() < limit ? list.size() : -1;
