@@ -151,9 +151,11 @@ patch:
   # 12-09 使用者：更多頁排版亂、底下出現 ic@backspace_outline 字、回车簡體 → 底排跟主鍵盤一樣：返回、空白圖示、退格圖示、Enter 圖示；分頁只留常用幾類、名稱繁體
   liquid_keyboard/fixed_key_bar/keys: [liquid_keyboard_exit, Num_space, BackSpace, Return]
   # 12-09 使用者：格子太大太少、浪費 → 每格窄一點、一排放 8 格、一頁 5 排
-  liquid_keyboard/single_width: 40
-  liquid_keyboard/key_height: 44
+  # 12-09 晚 AI 建議：一排 8 格填滿右邊空白、格子接近正方形；中文符號拿掉空白換行格
+  liquid_keyboard/single_width: 34
+  liquid_keyboard/key_height: 40
   liquid_keyboard/row: 5
+  liquid_keyboard/cn/keys: [，, 。, ？, ！, ：, ；, 、, …, "“", "”", "‘", "’", （, ）, 「, 」, 『, 』, 【, 】, 《, 》, 〈, 〉, —, ～, ·, ￥, "@", "#", "%", "&", "*", "+", "=", "/", "\\", "_", "|", "^"]
   liquid_keyboard/keyboards: [history, cn, ascii, math, unit, emoji, yanwenzi]
   liquid_keyboard/cn/name: 中文
   liquid_keyboard/ascii/name: 英文
