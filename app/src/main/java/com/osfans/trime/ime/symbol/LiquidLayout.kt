@@ -66,6 +66,7 @@ class LiquidLayout(
                         val ui = LiquidItemUi(context, scope)
                         fixedKeyItems += ui
                         val label = presetKey?.label ?: ""
+                        // jj：圖示鍵沒有字會被擠扁，每顆至少 64dp 寬
                         // jj：固定按鍵列也支援 ic@ 圖示（跟主鍵盤一樣的退格、Enter、空白圖示）
                         if (label.isIconFont) {
                             ui.mainText.text = ""
@@ -122,7 +123,7 @@ class LiquidLayout(
                         btns.forEachIndexed { i, btn ->
                             add(
                                 btn,
-                                lParams(wrapContent, matchConstraints) {
+                                lParams(dp(64), matchConstraints) { // jj：底排每顆固定 64dp，圖示鍵才不會被擠扁
                                     if (i == 0) {
                                         startOfParent()
                                     } else {

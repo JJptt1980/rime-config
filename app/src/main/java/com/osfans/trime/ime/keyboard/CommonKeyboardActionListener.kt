@@ -213,7 +213,7 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
 
                 if (index >= 0) {
                     windowManager.attachWindow(LiquidWindow)
-                    liquidWindow.setDataByIndex(index)
+                    liquidWindow.setDataByIndex(index, skipEmptyHistory = true)
                 } else {
                     windowManager.attachWindow(KeyboardWindow)
                 }

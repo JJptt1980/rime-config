@@ -98,8 +98,17 @@ class LiquidWindow(di: DI) :
         if (::liquidLayout.isInitialized) liquidLayout.refreshColors()
     }
 
-    fun setDataByIndex(i: Int) {
-        val tag = scope.theme.liquidKeyboard.getTagList()[i]
+    // jj：skipEmptyHistory＝打開時「最近」沒東西就直接跳下一頁（中文）
+    fun setDataByIndex(i: Int, skipEmptyHistory: Boolean = false) {
+        val tags = scope.theme.liquidKeyboard.getTagList()
+        val tag = tags[i]
+        if (skipEmptyHistory && tag.type == LiquidKeyboard.DataType.HISTORY && i + 1 < tags.size) {
+            symbolHistory.load()
+            if (symbolHistory.isEmpty()) {
+                setDataByIndex(i + 1)
+                return
+            }
+        }
         currentDataType = tag.type
         liquidLayout.tabsUi.activateTab(i)
         when (tag.type) {
