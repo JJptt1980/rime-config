@@ -156,10 +156,7 @@ patch:
   liquid_keyboard/key_height: 42
   liquid_keyboard/row: 5
   liquid_keyboard/cn/keys: [，, 。, ？, ！, ：, ；, 、, …, "“", "”", "‘", "’", （, ）, 「, 」, 『, 』, 【, 】, 《, 》, 〈, 〉, —, ～, ·, ￥, "@", "#", "%", "&", "*", "+", "=", "/", "\\", "_", "|", "^"]
-  liquid_keyboard/keyboards: [history, changyong, cn, ascii, math, unit, emoji, yanwenzi]
-  # 常用語：內容是私人資料，放在手機上的 private_phrases.yaml（不進 git，母檔在 NAS）
-  liquid_keyboard/changyong:
-    __include: private_phrases:/changyong
+  liquid_keyboard/keyboards: [history, cn, ascii, math, unit, emoji, yanwenzi]
   liquid_keyboard/cn/name: 中文
   liquid_keyboard/ascii/name: 英文
   liquid_keyboard/math/name: 數學
