@@ -141,6 +141,9 @@ class CompactCandidateDelegate(override val di: DI) :
         }
         context.recyclerView(R.id.candidate_view) {
             itemAnimator = null
+            // jj：左右滑時不要出現會淡出的捲軸／底色
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = android.view.View.OVER_SCROLL_NEVER
             isFocusable = false
             isFocusableInTouchMode = false
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {

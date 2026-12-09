@@ -169,7 +169,15 @@ class CandidateItemUi(
         val cornerRadius = ctx.dp(theme.style.candidateCornerRadius)
         val contentColor = if (highlighted) hlBackColor else Color.TRANSPARENT
 
-        content.background = roundedRippleDrawable(hlBackColor, cornerRadius, contentColor)
+        // jj：不要點擊漣漪（會閃一下淺色底），只在設定有底色時畫平底
+        content.background = if (contentColor == Color.TRANSPARENT) {
+            null
+        } else {
+            android.graphics.drawable.GradientDrawable().apply {
+                setColor(contentColor)
+                this.cornerRadius = cornerRadius
+            }
+        }
         text.text = item.text
         text.setTextColor(tColor)
 
