@@ -124,12 +124,12 @@ class CandidatesView(
         }
     }
 
-    private fun evaluateVisibility(): Boolean = !composition.preedit.isNullOrEmpty() ||
-        candidates.candidates.isNotEmpty()
+    // jj：拼音改顯示在鍵盤候選列，浮動小框只在有浮動候選字時才出現
+    private fun evaluateVisibility(): Boolean = candidates.candidates.isNotEmpty()
 
     private fun updateUi() {
         preeditUi.update(composition)
-        preeditUi.root.visibility = if (preeditUi.visible) VISIBLE else GONE
+        preeditUi.root.visibility = GONE
         // the candidate layout is queried natively with the page itself
         candidatesUi.update(candidates, layout)
         visibility = if (evaluateVisibility()) {

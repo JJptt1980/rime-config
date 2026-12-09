@@ -218,7 +218,9 @@ class ClipboardWindow(di: DI, private val initialTab: Int = 0) : BoardWindow.Bar
             }
         tabUi.label.apply {
             setText(label)
-            textSize = theme.style.candidateTextSize
+            // jj：分頁字用候選字大小會太大、上半被切掉，固定 16 並拿掉字型上下留白
+            textSize = 16f
+            includeFontPadding = false
             setTypeface(theme.fonts.candidate, Typeface.BOLD)
             setTextColor(scope.colors.keyTextColor)
         }

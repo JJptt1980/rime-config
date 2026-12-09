@@ -6,6 +6,7 @@ package com.osfans.trime.ime.bar.ui
 
 import android.content.Context
 import android.view.View
+import android.widget.TextView
 import com.osfans.trime.R
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
@@ -16,6 +17,7 @@ import splitties.views.dsl.constraintlayout.constraintLayout
 import splitties.views.dsl.constraintlayout.endOfParent
 import splitties.views.dsl.constraintlayout.lParams
 import splitties.views.dsl.constraintlayout.startOfParent
+import splitties.views.dsl.constraintlayout.startToEndOf
 import splitties.views.dsl.core.Ui
 import splitties.views.dsl.core.add
 
@@ -31,8 +33,29 @@ class CandidateUi(
             visibility = View.INVISIBLE
         }
 
+    // jj：正在打的拼音放在候選列最左邊（像搜狗），不再浮出小框蓋住 App
+    val preeditView =
+        TextView(ctx).apply {
+            textSize = 13f
+            setTextColor(scope.colors.commentTextColor)
+            isSingleLine = true
+            visibility = View.GONE
+        }
+
+    fun setPreedit(text: String?) {
+        preeditView.text = text ?: ""
+        preeditView.visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE
+    }
+
     override val root =
         ctx.constraintLayout {
+            add(
+                preeditView,
+                lParams {
+                    centerVertically()
+                    startOfParent(dp(6))
+                },
+            )
             add(
                 unrollButton,
                 lParams(dp(40)) {
@@ -44,7 +67,7 @@ class CandidateUi(
                 compatView,
                 lParams {
                     centerVertically()
-                    startOfParent(dp(theme.style.candidatePadding / 2))
+                    startToEndOf(preeditView, dp(theme.style.candidatePadding / 2))
                     before(unrollButton)
                 },
             )
