@@ -1,5 +1,6 @@
 # 使用者自訂：預設輸出台灣繁體（含台灣用詞）
 patch:
+  custom_phrase/user_dict: sync/shared/custom_phrase   # 12-09 自訂短語只留一份，放同步資料夾的 shared（Mac 寫、手機讀），全拼雙拼共用
   switches/@3/reset: 0                # 12-09 使用者：候選字不要夾表情符號（emoji 預設關）
   schema/name: 霧凇拼音               # 方案名改繁體
   switches/@2/reset: 1
