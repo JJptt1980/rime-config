@@ -182,6 +182,15 @@ class TrimeApplication : Application() {
             }
             ClipboardHelper.init(ctx)
             CollectionHelper.init(ctx)
+            // jj：手機 rime 資料夾有 collection_import.txt 就逐行匯入收藏夾（搜狗常用語搬家用），匯完改名避免重複
+            runCatching {
+                val f = java.io.File(com.osfans.trime.core.data.DataManager.userDataDir, "collection_import.txt")
+                if (f.exists()) {
+                    f.readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
+                        .map { it.replace("\\n", "\n") }.let { CollectionHelper.importOrdered(it) }
+                    f.renameTo(java.io.File(f.parentFile, "collection_import.imported.txt"))
+                }
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && !isDirectBootMode) {
                 AppPrefs.defaultInstance().syncToDeviceEncryptedStorage()
                 ThemeManager.syncToDeviceEncryptedStorage()

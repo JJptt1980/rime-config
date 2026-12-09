@@ -38,10 +38,11 @@ class ClipboardBeanUi(
     val textView =
         textView {
             minLines = 1
-            maxLines = 4
-            textSize = 14f
+            maxLines = 2
+            textSize = 16f
             typeface = theme.fonts.key
-            setPaddingDp(8, 4, 8, 4)
+            setPaddingDp(14, 4, 14, 4)
+            includeFontPadding = false
             ellipsize = TextUtils.TruncateAt.END
             setTextColor(scope.colors.keyTextColor)
         }
@@ -75,7 +76,7 @@ class ClipboardBeanUi(
     override val root =
         GestureFrame(ctx).apply {
             isClickable = true
-            minimumHeight = dp(30)
+            minimumHeight = dp(38)
             background =
                 scope.decorDrawable(
                     "key_back_color",

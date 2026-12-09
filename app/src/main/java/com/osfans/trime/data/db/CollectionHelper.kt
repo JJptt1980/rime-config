@@ -65,6 +65,19 @@ object CollectionHelper : CoroutineScope by CoroutineScope(SupervisorJob() + Dis
         cltDao.updateText(id, text)
     }
 
+    // jj：照順序匯入（第一行排最上面）；已經有的先刪掉再加，順序才會對
+    fun importOrdered(lines: List<String>) {
+        launch {
+            mutex.withLock {
+                val now = System.currentTimeMillis()
+                lines.forEachIndexed { i, text ->
+                    cltDao.find(text)?.let { cltDao.delete(it.id) }
+                    cltDao.insert(DatabaseBean(text = text, time = now - i * 1000L))
+                }
+            }
+        }
+    }
+
     fun addNewBean(text: String) {
         launch {
             mutex.withLock {
