@@ -108,7 +108,8 @@ patch:
   preset_keys/To_english: {label: 中, send: Eisu_toggle, select: english}
   preset_keys/To_chinese: {label: 英, send: Eisu_toggle, select: .default}
   preset_keys/En_space: {label: ' ', send: space}
-  preset_keys/Sym_back: {label: 返回, send: Eisu_toggle, select: .last_lock}   # 回到上一個主鍵盤（中文或英文）
+  preset_keys/Sym_back: {label: ABC, send: Eisu_toggle, select: .last_lock}   # 回到上一個主鍵盤（中文或英文）
+  preset_keys/Num_back: {label: 返回, send: Eisu_toggle, select: .last_lock}
   preset_keys/Trad_switch: {toggle: traditionalization, send: SWITCH_CHARSET, states: [簡, 繁]}
   # 12-09 使用者：功能鍵一律用圖示，不寫中文或英文字：退格＝⌫ 圖示、Shift＝箭頭（長按鎖定）、Enter＝轉角箭頭、數字＝123、符號＝#+=
   preset_keys/BackSpace: {label: 'ic@backspace_outline', send: BackSpace, repeatable: true}
@@ -119,7 +120,7 @@ patch:
   preset_keys/Keyboard_symbols: {label: '!?#', send: Eisu_toggle, select: symbols}
   preset_keys/Num_del: {label: 'ic@backspace_outline', send: BackSpace, repeatable: true}
   preset_keys/Num_sym: {label: '!?#', send: Eisu_toggle, select: symbols}
-  preset_keys/Num_space: {label: '␣', send: space}
+  preset_keys/Num_space: {label: 'ic@keyboard_space', send: space}
   preset_keys/Num_ret: {label: 'ic@keyboard_return', send: Return}
   preset_keys/Phrase_window: {label: 常用語, send: FUNCTION, command: clipboard_window, option: '1'}
   preset_keys/Clip_window: {label: 剪貼簿, send: FUNCTION, command: clipboard_window, option: '0'}
@@ -153,7 +154,7 @@ patch:
     key_symbol_offset_x: 0              # 聲母在正上方
     key_symbol_offset_y: -5
     key_text_offset_y: -1
-    key_hint_offset_y: 3
+    key_hint_offset_y: 5               # 12-09 使用者：韻母往下移，不被 q p g j y 尾巴壓到
     keys:
       - {click: '1', label: '1', label_symbol: ' ', height: 30}
       - {click: '2', label: '2', label_symbol: ' ', height: 30}
@@ -168,23 +169,23 @@ patch:
       - {click: 'q', label: 'q', label_symbol: 'q', hint: 'iu', long_click: '1', swipe_up: '1'}
       - {click: 'w', label: 'w', label_symbol: 'w', hint: 'ei', long_click: '2', swipe_up: '2'}
       - {click: 'e', label: 'e', label_symbol: ' ', hint: 'e', long_click: '3', swipe_up: '3'}
-      - {click: 'r', label: 'r', label_symbol: 'r', hint: 'uan van', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 1, long_click: '4', swipe_up: '4'}
-      - {click: 't', label: 't', label_symbol: 't', hint: 'ue ve', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 1, long_click: '5', swipe_up: '5'}
-      - {click: 'y', label: 'y', label_symbol: 'y', hint: 'un vn', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 1, long_click: '6', swipe_up: '6'}
+      - {click: 'r', label: 'r', label_symbol: 'r', hint: 'uan van', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '4', swipe_up: '4'}
+      - {click: 't', label: 't', label_symbol: 't', hint: 'ue ve', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '5', swipe_up: '5'}
+      - {click: 'y', label: 'y', label_symbol: 'y', hint: 'un vn', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '6', swipe_up: '6'}
       - {click: 'u', label: 'u', label_symbol: 'sh', hint: 'u', long_click: '7', swipe_up: '7'}
       - {click: 'i', label: 'i', label_symbol: 'ch', hint: 'i', long_click: '8', swipe_up: '8'}
-      - {click: 'o', label: 'o', label_symbol: ' ', hint: 'o uo', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 1, long_click: '9', swipe_up: '9'}
+      - {click: 'o', label: 'o', label_symbol: ' ', hint: 'o uo', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '9', swipe_up: '9'}
       - {click: 'p', label: 'p', label_symbol: 'p', hint: 'ie', long_click: '0', swipe_up: '0'}
       - {width: 5}
       - {click: 'a', label: 'a', label_symbol: ' ', hint: 'a', swipe_up: '@'}
-      - {click: 's', label: 's', label_symbol: 's', hint: 'ong iong', symbol_text_size: 6, key_symbol_offset_y: -3, key_hint_offset_y: 1, swipe_up: '*'}
+      - {click: 's', label: 's', label_symbol: 's', hint: 'ong iong', symbol_text_size: 6, key_symbol_offset_y: -3, key_hint_offset_y: 3, swipe_up: '*'}
       - {click: 'd', label: 'd', label_symbol: 'd', hint: 'ai', swipe_up: '+'}
       - {click: 'f', label: 'f', label_symbol: 'f', hint: 'en', swipe_up: '-'}
       - {click: 'g', label: 'g', label_symbol: 'g', hint: 'eng', swipe_up: '='}
       - {click: 'h', label: 'h', label_symbol: 'h', hint: 'ang', swipe_up: '/'}
       - {click: 'j', label: 'j', label_symbol: 'j', hint: 'an', swipe_up: '#'}
-      - {click: 'k', label: 'k', label_symbol: 'k', hint: 'uai ing', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 1, swipe_up: '('}
-      - {click: 'l', label: 'l', label_symbol: 'l', hint: 'iang uang', symbol_text_size: 6, key_symbol_offset_y: -3, key_hint_offset_y: 1, swipe_up: ')'}
+      - {click: 'k', label: 'k', label_symbol: 'k', hint: 'uai ing', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, swipe_up: '('}
+      - {click: 'l', label: 'l', label_symbol: 'l', hint: 'iang uang', symbol_text_size: 6, key_symbol_offset_y: -3, key_hint_offset_y: 3, swipe_up: ')'}
       - {width: 5}
       - {click: Shift_L, label_symbol: ' ', key_text_size: 22, swipe_up: "'", width: 14, key_back_color: fn_back}   # 12-09 使用者：分詞改 Shift 圖示（上滑還是分詞符號 '）
       - {width: 1}
@@ -263,7 +264,7 @@ patch:
       - {click: '.', label_symbol: ' ', width: 10, key_back_color: fn_back}
       - {click: To_chinese, label_symbol: ' ', hint: '中', key_text_size: 17, symbol_text_size: 12, key_text_offset_x: -7, key_text_offset_y: -4, key_hint_offset_x: 9, key_hint_offset_y: -7, key_symbol_color: dim_gray, width: 12, key_back_color: fn_back}
       - {click: Return, label_symbol: ' ', key_text_size: 24, width: 15, key_back_color: fn_back}
-  # 12-09 使用者：符號頁排版很亂 → 重排：不顯示長按小字、拿掉方案／配色／主題等雜鍵，Delete 加寬，底排 返回 123 ， 空白 。 ↵
+  # 12-09 使用者：符號頁照 X200 搜狗截圖：1～0、@#$_&-+()/、更多 *"':;!? 退格、ABC 123 , 空白 . ↵
   "preset_keyboards/symbols":
     name: 符號
     author: rime-config
@@ -273,51 +274,43 @@ patch:
     reset_ascii_mode: true
     lock: false
     keys:
-      - {click: '1', label_symbol: ' ', height: 30}
-      - {click: '2', label_symbol: ' ', height: 30}
-      - {click: '3', label_symbol: ' ', height: 30}
-      - {click: '4', label_symbol: ' ', height: 30}
-      - {click: '5', label_symbol: ' ', height: 30}
-      - {click: '6', label_symbol: ' ', height: 30}
-      - {click: '7', label_symbol: ' ', height: 30}
-      - {click: '8', label_symbol: ' ', height: 30}
-      - {click: '9', label_symbol: ' ', height: 30}
-      - {click: '0', label_symbol: ' ', height: 30}
-      - {click: '~', label_symbol: ' '}
-      - {click: '!', label_symbol: ' '}
-      - {click: '@', label_symbol: ' '}
-      - {click: '#', label_symbol: ' '}
-      - {click: '$', label_symbol: ' '}
-      - {click: '¥', label_symbol: ' '}
-      - {click: '%', label_symbol: ' '}
-      - {click: '^', label_symbol: ' '}
-      - {click: '&', label_symbol: ' '}
-      - {click: '*', label_symbol: ' '}
-      - {click: '(', label_symbol: ' '}
-      - {click: ')', label_symbol: ' '}
-      - {click: '[', label_symbol: ' '}
-      - {click: ']', label_symbol: ' '}
-      - {click: '「', label_symbol: ' '}
-      - {click: '」', label_symbol: ' '}
-      - {click: '\', label_symbol: ' '}
-      - {click: '/', label_symbol: ' '}
-      - {click: ':', label_symbol: ' '}
-      - {click: ';', label_symbol: ' '}
-      - {click: '+', label_symbol: ' '}
-      - {click: '-', label_symbol: ' '}
-      - {click: '=', label_symbol: ' '}
-      - {click: '<', label_symbol: ' '}
-      - {click: '>', label_symbol: ' '}
-      - {click: '"', label_symbol: ' '}
-      - {click: '''', label_symbol: ' '}
-      - {click: '?', label_symbol: ' '}
-      - {click: BackSpace, label_symbol: ' ', key_text_size: 22, width: 20, key_back_color: fn_back}
-      - {click: Sym_back, label_symbol: ' ', width: 18, key_back_color: fn_back}
-      - {click: Keyboard_number, label_symbol: ' ', key_text_size: 16, width: 14, key_back_color: fn_back}
+      - {click: '1', label_symbol: ' ', key_text_size: 24, height: 30}
+      - {click: '2', label_symbol: ' ', key_text_size: 24, height: 30}
+      - {click: '3', label_symbol: ' ', key_text_size: 24, height: 30}
+      - {click: '4', label_symbol: ' ', key_text_size: 24, height: 30}
+      - {click: '5', label_symbol: ' ', key_text_size: 24, height: 30}
+      - {click: '6', label_symbol: ' ', key_text_size: 24, height: 30}
+      - {click: '7', label_symbol: ' ', key_text_size: 24, height: 30}
+      - {click: '8', label_symbol: ' ', key_text_size: 24, height: 30}
+      - {click: '9', label_symbol: ' ', key_text_size: 24, height: 30}
+      - {click: '0', label_symbol: ' ', key_text_size: 24, height: 30}
+      - {click: '@', label_symbol: ' ', key_text_size: 24}
+      - {click: '#', label_symbol: ' ', key_text_size: 24}
+      - {click: '$', label_symbol: ' ', key_text_size: 24}
+      - {click: '_', label_symbol: ' ', key_text_size: 24}
+      - {click: '&', label_symbol: ' ', key_text_size: 24}
+      - {click: '-', label_symbol: ' ', key_text_size: 24}
+      - {click: '+', label_symbol: ' ', key_text_size: 24}
+      - {click: '(', label_symbol: ' ', key_text_size: 24}
+      - {click: ')', label_symbol: ' ', key_text_size: 24}
+      - {click: '/', label_symbol: ' ', key_text_size: 24}
+      - {click: liquid_keyboard_switch, label_symbol: ' ', key_text_size: 16, width: 14, key_back_color: fn_back}
+      - {width: 1}
+      - {click: '*', label_symbol: ' ', key_text_size: 24}
+      - {click: '"', label_symbol: ' ', key_text_size: 24}
+      - {click: '''', label_symbol: ' ', key_text_size: 24}
+      - {click: ':', label_symbol: ' ', key_text_size: 24}
+      - {click: ';', label_symbol: ' ', key_text_size: 24}
+      - {click: '!', label_symbol: ' ', key_text_size: 24}
+      - {click: '?', label_symbol: ' ', key_text_size: 24}
+      - {width: 1}
+      - {click: BackSpace, label_symbol: ' ', key_text_size: 22, width: 14, key_back_color: fn_back}
+      - {click: Sym_back, label_symbol: ' ', key_text_size: 18, width: 15, key_back_color: fn_back}
+      - {click: Keyboard_number, label_symbol: ' ', key_text_size: 16, width: 12, key_back_color: fn_back}
       - {click: ',', label_symbol: ' ', width: 10, key_back_color: fn_back}
-      - {click: Num_space, label_symbol: ' ', width: 30}
-      - {click: '.', label_symbol: ' ', width: 10, key_back_color: fn_back}
-      - {click: Num_ret, label_symbol: ' ', key_text_size: 24, width: 18, key_back_color: fn_back}
+      - {click: Num_space, label_symbol: ' ', key_text_size: 22, width: 36}
+      - {click: '.', label_symbol: ' ', width: 12, key_back_color: fn_back}
+      - {click: Num_ret, label_symbol: ' ', key_text_size: 24, width: 15, key_back_color: fn_back}
   # 12-09 使用者：按 123 後的數字鍵盤照 X200 搜狗截圖（左欄符號、中間九宮格、右欄 Delete . @、底排 符 返回 0 空白 ↵）
   "preset_keyboards/number":
     name: 仿搜狗數字
@@ -343,7 +336,7 @@ patch:
       - {click: '9', label: '9'}
       - {click: '@', label: '@', width: 17, key_back_color: fn_back}
       - {click: Num_sym, width: 17, key_back_color: fn_back}
-      - {click: Sym_back, key_text_size: 18}
+      - {click: Num_back, key_text_size: 18}
       - {click: '0', label: '0', key_text_size: 28}
       - {click: Num_space}
       - {click: Num_ret, key_text_size: 24, width: 17, key_back_color: fn_back}

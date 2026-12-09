@@ -1,5 +1,6 @@
 # 小鶴雙拼（手機用）：跟全拼一樣的繁體、Enter、模糊音
 patch:
+  switches/@3/reset: 0                # 12-09 使用者：候選字不要夾表情符號（emoji 預設關）
   schema/name: 小鶴雙拼               # 12-09 使用者：空白鍵上的方案名改繁體
   switches/@2/reset: 1
   traditionalize/opencc_config: s2twp.json
