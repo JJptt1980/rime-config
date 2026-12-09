@@ -70,7 +70,8 @@ class CandidateItemUi(
             typeface = theme.fonts.candidate
             isSingleLine = true
             gravity = gravityCenter
-            scaleMode = AutoScaleTextView.Mode.Proportional
+            // jj：候選列可以左右滑了，不再自動縮字（詞會被量成比單字高而縮小）
+            scaleMode = AutoScaleTextView.Mode.None
         }
 
     private val comment =
