@@ -39,7 +39,9 @@ class LiquidTabsUi(
 
         val text =
             textView {
-                textSize = theme.style.candidateTextSize
+                // jj：分頁字用候選字大小會被切掉，固定 16 並拿掉字型留白
+                textSize = 16f
+                includeFontPadding = false
                 typeface = theme.fonts.candidate
                 setTextColor(scope.colors.candidateTextColor)
             }

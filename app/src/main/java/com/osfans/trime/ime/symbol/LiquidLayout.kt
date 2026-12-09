@@ -4,6 +4,10 @@
 
 package com.osfans.trime.ime.symbol
 
+import com.mikepenz.iconics.IconicsDrawable
+import com.mikepenz.iconics.utils.sizeDp
+import com.osfans.trime.ime.keyboard.isIconFont
+import com.osfans.trime.ime.keyboard.toIconName
 import android.annotation.SuppressLint
 import android.content.Context
 import android.widget.FrameLayout
@@ -61,7 +65,21 @@ class LiquidLayout(
                         val presetKey = theme.presetKeys[presetKeyName]
                         val ui = LiquidItemUi(context, scope)
                         fixedKeyItems += ui
-                        ui.mainText.text = presetKey?.label ?: ""
+                        val label = presetKey?.label ?: ""
+                        // jj：固定按鍵列也支援 ic@ 圖示（跟主鍵盤一樣的退格、Enter、空白圖示）
+                        if (label.isIconFont) {
+                            ui.mainText.text = ""
+                            ui.root.foregroundGravity = android.view.Gravity.CENTER
+                            ui.root.foreground = IconicsDrawable(context, label.toIconName()).apply {
+                                sizeDp = 24
+                                colorFilter = android.graphics.PorterDuffColorFilter(
+                                    scope.colors.keyTextColor,
+                                    android.graphics.PorterDuff.Mode.SRC_IN,
+                                )
+                            }
+                        } else {
+                            ui.mainText.text = label
+                        }
                         ui.root.apply {
                             isRepeatable = presetKey?.repeatable ?: false
                             onClick = {
