@@ -17,7 +17,8 @@ import splitties.views.dsl.constraintlayout.constraintLayout
 import splitties.views.dsl.constraintlayout.endOfParent
 import splitties.views.dsl.constraintlayout.lParams
 import splitties.views.dsl.constraintlayout.startOfParent
-import splitties.views.dsl.constraintlayout.startToEndOf
+import splitties.views.dsl.constraintlayout.topOfParent
+import splitties.views.dsl.constraintlayout.bottomOfParent
 import splitties.views.dsl.core.Ui
 import splitties.views.dsl.core.add
 import splitties.views.dsl.core.wrapContent
@@ -34,10 +35,11 @@ class CandidateUi(
             visibility = View.INVISIBLE
         }
 
-    // jj：正在打的拼音放在候選列最左邊（像搜狗），不再浮出小框蓋住 App
+    // jj：正在打的拼音放在候選字上方左上角（像搜狗），候選字位置固定不跟著動
     val preeditView =
         TextView(ctx).apply {
-            textSize = 13f
+            textSize = 10f
+            includeFontPadding = false
             setTextColor(scope.colors.commentTextColor)
             isSingleLine = true
             visibility = View.GONE
@@ -53,8 +55,8 @@ class CandidateUi(
             add(
                 preeditView,
                 lParams(wrapContent, wrapContent) {
-                    centerVertically()
-                    startOfParent(dp(6))
+                    topOfParent(dp(1))
+                    startOfParent(dp(8))
                 },
             )
             add(
@@ -67,8 +69,9 @@ class CandidateUi(
             add(
                 compatView,
                 lParams {
-                    centerVertically()
-                    startToEndOf(preeditView, dp(theme.style.candidatePadding / 2))
+                    topOfParent(dp(theme.style.commentHeight))
+                    bottomOfParent()
+                    startOfParent(dp(theme.style.candidatePadding / 2))
                     before(unrollButton)
                 },
             )
