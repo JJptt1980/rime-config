@@ -38,7 +38,7 @@ class CandidateUi(
     // jj：正在打的拼音放在候選字上方左上角（像搜狗），候選字位置固定不跟著動
     val preeditView =
         TextView(ctx).apply {
-            textSize = 10f
+            textSize = 20f  // 12-10 使用者：tw 要兩倍大
             includeFontPadding = false
             setTextColor(scope.colors.commentTextColor)
             isSingleLine = true
