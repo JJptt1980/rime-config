@@ -41,7 +41,14 @@ class ButtonsBarUi(
         @DrawableRes icon: Int = 0,
     ): ToolButton = if (buttonConfig != null) {
         ToolButton(ctx, buttonConfig, scope).apply {
-            setOnClickListener { onButtonClick?.invoke(buttonConfig.action) }
+            setOnClickListener {
+                // 12-11 點一下模式會被不明的第二下點擊誤停 → 🎤只留按住講；點一下只提示
+                if (buttonConfig.action == "Voice_input") {
+                    android.widget.Toast.makeText(ctx, "按住🎤講話，放開送出", android.widget.Toast.LENGTH_SHORT).show()
+                } else {
+                    onButtonClick?.invoke(buttonConfig.action)
+                }
+            }
             val longPressAction = buttonConfig.longPressAction
             if (buttonConfig.action == "Voice_input") {
                 // 12-11 使用者「按住一直講可以嗎，不要放手」：按住講、放開送出；點一下仍是開始／再點送出

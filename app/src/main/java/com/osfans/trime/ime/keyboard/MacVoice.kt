@@ -77,7 +77,7 @@ object MacVoice {
         recorder = rec
         recording = true
         rec.startRecording()
-        toast(ctx, "🎤 錄音中：放開或再按一次🎤送出")
+        toast(ctx, "🎤 錄音中，放開送出")
         thread(name = "mac-voice-rec") {
             val buf = ByteArray(min)
             while (recording) {
