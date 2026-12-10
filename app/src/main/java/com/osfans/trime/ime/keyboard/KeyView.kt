@@ -89,7 +89,12 @@ class KeyView(
 
         onRelease = { behavior, isFromLongPress ->
             Timber.d("KeyView release: label=${key.getLabel()}, behavior=$behavior, fromLongPress=$isFromLongPress")
-            if (isFromLongPress) {
+            val longAct = if (isFromLongPress) key.getAction(KeyBehavior.LONG_CLICK) else null
+            if (longAct?.code == KeyEvent.KEYCODE_VOICE_ASSIST && MacVoice.isRecording) {
+                // 12-11 長按空白鍵講話：放開就送出（跟上面🎤一樣）
+                processKeyAction(longAct, KeyBehavior.LONG_CLICK)
+                setPressedState(false)
+            } else if (isFromLongPress) {
                 if (hasPopup) {
                     val triggerAction = PopupAction.TriggerAction(id)
                     popup.listener.onPopupAction(triggerAction)
