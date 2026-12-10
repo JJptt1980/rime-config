@@ -20,6 +20,7 @@ patch:
   style/key_text_size: 18             # 12-08 使用者：改成跟搜狗一模一樣（照 X200 搜狗截圖量）
   style/symbol_text_size: 9           # 上方聲母、下方韻母
   style/key_long_text_size: 16        # 符、123、分詞
+  preedit/foreground/font_size: 24      # 12-10 使用者：候選列上方的打字碼加大 50%（原 16）
   style/candidate_text_size: 20       # 12-09 使用者：小 10%
   style/candidate_view_height: 42      # 12-09 上方多一條拼音列，候選字被切掉、蓋到數字列 → 加高
   style/comment_height: 15            # 12-09 使用者：候選列上方留一條細列放正在打的拼音
