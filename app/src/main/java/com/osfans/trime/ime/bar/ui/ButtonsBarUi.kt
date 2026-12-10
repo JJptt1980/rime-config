@@ -51,23 +51,22 @@ class ButtonsBarUi(
             }
             val longPressAction = buttonConfig.longPressAction
             if (buttonConfig.action == "Voice_input") {
-                // 12-11 使用者「按住一直講可以嗎，不要放手」：按住講、放開送出；點一下仍是開始／再點送出
-                var holding = false
-                setOnLongClickListener {
-                    if (!com.osfans.trime.ime.keyboard.MacVoice.isRecording) {
-                        holding = true
-                        onButtonClick?.invoke(buttonConfig.action)
+                // 12-11 使用者「下面那顆不太靈敏」：手指一碰就開始錄、放開就送；按不到 0.4 秒當誤觸不送
+                setOnTouchListener { v, ev ->
+                    val mv = com.osfans.trime.ime.keyboard.MacVoice
+                    when (ev.action) {
+                        android.view.MotionEvent.ACTION_DOWN -> {
+                            v.isPressed = true
+                            if (!mv.isRecording) onButtonClick?.invoke(buttonConfig.action)
+                        }
+                        android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                            v.isPressed = false
+                            if (mv.isRecording) {
+                                if (mv.heldMs() < 400) mv.cancel(ctx) else onButtonClick?.invoke(buttonConfig.action)
+                            }
+                        }
                     }
                     true
-                }
-                setOnTouchListener { _, ev ->
-                    if (holding && (ev.action == android.view.MotionEvent.ACTION_UP || ev.action == android.view.MotionEvent.ACTION_CANCEL)) {
-                        holding = false
-                        if (com.osfans.trime.ime.keyboard.MacVoice.isRecording) onButtonClick?.invoke(buttonConfig.action)
-                        true
-                    } else {
-                        false
-                    }
                 }
             } else if (longPressAction.isNotEmpty()) {
                 setOnLongClickListener {

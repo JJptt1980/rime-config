@@ -37,6 +37,23 @@ object MacVoice {
     private val main = Handler(Looper.getMainLooper())
 
     val isRecording get() = recording
+    private var startedAt = 0L
+
+    /** 12-11 按太短（誤觸）：停掉不送 */
+    fun cancel(ctx: Context) {
+        recording = false
+        recorder?.let {
+            try {
+                it.stop()
+            } catch (_: Exception) {
+            }
+            it.release()
+        }
+        recorder = null
+        toast(ctx, "按住🎤講話，放開送出")
+    }
+
+    fun heldMs() = System.currentTimeMillis() - startedAt
 
     fun toggle(
         ctx: Context,
@@ -76,6 +93,7 @@ object MacVoice {
         synchronized(pcm) { pcm.reset() }
         recorder = rec
         recording = true
+        startedAt = System.currentTimeMillis()
         rec.startRecording()
         toast(ctx, "🎤 錄音中，放開送出")
         thread(name = "mac-voice-rec") {
