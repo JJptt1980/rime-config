@@ -237,9 +237,19 @@ class InputBarDelegate(override val di: DI) :
         )
     }
 
+    // 12-11 使用者：工具列上下可以縮小 → 沒在打字時只用候選字列的高度，打字時才加上 tw 那一條
+    private fun applyBarHeight() {
+        val h = context.dp(if (view.currentView == candidateUi.root) themedHeight else theme.style.candidateViewHeight)
+        val lp = view.layoutParams ?: return
+        if (lp.height != h) {
+            lp.height = h
+            view.layoutParams = lp
+        }
+    }
+
     private fun switchUiByState(state: QuickBarStateMachine.State) {
         val index = state.ordinal
-        if (view.displayedChild == index) return
+        if (view.displayedChild == index) return applyBarHeight()
         val new = view.getChildAt(index)
         if (new != tabUi.root) {
             tabUi.setBackButtonOnClickListener { }
@@ -247,6 +257,7 @@ class InputBarDelegate(override val di: DI) :
             tabUi.removeExternal()
         }
         view.displayedChild = index
+        applyBarHeight()
     }
 
     val view by lazy {
@@ -292,6 +303,7 @@ class InputBarDelegate(override val di: DI) :
 
     override fun onStartInput(info: EditorInfo) {
         evalAlwaysUiState()
+        view.post { applyBarHeight() }
     }
 
     override fun onWindowAttached(window: BoardWindow) {
