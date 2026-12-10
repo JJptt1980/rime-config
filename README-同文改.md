@@ -1,4 +1,4 @@
-# 同文改
+# 同文。改
 
 改自 [同文輸入法 Trime](https://github.com/osfans/trime)（GPL-3.0），詞庫用 [霧凇拼音 rime-ice](https://github.com/iDvel/rime-ice)。設定檔在 [JJptt1980/rime-config](https://github.com/JJptt1980/rime-config)。
 
