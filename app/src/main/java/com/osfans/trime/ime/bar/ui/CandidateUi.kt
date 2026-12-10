@@ -39,7 +39,8 @@ class CandidateUi(
     val preeditView =
         TextView(ctx).apply {
             textSize = 20f  // 12-10 使用者：tw 要兩倍大
-            includeFontPadding = false
+            includeFontPadding = true  // 12-10 y 下緣被切 1～2 點：留字型上下空間
+            translationZ = 10f  // 12-10 畫在候選字上面，y／g 尾巴不被候選列蓋掉
             setTextColor(scope.colors.commentTextColor)
             isSingleLine = true
             visibility = View.GONE
