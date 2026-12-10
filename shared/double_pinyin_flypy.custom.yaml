@@ -53,3 +53,4 @@ patch:
     - 'xform/ui$/Ⓥ/'
     - 'xform/in$/Ⓑ/'
     - 'xlit/ⓆⓌⓇⓉⓎⓊⒾⓄⓅⓈⒹⒻⒼⒽⒿⓀⓁⓏⓍⒸⓋⒷⓃⓂ/qwrtyuiopsdfghjklzxcvbnm/'
+    - 'derive/^([aoe])\1$/$1/'          # 12-10 使用者打 agftk 要出「阿根廷」：零聲母 aa／ee／oo 單打一個字母也算（搜狗手感）
