@@ -21,8 +21,8 @@ patch:
   style/symbol_text_size: 9           # 上方聲母、下方韻母
   style/key_long_text_size: 16        # 符、123、分詞
   style/candidate_text_size: 20       # 12-09 使用者：小 10%
-  style/candidate_view_height: 42      # 12-09 上方多一條拼音列，候選字被切掉、蓋到數字列 → 加高
-  style/comment_height: 15            # 12-09 使用者：候選列上方留一條細列放正在打的拼音
+  style/candidate_view_height: 51      # 12-10 拼音放大兩倍，再加高 9； 12-09 上方多一條拼音列，候選字被切掉、蓋到數字列 → 加高
+  style/comment_height: 24            # 12-10 拼音字 10→20，列高 15→24； 12-09 使用者：候選列上方留一條細列放正在打的拼音
   style/shadow_radius: 0.0
   style/keyboard_padding_bottom: 0   # 12-09 使用者：底下留白太多，整體往下
   style/key_height: 39
