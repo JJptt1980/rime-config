@@ -43,6 +43,12 @@ object MacVoice {
         commit: (String) -> Unit,
         fallback: () -> Unit,
     ) {
+        try { // 12-11 查「自己停」是誰叫的：寫檔（logcat 讀不到）
+            java.io.File(ctx.getExternalFilesDir(null), "macvoice.log").appendText(
+                "${System.currentTimeMillis()} toggle recording=$recording\n" + android.util.Log.getStackTraceString(Throwable()).lines().take(14).joinToString("\n") + "\n\n",
+            )
+        } catch (_: Exception) {
+        }
         if (recording) stopAndSend(ctx, commit, fallback) else start(ctx, fallback)
     }
 
@@ -71,7 +77,7 @@ object MacVoice {
         recorder = rec
         recording = true
         rec.startRecording()
-        toast(ctx, "🎤 錄音中，講完再按一次🎤")
+        toast(ctx, "🎤 錄音中：放開或再按一次🎤送出")
         thread(name = "mac-voice-rec") {
             val buf = ByteArray(min)
             while (recording) {

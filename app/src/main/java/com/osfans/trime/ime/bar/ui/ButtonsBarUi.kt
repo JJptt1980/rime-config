@@ -43,7 +43,26 @@ class ButtonsBarUi(
         ToolButton(ctx, buttonConfig, scope).apply {
             setOnClickListener { onButtonClick?.invoke(buttonConfig.action) }
             val longPressAction = buttonConfig.longPressAction
-            if (longPressAction.isNotEmpty()) {
+            if (buttonConfig.action == "Voice_input") {
+                // 12-11 使用者「按住一直講可以嗎，不要放手」：按住講、放開送出；點一下仍是開始／再點送出
+                var holding = false
+                setOnLongClickListener {
+                    if (!com.osfans.trime.ime.keyboard.MacVoice.isRecording) {
+                        holding = true
+                        onButtonClick?.invoke(buttonConfig.action)
+                    }
+                    true
+                }
+                setOnTouchListener { _, ev ->
+                    if (holding && (ev.action == android.view.MotionEvent.ACTION_UP || ev.action == android.view.MotionEvent.ACTION_CANCEL)) {
+                        holding = false
+                        if (com.osfans.trime.ime.keyboard.MacVoice.isRecording) onButtonClick?.invoke(buttonConfig.action)
+                        true
+                    } else {
+                        false
+                    }
+                }
+            } else if (longPressAction.isNotEmpty()) {
                 setOnLongClickListener {
                     onButtonClick?.invoke(longPressAction)
                     true
