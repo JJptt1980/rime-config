@@ -143,7 +143,7 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                         KeyEvent.KEYCODE_SETTINGS -> handleSettings(action)
                         KeyEvent.KEYCODE_PROG_RED -> showColorPicker()
                         KeyEvent.KEYCODE_MENU -> showEnabledSchemaPicker()
-                        KeyEvent.KEYCODE_VOICE_ASSIST -> switchToVoiceInputMethod()
+                        KeyEvent.KEYCODE_VOICE_ASSIST -> MacVoice.toggle(service, { service.commitText(it) }) { switchToVoiceInputMethod() } // 12-11 先送 Mac Breeze，連不上才用系統語音
                         else -> handleDefaultKeyAction(action)
                     }
                 }
