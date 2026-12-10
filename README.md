@@ -22,6 +22,6 @@ git clone https://github.com/JJptt1980/rime-config.git ~/Projects/rime-config &&
 
 使用者詞庫（自己打出來的詞）不放這裡，用 Rime 的「同步」＋Syncthing 在裝置之間同步。
 
-## 同文改（Android 輸入法 App）
+## 同文。改（Android 輸入法 App）
 
 改自 [同文 Trime](https://github.com/osfans/trime)（GPL-3.0）的修改版，原始碼在本專案的 [`tongwen-gai` 分支](https://github.com/JJptt1980/rime-config/tree/tongwen-gai)，改了什麼見該分支的 `README-同文改.md`。歡迎自由修改。
