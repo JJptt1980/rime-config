@@ -202,25 +202,25 @@ patch:
       - {click: 'o', label: 'o', label_symbol: ' ', hint: 'o uo', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '9', swipe_up: '9'}
       - {click: 'p', label: 'p', label_symbol: 'p', hint: 'ie', long_click: '0', swipe_up: '0'}
       - {width: 5}
-      - {click: 'a', label: 'a', label_symbol: ' ', hint: 'a', swipe_up: '@'}
-      - {click: 's', label: 's', label_symbol: 's', hint: 'ong iong', symbol_text_size: 6, key_symbol_offset_y: -3, key_hint_offset_y: 3, swipe_up: '*'}
-      - {click: 'd', label: 'd', label_symbol: 'd', hint: 'ai', swipe_up: '+'}
-      - {click: 'f', label: 'f', label_symbol: 'f', hint: 'en', swipe_up: '-'}
-      - {click: 'g', label: 'g', label_symbol: 'g', hint: 'eng', swipe_up: '='}
-      - {click: 'h', label: 'h', label_symbol: 'h', hint: 'ang', swipe_up: '/'}
-      - {click: 'j', label: 'j', label_symbol: 'j', hint: 'an', swipe_up: '#'}
-      - {click: 'k', label: 'k', label_symbol: 'k', hint: 'uai ing', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, swipe_up: '('}
-      - {click: 'l', label: 'l', label_symbol: 'l', hint: 'iang uang', symbol_text_size: 6, key_symbol_offset_y: -3, key_hint_offset_y: 3, swipe_up: ')'}
+      - {click: 'a', label: 'a', label_symbol: ' ', hint: 'a', swipe_up: '@', long_click: '@'}
+      - {click: 's', label: 's', label_symbol: 's', hint: 'ong iong', symbol_text_size: 6, key_symbol_offset_y: -3, key_hint_offset_y: 3, swipe_up: '*', long_click: '*'}
+      - {click: 'd', label: 'd', label_symbol: 'd', hint: 'ai', swipe_up: '+', long_click: '+'}
+      - {click: 'f', label: 'f', label_symbol: 'f', hint: 'en', swipe_up: '-', long_click: '-'}
+      - {click: 'g', label: 'g', label_symbol: 'g', hint: 'eng', swipe_up: '=', long_click: '='}
+      - {click: 'h', label: 'h', label_symbol: 'h', hint: 'ang', swipe_up: '/', long_click: '/'}
+      - {click: 'j', label: 'j', label_symbol: 'j', hint: 'an', swipe_up: '#', long_click: '#'}
+      - {click: 'k', label: 'k', label_symbol: 'k', hint: 'uai ing', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, swipe_up: '(', long_click: '('}
+      - {click: 'l', label: 'l', label_symbol: 'l', hint: 'iang uang', symbol_text_size: 6, key_symbol_offset_y: -3, key_hint_offset_y: 3, swipe_up: ')', long_click: ')'}
       - {width: 5}
-      - {click: Shift_L, label_symbol: ' ', key_text_size: 22, swipe_up: "'", width: 14, key_back_color: fn_back}   # 12-09 使用者：分詞改 Shift 圖示（上滑還是分詞符號 '）
+      - {click: Shift_L, label_symbol: ' ', key_text_size: 22, swipe_up: "'", long_click: "'", width: 14, key_back_color: fn_back}   # 12-09 使用者：分詞改 Shift 圖示（上滑還是分詞符號 '）
       - {width: 1}
-      - {click: 'z', label: 'z', label_symbol: 'z', hint: 'ou', swipe_up: '"'}
-      - {click: 'x', label: 'x', label_symbol: 'x', hint: 'ia ua', swipe_up: ':'}
-      - {click: 'c', label: 'c', label_symbol: 'c', hint: 'ao', swipe_up: ''''}
-      - {click: 'v', label: 'v', label_symbol: 'zh', hint: 'ui v', swipe_up: '_'}
-      - {click: 'b', label: 'b', label_symbol: 'b', hint: 'in', swipe_up: ';'}
-      - {click: 'n', label: 'n', label_symbol: 'n', hint: 'iao', swipe_up: '!'}
-      - {click: 'm', label: 'm', label_symbol: 'm', hint: 'ian', swipe_up: '?'}
+      - {click: 'z', label: 'z', label_symbol: 'z', hint: 'ou', swipe_up: '"', long_click: '"'}
+      - {click: 'x', label: 'x', label_symbol: 'x', hint: 'ia ua', swipe_up: ':', long_click: ':'}
+      - {click: 'c', label: 'c', label_symbol: 'c', hint: 'ao', swipe_up: '''', long_click: ''''}
+      - {click: 'v', label: 'v', label_symbol: 'zh', hint: 'ui v', swipe_up: '_', long_click: '_'}
+      - {click: 'b', label: 'b', label_symbol: 'b', hint: 'in', swipe_up: ';', long_click: ';'}
+      - {click: 'n', label: 'n', label_symbol: 'n', hint: 'iao', swipe_up: '!', long_click: '!'}
+      - {click: 'm', label: 'm', label_symbol: 'm', hint: 'ian', swipe_up: '?', long_click: '?'}
       - {width: 1}
       - {click: BackSpace, label_symbol: ' ', key_text_size: 22, width: 14, key_back_color: fn_back}
       - {click: Keyboard_symbols, label_symbol: ' ', key_text_size: 16, width: 15, key_back_color: fn_back}
