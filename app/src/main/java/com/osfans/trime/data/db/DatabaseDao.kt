@@ -74,6 +74,9 @@ interface DatabaseDao {
     @Query("SELECT * FROM ${DatabaseBean.TABLE_NAME} WHERE pinned=0")
     suspend fun getAllUnpinned(): List<DatabaseBean>
 
+    @Query("SELECT * FROM ${DatabaseBean.TABLE_NAME} ORDER BY pinned DESC, time DESC")
+    suspend fun getAllList(): List<DatabaseBean>
+
     @Query("SELECT * FROM ${DatabaseBean.TABLE_NAME} WHERE text=:text LIMIT 1")
     suspend fun find(text: String): DatabaseBean?
 

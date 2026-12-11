@@ -157,7 +157,19 @@ object UserDataManager {
         }
     }
 
-    suspend fun sync(): Boolean = lock.withLock {
+    // jj 12-11：同步檔案後，收藏夾跟 sync/shared/收藏夾.txt 對一次；檔案有變再推一次
+    suspend fun sync(): Boolean {
+        if (!syncFiles()) return false
+        val changed = runCatching {
+            com.osfans.trime.data.db.CollectionHelper.syncWithFile(
+                File(userDataDir, "sync/shared/收藏夾.txt"),
+                File(userDataDir.parentFile, "collection_sync_snapshot.txt"),
+            )
+        }.getOrElse { Timber.w(it, "collection sync failed"); false }
+        return if (changed) syncFiles() else true
+    }
+
+    private suspend fun syncFiles(): Boolean = lock.withLock {
         if (!useExternalSync()) return@withLock true
         if (!hasExternalAccess()) {
             DeployNotification.promptDataPathPermissionRevoked()
