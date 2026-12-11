@@ -293,6 +293,22 @@ class KeyView(
         if (hint.isNotEmpty()) {
             drawSymbol(canvas, hint, isTop = false)
         }
+
+        // 12-11 長按符號畫在右上角，用不同顏色（試做版）
+        key.longClick?.takeIf { !it.isFunctional }?.getLabel(keyboard)
+            ?.takeIf { it.isNotBlank() && it.length <= 2 }
+            ?.let { drawCorner(canvas, it) }
+    }
+
+    private val cornerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.RIGHT }
+
+    private fun drawCorner(canvas: Canvas, text: String) {
+        cornerPaint.color = 0xFFE67E22.toInt()
+        cornerPaint.textSize = sp(10f)
+        cornerPaint.typeface = theme.fonts.symbol
+        val x = width - paddingRight - sp(3f)
+        val y = paddingTop - cornerPaint.fontMetrics.top + sp(1f)
+        canvas.drawText(text, x, y, cornerPaint)
     }
 
     private fun drawBackground(canvas: Canvas, k: Key) {
