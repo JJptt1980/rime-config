@@ -299,7 +299,16 @@ class Rime :
     }
 
     private fun processKeyInner(value: Int, modifiers: Int, isVirtual: Boolean): Boolean {
-        lastAsciiTipsText = asciiTipsText(getRimeStatus())
+        val status = getRimeStatus()
+        lastAsciiTipsText = asciiTipsText(status)
+        // 12-14 使用者：聯想詞只能直接點，按別的鍵都不能選到它。
+        // 聯想詞顯示中＝正在組字但原碼是空的；這時先送 Escape 收掉聯想（predictor 收到 Escape 會清掉、且不會馬上再聯想），
+        // 再把這顆鍵照平常送出。放開鍵、單按 Shift／Ctrl 這類修飾鍵不算。
+        val isRelease = modifiers and (1 shl 30) != 0
+        val isModifierKey = value in 0xffe1..0xffee
+        if (status.isComposing && !isRelease && !isModifierKey && value != 0xff1b && getRimeRawInput().isEmpty()) {
+            processRimeKey(0xff1b, 0)
+        }
         val handled = processRimeKey(value, modifiers)
         emitResponse()
         if (!handled) {
