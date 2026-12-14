@@ -11,6 +11,10 @@ import android.graphics.drawable.shapes.RectShape
 import android.view.ContextThemeWrapper
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ItemTouchHelper
+import android.widget.Toast
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.osfans.trime.R
 import com.osfans.trime.core.Candidates
 import com.osfans.trime.daemon.RimeSession
@@ -92,16 +96,72 @@ class CompactCandidateDelegate(override val di: DI) :
         adapter.notifyDataSetChanged()
     }
 
-    val adapter by lazy {
+    val adapter: CompactCandidateViewAdapter by lazy {
         CompactCandidateViewAdapter(scope).apply {
             setOnItemClickListener { _, _, position ->
                 rime.launchOnReady { it.selectCandidate(position, global = true) }
             }
-            setOnItemLongClickListener { _, view, position ->
-                inputView.showCandidateActionMenu(position, items[position].text, view, global = true)
+            // 12-14 使用者：長按候選字可以拖動調位置；長按不拖、直接放開，才跳原本的選單（刪除等）
+            setOnItemLongClickListener { _, itemView, position ->
+                val holder = this@CompactCandidateDelegate.view.findContainingViewHolder(itemView)
+                if (holder == null) {
+                    inputView.showCandidateActionMenu(position, items[position].text, itemView, global = true)
+                } else {
+                    dragFrom = position
+                    dragTo = position
+                    dragView = itemView
+                    touchHelper.startDrag(holder)
+                }
                 true
             }
         }
+    }
+
+    private var dragFrom = -1
+    private var dragTo = -1
+    private var dragView: android.view.View? = null
+
+    private val touchHelper: ItemTouchHelper by lazy {
+        ItemTouchHelper(
+            object : ItemTouchHelper.SimpleCallback(ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT, 0) {
+                override fun isLongPressDragEnabled() = false
+
+                override fun onMove(rv: RecyclerView, vh: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean {
+                    val f = vh.bindingAdapterPosition
+                    val t = target.bindingAdapterPosition
+                    if (f < 0 || t < 0) return false
+                    adapter.move(f, t)
+                    dragTo = t
+                    return true
+                }
+
+                override fun onSwiped(vh: RecyclerView.ViewHolder, direction: Int) {}
+
+                override fun clearView(rv: RecyclerView, vh: RecyclerView.ViewHolder) {
+                    super.clearView(rv, vh)
+                    val from = dragFrom
+                    val to = dragTo
+                    val anchor = dragView
+                    dragFrom = -1
+                    dragTo = -1
+                    dragView = null
+                    if (from < 0) return
+                    if (from == to) {
+                        anchor?.let { inputView.showCandidateActionMenu(from, adapter.items[from].text, it, global = true) }
+                        return
+                    }
+                    val ordered = adapter.items.take(to + 1).map { it.text }
+                    rime.launchOnReady { api ->
+                        val code = api.getRawInput()
+                        val ok = withContext(Dispatchers.IO) { runCatching { CandidatePin.pin(code, ordered) }.getOrDefault(false) }
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(context, if (ok) "已記住順序：打 $code 會照這樣排（重新載入幾秒）" else "這組候選字沒辦法記順序", Toast.LENGTH_SHORT).show()
+                        }
+                        if (ok) api.deploy()
+                    }
+                }
+            },
+        )
     }
 
     fun updateLayoutParams(minWidth: Int, flexGrow: Float) {
@@ -129,7 +189,7 @@ class CompactCandidateDelegate(override val di: DI) :
         }
     }
 
-    val view by lazy {
+    val view: RecyclerView by lazy {
         object : RecyclerView(context) {
             override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
                 super.onSizeChanged(w, h, oldw, oldh)
@@ -152,7 +212,7 @@ class CompactCandidateDelegate(override val di: DI) :
             adapter = this@CompactCandidateDelegate.adapter
             layoutManager = this@CompactCandidateDelegate.layoutManager
             addItemDecoration(FlexboxVerticalDecoration(separatorDrawable))
-        }
+        }.also { touchHelper.attachToRecyclerView(it) }
     }
 
     override fun onCandidateListUpdate(data: Candidates.Bulk) {
