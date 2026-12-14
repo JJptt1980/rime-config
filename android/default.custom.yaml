@@ -4,3 +4,7 @@ patch:
     - schema: double_pinyin_flypy
     - schema: rime_ice
   menu/page_size: 9
+  # 12-14 使用者：手機不要「按數字鍵選候選字」，數字鍵直接打出數字。
+  # 選字鍵設成鍵盤上打不出來的「①」，librime 就不再拿 0～9 選字；標籤另外給，避免顯示亂碼
+  menu/alternative_select_keys: "①"
+  menu/alternative_select_labels: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
