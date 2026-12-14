@@ -205,7 +205,7 @@ class PhraseEditActivity : Activity() {
         val snapshot = items.map { it.copy() }
         scope.launch(Dispatchers.IO) {
             sharedDir.mkdirs()
-            val body = snapshot.map { if (isPhrase) (listOf(it.text, it.code) + (it.rest ?: listOf("100"))).joinToString("\t") else escape(it.text) }
+            val body = snapshot.map { if (isPhrase) (listOf(it.text, it.code) + (it.rest ?: listOf("1000"))).joinToString("\t") else escape(it.text) }
             file.writeText((header + body).joinToString("\n", postfix = "\n"))
         }
     }
