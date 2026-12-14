@@ -10,4 +10,6 @@ F=~/Projects/Fonts/full-original/JJSans-Full-Regular.ttf
 # 簡轉繁（台灣用字）字表：霧凇沒附，同文也沒有，從 Mac 鼠鬚管複製（缺了會打不出繁體）
 O="/Library/Input Methods/Squirrel.app/Contents/SharedSupport/opencc"
 [ -d "$O" ] && (cd "$O" && adb -s "$S" push s2twp.json s2tw.json s2t.json STCharacters.ocd2 STPhrases.ocd2 TWVariants.ocd2 TWPhrases.ocd2 /sdcard/rime/opencc/)
+# 聯想詞資料（12-14：rime/librime-predict 的 predict.txt 轉台灣繁體重建，做法見 tools/predict/README.md）
+adb -s "$S" push android/data/predict.db /sdcard/rime/predict.db
 echo "已推上手機，請在同文按「部署」"
