@@ -69,7 +69,7 @@ final class Store: ObservableObject {
     }
 
     func save() {
-        let body = items.map { isPhrase ? ([$0.text, $0.code] + ($0.rest ?? ["100"])).joined(separator: "\t") : escape($0.text) }
+        let body = items.map { isPhrase ? ([$0.text, $0.code] + ($0.rest ?? ["1000"])).joined(separator: "\t") : escape($0.text) }
         do {
             try FileManager.default.createDirectory(at: sharedDir, withIntermediateDirectories: true)
             try ((header + body).joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)
