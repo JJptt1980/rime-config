@@ -35,7 +35,7 @@ import java.io.File
  * 每次改完馬上存檔；離開畫面時才部署一次（部署先同步回 /sdcard/rime，Syncthing 再送 Mac）。
  */
 class PhraseEditActivity : Activity() {
-    private data class Item(var code: String, var text: String)
+    private data class Item(var code: String, var text: String, val rest: List<String>? = null) // rest＝原檔權重欄，原本沒有就不加
 
     private val scope = MainScope()
     private var isPhrase = true
@@ -121,7 +121,7 @@ class PhraseEditActivity : Activity() {
         lines.drop(header.size).filter { it.isNotBlank() && !it.startsWith("#") }.forEach {
             if (isPhrase) {
                 val p = it.split('\t')
-                if (p.size >= 2) items += Item(p[1], p[0])
+                if (p.size >= 2) items += Item(p[1], p[0], p.drop(2))
             } else {
                 items += Item("", unescape(it))
             }
@@ -205,7 +205,7 @@ class PhraseEditActivity : Activity() {
         val snapshot = items.map { it.copy() }
         scope.launch(Dispatchers.IO) {
             sharedDir.mkdirs()
-            val body = snapshot.map { if (isPhrase) "${it.text}\t${it.code}\t100" else escape(it.text) }
+            val body = snapshot.map { if (isPhrase) (listOf(it.text, it.code) + (it.rest ?: listOf("100"))).joinToString("\t") else escape(it.text) }
             file.writeText((header + body).joinToString("\n", postfix = "\n"))
         }
     }
