@@ -70,3 +70,8 @@ patch:
     - 'derive/(.+)ong$/$1on/'
     - 'derive/([tl])eng$/$1en/'
     - 'derive/([qwrtypsdfghjklzxcbnm])([aeio])ng$/$1ng/'
+  # 12-14 使用者：搜狗那種聯想詞（打完「為什麼」接著跳「呢／要／不」）；資料 predict.db 只放手機（繁體重建版），Mac 沒有檔就不作用
+  'engine/processors/@before 0': predictor
+  'engine/translators/@before 0': predict_translator
+  switches/@next: {name: prediction, states: [關閉聯想, 開啟聯想], reset: 1}
+  predictor: {db: predict.db, max_candidates: 6, max_iterations: 1}
