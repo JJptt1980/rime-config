@@ -60,12 +60,6 @@ object MacVoice {
         commit: (String) -> Unit,
         fallback: () -> Unit,
     ) {
-        try { // 12-11 查「自己停」是誰叫的：寫檔（logcat 讀不到）
-            java.io.File(ctx.getExternalFilesDir(null), "macvoice.log").appendText(
-                "${System.currentTimeMillis()} toggle recording=$recording\n" + android.util.Log.getStackTraceString(Throwable()).lines().take(14).joinToString("\n") + "\n\n",
-            )
-        } catch (_: Exception) {
-        }
         if (recording) stopAndSend(ctx, commit, fallback) else start(ctx, fallback)
     }
 
@@ -122,6 +116,9 @@ object MacVoice {
         }
         toast(ctx, "辨識中…")
         thread(name = "mac-voice-send") {
+            // 12-14 失敗時講清楚是哪一段斷掉，並寫進 macvoice.log
+            val t0 = System.currentTimeMillis()
+            var stage = "連線"
             try {
                 val conn = URL(SERVER).openConnection() as HttpURLConnection
                 conn.connectTimeout = 3000
@@ -130,13 +127,33 @@ object MacVoice {
                 conn.doOutput = true
                 conn.setRequestProperty("Content-Type", "audio/wav")
                 conn.outputStream.use { it.write(wav(data)) }
-                if (conn.responseCode != 200) throw RuntimeException("HTTP ${conn.responseCode}")
+                stage = "等辨識"
+                val code = conn.responseCode
+                if (code != 200) throw RuntimeException("HTTP $code")
                 val text = conn.inputStream.bufferedReader(Charsets.UTF_8).readText().trim()
+                log(ctx, "ok ${System.currentTimeMillis() - t0}ms ${text.length}字")
                 main.post { if (text.isNotEmpty()) commit(text) else toast(ctx, "沒聽到內容") }
             } catch (e: Exception) {
-                toast(ctx, "Mac 語音連不上，改用系統語音")
+                val why = when {
+                    e is java.net.SocketTimeoutException && stage == "連線" -> "手機連不到 Mac（3 秒沒回應：手機網路、Tailscale 或 Mac 睡著）"
+                    e is java.net.ConnectException || e is java.net.NoRouteToHostException -> "手機連不到 Mac（${e.javaClass.simpleName}：網路或 Tailscale 斷了）"
+                    e is java.net.SocketTimeoutException -> "Mac 有收到，但 60 秒沒辨識完（語音服務卡住）"
+                    e.message?.startsWith("HTTP") == true -> "Mac 語音服務出錯（${e.message}）"
+                    else -> "$stage 失敗（${e.javaClass.simpleName}）"
+                }
+                log(ctx, "fail ${System.currentTimeMillis() - t0}ms $why ${e.message}")
+                main.post { Toast.makeText(ctx, "$why，改用系統語音", Toast.LENGTH_LONG).show() }
                 main.post { fallback() }
             }
+        }
+    }
+
+    private fun log(ctx: Context, s: String) {
+        try {
+            val f = java.io.File(ctx.getExternalFilesDir(null), "macvoice.log")
+            if (f.length() > 200_000) f.delete()
+            f.appendText("${java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())} $s\n")
+        } catch (_: Exception) {
         }
     }
 

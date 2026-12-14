@@ -158,7 +158,22 @@ object UserDataManager {
     }
 
     // jj 12-11：同步檔案後，收藏夾跟 sync/shared/收藏夾.txt 對一次；檔案有變再推一次
+    // 12-14 查「中文打不出來約 10 分鐘」：每次同步記開始、結束、花多久（同步／部署時 Rime 不能打中文）
+    private fun event(s: String) = runCatching {
+        val f = File(externalFilesDir, "ime-events.log")
+        if (f.length() > 200_000) f.delete()
+        f.appendText("${java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())} $s\n")
+    }
+
     suspend fun sync(): Boolean {
+        val t0 = System.currentTimeMillis()
+        event("sync start")
+        val ok = syncInner()
+        event("sync end ok=$ok ${(System.currentTimeMillis() - t0) / 1000}s")
+        return ok
+    }
+
+    private suspend fun syncInner(): Boolean {
         if (!syncFiles()) return false
         val changed = runCatching {
             com.osfans.trime.data.db.CollectionHelper.syncWithFile(

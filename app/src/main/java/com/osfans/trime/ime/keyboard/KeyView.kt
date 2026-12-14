@@ -285,7 +285,9 @@ class KeyView(
         }
 
         val symbol = key.symbolLabel
-        if (symbol.isNotEmpty()) {
+        // 12-14 英文鍵盤：上方小字跟長按符號一樣時，只畫右上角橘色那個，不重複
+        val cornerText = key.longClick?.takeIf { !it.isFunctional }?.getLabel(keyboard)
+        if (symbol.isNotEmpty() && symbol.trim() != cornerText?.trim()) {
             drawSymbol(canvas, symbol)
         }
 
