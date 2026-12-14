@@ -61,10 +61,10 @@ class MainFragment : PaddingPreferenceFragment() {
                 NavigationRoute.Profile,
             )
             // 12-14 使用者：手機上直接編輯快速片語、收藏夾
-            addPreference("快速片語", "一行一個：代碼 空格 文字（跟 Mac 同步）", R.drawable.ic_baseline_book_24) {
+            addPreference("快速片語", "代碼對應文字，跟 Mac 同步", R.drawable.ic_baseline_book_24) {
                 startActivity(android.content.Intent(requireContext(), PhraseEditActivity::class.java).putExtra(PhraseEditActivity.EXTRA_KIND, PhraseEditActivity.KIND_PHRASE))
             }
-            addPreference("收藏夾", "一行一則（跟 Mac 同步）", R.drawable.ic_clipboard_24) {
+            addPreference("收藏夾", "常用的句子，跟 Mac 同步", R.drawable.ic_clipboard_24) {
                 startActivity(android.content.Intent(requireContext(), PhraseEditActivity::class.java).putExtra(PhraseEditActivity.EXTRA_KIND, PhraseEditActivity.KIND_COLLECTION))
             }
             addCategory("") {
