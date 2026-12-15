@@ -96,6 +96,10 @@ android {
     }
 
     packaging {
+        // 12-15 離線語音：whisper-cli 以 lib*.so 放進 jniLibs，要解壓到 nativeLibraryDir 才能執行
+        jniLibs {
+            useLegacyPackaging = true
+        }
         resources {
             excludes +=
                 setOf(

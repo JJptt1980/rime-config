@@ -142,10 +142,52 @@ object MacVoice {
                     else -> "$stage 失敗（${e.javaClass.simpleName}）"
                 }
                 log(ctx, "fail ${System.currentTimeMillis() - t0}ms $why ${e.message}")
+                if (localModel(ctx) != null) {
+                    toast(ctx, "$why，改用手機辨識…")
+                    val t1 = System.currentTimeMillis()
+                    val text = try {
+                        runLocal(ctx, data)
+                    } catch (le: Exception) {
+                        log(ctx, "local fail ${le.message}")
+                        null
+                    }
+                    if (text != null) {
+                        log(ctx, "local ok ${System.currentTimeMillis() - t1}ms ${text.length}字")
+                        main.post { if (text.isNotEmpty()) commit(text) else toast(ctx, "沒聽到內容") }
+                        return@thread
+                    }
+                }
                 main.post { Toast.makeText(ctx, "$why，改用系統語音", Toast.LENGTH_LONG).show() }
                 main.post { fallback() }
             }
         }
+    }
+
+    // 12-15 使用者：斷線時（出門、Mac 睡著）改在手機上用同一個 Breeze 辨識。
+    // 模型 breeze.bin（1.6GB）用 adb 放進 App，不走 Syncthing；X200 以 App 身分實測 5.9 秒的句子 4.7 秒全對。
+    // 放 App 內部資料夾（files/breeze.bin，adb 先推到 /data/local/tmp 再 run-as cp）；外部資料夾是備用位置
+    private fun localModel(ctx: Context): java.io.File? =
+        listOfNotNull(java.io.File(ctx.filesDir, "breeze.bin"), ctx.getExternalFilesDir(null)?.let { java.io.File(it, "breeze.bin") })
+            .firstOrNull { it.length() > 100_000_000 }
+
+    private fun runLocal(ctx: Context, data: ByteArray): String? {
+        val model = localModel(ctx) ?: return null
+        val exe = java.io.File(ctx.applicationInfo.nativeLibraryDir, "libwhispercli.so")
+        if (!exe.exists()) return null
+        val wavFile = java.io.File(ctx.cacheDir, "voice.wav").apply { writeBytes(wav(data)) }
+        val secs = data.size / 2 / RATE
+        val ac = (secs * 50 + 100).coerceIn(300, 1500)
+        val p = ProcessBuilder(
+            exe.path, "-m", model.path, "-f", wavFile.path, "-l", "zh", "-nt", "-np",
+            "-t", "6", "-bs", "1", "-bo", "1", "-ac", ac.toString(),
+        ).redirectError(java.io.File(ctx.cacheDir, "whisper.err")).start()
+        val out = p.inputStream.bufferedReader(Charsets.UTF_8).readText()
+        if (!p.waitFor(90, java.util.concurrent.TimeUnit.SECONDS)) {
+            p.destroy()
+            return null
+        }
+        if (p.exitValue() != 0) return null
+        return out.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("[") }.joinToString("").trim()
     }
 
     private fun log(ctx: Context, s: String) {
