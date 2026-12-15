@@ -116,6 +116,8 @@ patch:
   preset_keys/Num_percent: {label: '%', commit: '%', functional: true}
   preset_keys/Num_under: {label: '_', commit: '_', functional: true}
   preset_keys/Num_star: {label: '*', commit: '*', functional: true}
+  preset_keys/Half_comma: {label: ',', commit: ',', functional: true}    # 12-15 使用者：逗號、句號長按出半形
+  preset_keys/Half_period: {label: '.', commit: '.', functional: true}
   preset_keys/Num_back: {label: 返回, send: Eisu_toggle, select: .last_lock}
   preset_keys/Trad_switch: {toggle: traditionalization, send: SWITCH_CHARSET, states: [簡, 繁]}
   # 12-09 使用者：功能鍵一律用圖示，不寫中文或英文字：退格＝⌫ 圖示、Shift＝箭頭（長按鎖定）、Enter＝轉角箭頭、數字＝123、符號＝#+=
@@ -221,9 +223,9 @@ patch:
       - {click: BackSpace, label_symbol: ' ', key_text_size: 22, width: 14, key_back_color: fn_back}
       - {click: Keyboard_symbols, label_symbol: ' ', key_text_size: 16, width: 15, key_back_color: fn_back}
       - {click: Keyboard_number, label_symbol: ' ', key_text_size: 16, width: 12, key_back_color: fn_back}
-      - {click: ',', label: '，', label_symbol: ' ', width: 10, key_back_color: fn_back}
+      - {click: ',', label: '，', label_symbol: ' ', long_click: Half_comma, width: 10, key_back_color: fn_back}
       - {click: space, label: ' ', label_symbol: ' ', hint: '雙拼', long_click: Voice_input, swipe_left: Left, swipe_right: Right, width: 26}
-      - {click: '.', label: '。', label_symbol: ' ', width: 10, key_back_color: fn_back}
+      - {click: '.', label: '。', label_symbol: ' ', long_click: Half_period, width: 10, key_back_color: fn_back}
       - {click: To_english, label: '中', label_symbol: ' ', hint: '英', key_text_size: 17, symbol_text_size: 12, key_text_offset_x: -7, key_text_offset_y: -4, key_hint_offset_x: 9, key_hint_offset_y: -7, key_symbol_color: dim_gray, width: 12, key_back_color: fn_back}
       - {click: Return, label_symbol: ' ', key_text_size: 24, composing: Return1, width: 15, key_back_color: fn_back}
   # 12-09 使用者：英文模式要看得出來 → 獨立的英文鍵盤：只有字母、沒有小鶴提示，空白鍵寫 English，標點是半形
