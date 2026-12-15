@@ -99,6 +99,7 @@ class InputBarDelegate(override val di: DI) :
                 launchClipboardTimeoutJob()
             }
             evalAlwaysUiState()
+            pushCandidateState()
         }
     }
 
@@ -111,6 +112,7 @@ class InputBarDelegate(override val di: DI) :
             isClipboardFresh = false
             clipboardTimeoutJob = null
             evalAlwaysUiState()
+            pushCandidateState()
         }
     }
 
@@ -170,6 +172,7 @@ class InputBarDelegate(override val di: DI) :
         clipboardTimeoutJob = null
         isClipboardFresh = false
         evalAlwaysUiState()
+        pushCandidateState()
     }
 
     private val candidateUi by lazy {
@@ -227,14 +230,25 @@ class InputBarDelegate(override val di: DI) :
     }
 
     override fun onCompositionUpdate(data: CompositionProto) {
+        preeditEmpty = data.preedit.isNullOrEmpty()
         candidateUi.setPreedit(data.preedit)
     }
 
-    override fun onCandidateListUpdate(data: Candidates.Bulk) {
+    // 12-15 使用者：剛複製完文字，候選列要顯示剪貼簿內容，不要被聯想字（還沒打字時的候選）蓋掉
+    private var preeditEmpty = true
+    private var candidatesEmpty = true
+
+    private fun pushCandidateState() {
+        val hide = candidatesEmpty || (isClipboardFresh && preeditEmpty)
         barStateMachine.push(
             QuickBarStateMachine.TransitionEvent.CandidatesUpdated,
-            QuickBarStateMachine.BooleanKey.CandidateEmpty to data.candidates.isEmpty(),
+            QuickBarStateMachine.BooleanKey.CandidateEmpty to hide,
         )
+    }
+
+    override fun onCandidateListUpdate(data: Candidates.Bulk) {
+        candidatesEmpty = data.candidates.isEmpty()
+        pushCandidateState()
     }
 
     // 12-11 使用者：工具列上下可以縮小 → 沒在打字時只用候選字列的高度，打字時才加上 tw 那一條
