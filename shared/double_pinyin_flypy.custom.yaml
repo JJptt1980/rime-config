@@ -7,7 +7,7 @@ patch:
   switches/@3/reset: 0                # 12-09 使用者：候選字不要夾表情符號（emoji 預設關）
   schema/name: 小鶴雙拼               # 12-09 使用者：空白鍵上的方案名改繁體
   switches/@2/reset: 1
-  traditionalize/opencc_config: s2twp.json
+  traditionalize/opencc_config: s2twp_jj.json   # 12-16 使用者：簡體娘直接換繁體娘，不轉孃
   # Enter 直接送出打的英文字母；選中文用空白鍵或點候選字
   editor/bindings/Return: commit_raw_input
   editor/bindings/KP_Enter: commit_raw_input
