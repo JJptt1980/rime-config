@@ -1,5 +1,6 @@
 # 使用者自訂：預設輸出台灣繁體（含台灣用詞）
 patch:
+  editor/bindings/Shift+BackSpace: delete_candidate   # 12-16 Mac 按 Fn 會叫出聽寫（綠色麥克風），改用 Shift+⌫ 刪詞
   editor/bindings/Shift+Delete: delete_candidate   # 12-16 使用者按 Shift+Fn+⌫ 想刪詞；霧凇原本只綁 Ctrl+Delete
   custom_phrase/user_dict: sync/shared/custom_phrase   # 12-09 自訂短語只留一份，放同步資料夾的 shared（Mac 寫、手機讀），全拼雙拼共用
   switches/@3/reset: 0                # 12-09 使用者：候選字不要夾表情符號（emoji 預設關）
