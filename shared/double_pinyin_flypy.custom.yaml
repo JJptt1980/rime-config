@@ -13,6 +13,8 @@ patch:
   editor/bindings/KP_Enter: commit_raw_input
   # 模糊拼音（12-01 使用者勾選），加在小鶴原本的拼寫規則前面
   speller/algebra:
+    - 'derive/^she$/shen/'   # 12-16 使用者：she=shen（配合 en=eng 也等於 sheng）
+    - 'derive/^shen$/she/'
     - 'derive/^([zcs])h/$1/'
     - 'derive/^([zcs])([^h])/$1h$2/'
     - 'derive/eng$/en/'

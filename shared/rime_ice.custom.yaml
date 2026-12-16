@@ -13,6 +13,8 @@ patch:
   # 模糊拼音（12-01 使用者勾選）：zh=z ch=c sh=s、en=eng in=ing an=ang ian=iang uan=uang
   # 下面是霧凇原本的拼寫規則，前面加上模糊音
   speller/algebra:
+    - 'derive/^she$/shen/'   # 12-16 使用者：she=shen（配合 en=eng 也等於 sheng）
+    - 'derive/^shen$/she/'
     - 'derive/^([zcs])h/$1/'
     - 'derive/^([zcs])([^h])/$1h$2/'
     - 'derive/eng$/en/'
