@@ -13,6 +13,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <queries>
         <intent>
@@ -33,6 +35,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
         android:theme="@style/Theme.TrimeAppTheme"
         android:hasFragileUserData="true"
         tools:targetApi="29">
+
+        <service
+            android:name=".data.db.ClipSyncService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Clipboard sync between this keyboard and the user's own computer" />
+        </service>
 
         <service
             android:name=".ime.core.TrimeInputMethodService"

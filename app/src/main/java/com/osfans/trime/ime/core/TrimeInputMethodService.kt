@@ -568,6 +568,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         restarting: Boolean,
     ) {
         Timber.d("onStartInputView: restarting=$restarting")
+        com.osfans.trime.data.db.ClipSyncService.ensure(this) // 12-16 剪貼簿直傳 Mac：前景服務防凍結
         InputFeedbackManager.startInput()
         postRimeJob {
             updateRimeOption(this)

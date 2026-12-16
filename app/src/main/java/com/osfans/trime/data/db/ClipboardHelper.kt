@@ -110,6 +110,7 @@ object ClipboardHelper :
         limitListener.onChange(limitPref.key, limitPref.getValue())
         limitPref.registerOnChangeListener(limitListener)
         launch { updateItemCount() }
+        ClipSync.start(context)
     }
 
     suspend fun get(id: Int) = clbDao.get(id)
@@ -179,6 +180,7 @@ object ClipboardHelper :
                 ) {
                     return@withLock
                 }
+                ClipSync.onLocalCopy(bean.text) // 12-16 手機複製 → 同步到 Mac
                 try {
                     clbDao.find(bean.text)?.let {
                         updateLastBean(it.copy(time = bean.time))
