@@ -68,6 +68,7 @@ object MacVoice {
     private fun start(ctx: Context, fallback: () -> Unit) {
         if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             toast(ctx, "同文。改沒有麥克風權限，先用系統語音")
+            log(ctx, "fail 沒有麥克風權限")
             fallback()
             return
         }
@@ -76,11 +77,13 @@ object MacVoice {
             try {
                 AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, min * 4)
             } catch (e: Exception) {
+                log(ctx, "fail 麥克風開不起來 ${e.message}")
                 fallback()
                 return
             }
         if (rec.state != AudioRecord.STATE_INITIALIZED) {
             rec.release()
+            log(ctx, "fail 麥克風被占用（AudioRecord 沒初始化）")
             fallback()
             return
         }
@@ -112,6 +115,7 @@ object MacVoice {
         val data = synchronized(pcm) { pcm.toByteArray() }
         if (data.size < RATE) { // 不到 0.5 秒
             toast(ctx, "太短了，沒送出")
+            log(ctx, "short ${data.size * 1000L / (RATE * 2)}ms 太短沒送出")
             return
         }
         toast(ctx, "辨識中…")
@@ -122,7 +126,8 @@ object MacVoice {
             try {
                 val conn = URL(SERVER).openConnection() as HttpURLConnection
                 conn.connectTimeout = 3000
-                conn.readTimeout = 60000
+                // 12-16 Mac 卡住時不要等滿 60 秒：正常一句 1～3 秒，給 15 秒＋錄音長度，逾時就換手機辨識
+                conn.readTimeout = 15000 + (data.size * 1000L / (RATE * 2)).toInt()
                 conn.requestMethod = "POST"
                 conn.doOutput = true
                 conn.setRequestProperty("Content-Type", "audio/wav")
@@ -137,7 +142,7 @@ object MacVoice {
                 val why = when {
                     e is java.net.SocketTimeoutException && stage == "連線" -> "手機連不到 Mac（3 秒沒回應：手機網路、Tailscale 或 Mac 睡著）"
                     e is java.net.ConnectException || e is java.net.NoRouteToHostException -> "手機連不到 Mac（${e.javaClass.simpleName}：網路或 Tailscale 斷了）"
-                    e is java.net.SocketTimeoutException -> "Mac 有收到，但 60 秒沒辨識完（語音服務卡住）"
+                    e is java.net.SocketTimeoutException -> "Mac 有收到，但 ${(System.currentTimeMillis() - t0) / 1000} 秒沒辨識完（語音服務卡住）"
                     e.message?.startsWith("HTTP") == true -> "Mac 語音服務出錯（${e.message}）"
                     else -> "$stage 失敗（${e.javaClass.simpleName}）"
                 }
