@@ -60,6 +60,8 @@ object MacVoice {
         commit: (String) -> Unit,
         fallback: () -> Unit,
     ) {
+        // 12-16 13～15 點使用者錄音完全沒紀錄（連「太短」都沒有）→ 記下每次按鍵有沒有進來，下次分得出是按鍵沒到還是後面壞
+        log(ctx, if (recording) "key 放開，送出" else "key 按下，開始錄")
         if (recording) stopAndSend(ctx, commit, fallback) else start(ctx, fallback)
     }
 
