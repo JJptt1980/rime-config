@@ -349,6 +349,7 @@ class InputView(
             }
 
             is RimeMessage.CompositionMessage -> {
+                DiagLog.log("鍵盤收到組字 ${it.data.length}字")
                 val data = if (candidatesMode == PopupCandidatesMode.ALWAYS_SHOW) {
                     CompositionProto()
                 } else {

@@ -28,6 +28,7 @@ class InputDeviceManager(
     private fun setupInputViewCallback(isVirtual: Boolean) {
         val iv = inputView ?: return
         iv.handleMessages = isVirtual
+        iv.wantMessagesFromManager(isVirtual)
         iv.visibility = if (isVirtual) View.VISIBLE else View.GONE
     }
 
@@ -35,6 +36,7 @@ class InputDeviceManager(
         val cv = candidatesView ?: return
         val shouldSetupView = !isVirtual || alwaysShowCandidatesView
         cv.handleMessages = shouldSetupView
+        cv.wantMessagesFromManager(shouldSetupView)
         if (!shouldSetupView) {
             cv.visibility = View.GONE
         }

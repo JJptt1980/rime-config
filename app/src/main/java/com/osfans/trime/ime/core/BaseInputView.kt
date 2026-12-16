@@ -53,9 +53,14 @@ abstract class BaseInputView(
             }
     }
 
+    // 12-16 可能的原因（還沒證實）：鍵盤畫面被系統拿下再放回時，onDetachedFromWindow 把 handleMessages 關掉，
+    // 放回後沒人再打開 → 候選列收不到組字（字母看不到、按 Enter 跑出英文）。記住「應該要收」，放回時自動接回。
+    private var wantMessages = false
+
     var handleMessages = false
         set(value) {
             field = value
+            DiagLog.log("${javaClass.simpleName} handleMessages=$value")
             if (field) {
                 if (messageHandlerJob == null) {
                     setupRimeMessageHandler()
@@ -65,6 +70,11 @@ abstract class BaseInputView(
                 messageHandlerJob = null
             }
         }
+
+    /** InputDeviceManager 設定的「要不要收訊息」，畫面放回時照這個接回 */
+    fun wantMessagesFromManager(want: Boolean) {
+        wantMessages = want
+    }
 
     val themedContext = context.withTheme(android.R.style.Theme_DeviceDefault_Settings)
 
@@ -139,13 +149,18 @@ abstract class BaseInputView(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        DiagLog.log("${javaClass.simpleName} attached（之前要收訊息=$wantMessages）")
+        if (wantMessages && !handleMessages) handleMessages = true
         // on API 35+, we must call requestApplyInsets() manually after replacing views,
         // otherwise View#onApplyWindowInsets won't be called. ¯\_(ツ)_/¯
         requestApplyInsets()
     }
 
     override fun onDetachedFromWindow() {
+        DiagLog.log("${javaClass.simpleName} detached")
+        val keep = handleMessages
         handleMessages = false
+        wantMessages = keep
         dismissCandidateActionMenu()
         super.onDetachedFromWindow()
     }

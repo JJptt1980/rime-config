@@ -311,6 +311,11 @@ class Rime :
         }
         val handled = processRimeKey(value, modifiers)
         emitResponse()
+        if (modifiers and (1 shl 30) == 0) {
+            com.osfans.trime.ime.core.DiagLog.key(
+                "rime 0x${Integer.toHexString(value)} mod=$modifiers handled=$handled ascii=${status.isAsciiMode} rawLen=${getRimeRawInput().length}",
+            )
+        }
         if (!handled) {
             handleRimeMessage(
                 10, // RimeMessage.MessageType.Key,
@@ -331,6 +336,9 @@ class Rime :
 
     private fun emitResponse(commit: CommitProto? = null) {
         val response = getRimeResponse(pagingMode)
+        com.osfans.trime.ime.core.DiagLog.log(
+            "rime 回應 組字${response.composition.length}字 候選=${response.candidates.javaClass.simpleName} 上屏${(commit ?: response.commit).text?.length ?: 0}字",
+        )
         handleRimeMessage(4, arrayOf(commit ?: response.commit))
         handlePreedit(response.composition)
         if (response.composition.length <= 0 && lastAsciiTipsText != asciiTipsText(response.status)) {

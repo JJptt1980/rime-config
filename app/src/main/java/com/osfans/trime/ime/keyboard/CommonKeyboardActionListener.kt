@@ -120,6 +120,7 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
 
             override fun onAction(action: KeyAction) {
                 val text = action.getText(KeyboardWindow.currentKeyboard)
+                com.osfans.trime.ime.core.DiagLog.key("按 code=${action.code} text=$text commit=${action.commit}")
                 val shouldHandle = when {
                     action.commit.isNotEmpty() -> {
                         service.commitText(action.commit)

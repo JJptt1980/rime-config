@@ -156,7 +156,17 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
      * subsequent operations can start if the prior operation is not finished (suspended),
      * [postRimeJob] ensures that operations are executed sequentially.
      */
-    fun postRimeJob(block: suspend RimeApi.() -> Unit) = postJob(rime.lifecycleScope) { rime.runOnReady(block) }
+    // 12-16 打字診斷：記下 Rime 工作排了多久才輪到、做了多久（卡住時後面的按鍵全部等著，畫面就打不出字）
+    fun postRimeJob(block: suspend RimeApi.() -> Unit): Job {
+        val queued = SystemClock.uptimeMillis()
+        return postJob(rime.lifecycleScope) {
+            val start = SystemClock.uptimeMillis()
+            if (start - queued > 800) DiagLog.log("rime job 排隊 ${start - queued}ms 才輪到")
+            rime.runOnReady(block)
+            val took = SystemClock.uptimeMillis() - start
+            if (took > 800) DiagLog.log("rime job 做了 ${took}ms（含等 Rime 準備好）")
+        }
+    }
 
     private suspend fun updateRimeOption(api: RimeApi) {
         try {
@@ -181,6 +191,8 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     }
 
     override fun onCreate() {
+        DiagLog.init(this)
+        DiagLog.log("service onCreate")
         rime = RimeDaemon.createSession(javaClass.name)
         lifecycleScope.launch {
             jobs.consumeEach { it.join() }
@@ -331,6 +343,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     }
 
     override fun onDestroy() {
+        DiagLog.log("service onDestroy")
         InputFeedbackManager.destroy()
         inputView = null
         recreateInputViewPrefs.forEach {
@@ -568,6 +581,16 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         restarting: Boolean,
     ) {
         Timber.d("onStartInputView: restarting=$restarting")
+        run {
+            val cls = attribute.inputType and InputType.TYPE_MASK_CLASS
+            val variation = attribute.inputType and InputType.TYPE_MASK_VARIATION
+            DiagLog.inPassword = cls == InputType.TYPE_CLASS_TEXT && variation in setOf(
+                InputType.TYPE_TEXT_VARIATION_PASSWORD,
+                InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+                InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+            ) || cls == InputType.TYPE_CLASS_NUMBER && variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            DiagLog.log("startInputView app=${attribute.packageName} type=0x${Integer.toHexString(attribute.inputType)} restarting=$restarting password=${DiagLog.inPassword}")
+        }
         com.osfans.trime.data.db.ClipSyncService.ensure(this) // 12-16 剪貼簿直傳 Mac：前景服務防凍結
         InputFeedbackManager.startInput()
         postRimeJob {
@@ -592,6 +615,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         Timber.d("onFinishInputView: finishingInput=$finishingInput")
+        DiagLog.log("finishInputView finishing=$finishingInput")
         decorLocationUpdated = false
         inputView?.dismissCandidateActionMenu()
         candidatesView?.dismissCandidateActionMenu()

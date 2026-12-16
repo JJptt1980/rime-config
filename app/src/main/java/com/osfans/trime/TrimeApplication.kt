@@ -168,6 +168,17 @@ class TrimeApplication : Application() {
                     },
                 )
             }
+            // 12-16 打字診斷：警告、錯誤也寫進 ime-diag.log（含前幾行出錯位置）
+            com.osfans.trime.ime.core.DiagLog.init(this)
+            Timber.plant(
+                object : Timber.Tree() {
+                    override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+                        if (priority < Log.WARN) return
+                        val where = t?.stackTrace?.take(4)?.joinToString(" < ") { "${it.fileName}:${it.lineNumber}" } ?: ""
+                        com.osfans.trime.ime.core.DiagLog.log("${if (priority >= Log.ERROR) "錯誤" else "警告"} ${message.lineSequence().first()} ${t?.javaClass?.simpleName ?: ""} ${t?.message ?: ""} $where")
+                    }
+                },
+            )
             val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(ctx)
 
             Timber.d("isDirectBootMode=$isDirectBootMode")
