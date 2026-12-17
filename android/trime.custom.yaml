@@ -177,6 +177,7 @@ patch:
     width: 10
     height: 39
     ascii_mode: 0
+    reset_ascii_mode: true          # 12-17 使用者錄影：鍵盤寫「中」卻打出英文。進過數字欄後會記錯上次模式；中文鍵盤一出現就固定回中文
     lock: true
     key_symbol_offset_x: 0              # 聲母在正上方
     key_symbol_offset_y: -5
