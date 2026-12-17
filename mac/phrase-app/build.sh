@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 A=~/Applications/片語收藏.app
 rm -rf "$A" && mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
-swiftc -O -parse-as-library main.swift Incoming.swift -o "$A/Contents/MacOS/PhraseApp"
+swiftc -O -parse-as-library main.swift Incoming.swift Help.swift -o "$A/Contents/MacOS/PhraseApp"
 cp ~/Projects/Fonts/full-original/JJSans-Full-Regular.ttf "$A/Contents/Resources/JJSans-Regular.ttf"
 cp ~/Projects/Fonts/full-original/OFL.txt "$A/Contents/Resources/"
 cat > "$A/Contents/Info.plist" <<'P'

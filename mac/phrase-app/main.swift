@@ -256,12 +256,13 @@ extension ListPane {
 struct ContentView: View {
     @StateObject var phrases = Store(isPhrase: true)
     @StateObject var collection = Store(isPhrase: false)
-    @State private var tab = 0
+    @State private var tab = CommandLine.arguments.contains("--help-tab") ? 2 : 0 // 參數是測試截圖用
 
     var body: some View {
         TabView(selection: $tab) {
             ListPane(store: phrases).tabItem { Text("快速片語") }.tag(0)
             ListPane(store: collection).tabItem { Text("收藏夾") }.tag(1)
+            HelpPane().tabItem { Text("使用說明") }.tag(2)
         }
         .padding(8)
         .frame(minWidth: 560, minHeight: 520)
