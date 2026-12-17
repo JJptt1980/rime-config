@@ -232,6 +232,7 @@ class InputBarDelegate(override val di: DI) :
     override fun onCompositionUpdate(data: CompositionProto) {
         preeditEmpty = data.preedit.isNullOrEmpty()
         candidateUi.setPreedit(data.preedit)
+        pushCandidateState()
     }
 
     // 12-15 使用者：剛複製完文字，候選列要顯示剪貼簿內容，不要被聯想字（還沒打字時的候選）蓋掉
@@ -239,7 +240,7 @@ class InputBarDelegate(override val di: DI) :
     private var candidatesEmpty = true
 
     private fun pushCandidateState() {
-        val hide = candidatesEmpty || (isClipboardFresh && preeditEmpty)
+        val hide = QuickBarStateMachine.hideCandidateRow(candidatesEmpty, preeditEmpty, isClipboardFresh)
         barStateMachine.push(
             QuickBarStateMachine.TransitionEvent.CandidatesUpdated,
             QuickBarStateMachine.BooleanKey.CandidateEmpty to hide,
