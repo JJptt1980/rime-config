@@ -20,25 +20,28 @@ import splitties.systemservices.notificationManager
 fun createNotificationChannel(
     id: String,
     name: String,
+    importance: Int = NotificationManager.IMPORTANCE_HIGH,
 ) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         val channel =
             NotificationChannel(
                 id,
                 name,
-                NotificationManager.IMPORTANCE_HIGH,
+                importance,
             ).apply { description = id }
         notificationManager.createNotificationChannel(channel)
     }
 }
 
 object DeployNotification {
-    const val CHANNEL_ID = "rime-daemon"
+    // 12-17 使用者「同步詞庫不要跳通知」：舊頻道 rime-daemon 是高重要度會彈出，換新頻道用低重要度
+    const val CHANNEL_ID = "rime-daemon-quiet"
     const val MESSAGE_ID = 2331
     private const val EXTERNAL_SYNC_FALLBACK_MESSAGE_ID = 2333
 
     fun ensureChannel() {
-        createNotificationChannel(CHANNEL_ID, appContext.getString(R.string.rime_daemon))
+        createNotificationChannel(CHANNEL_ID, appContext.getString(R.string.rime_daemon), NotificationManager.IMPORTANCE_MIN)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) notificationManager.deleteNotificationChannel("rime-daemon")
     }
 
     fun showProgress() {
