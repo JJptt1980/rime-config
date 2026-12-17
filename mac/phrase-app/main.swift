@@ -5,7 +5,9 @@ import AppKit
 import CoreText
 import SwiftUI
 
-let sharedDir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Rime/sync/shared")
+// PHRASE_DIR：測試時改用別的資料夾，不碰真的片語
+let testDir = ProcessInfo.processInfo.environment["PHRASE_DIR"]
+let sharedDir = testDir.map { URL(fileURLWithPath: $0) } ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Rime/sync/shared")
 let phraseURL = sharedDir.appendingPathComponent("custom_phrase.txt")
 let collectionURL = sharedDir.appendingPathComponent("收藏夾.txt")
 let collectionHeader = "# 收藏夾：一行一則，第一行排最上面；換行寫 \\n。Mac 改完存檔，手機同步時會跟著變。"
@@ -84,7 +86,18 @@ final class Store: ObservableObject {
         }
     }
 
+    /// 新增一則；一樣的已經有就不重複加。回傳真的加了幾則
+    func add(_ codes: [String], _ text: String) {
+        load() // 先重讀，免得蓋掉手機剛同步過來的
+        var seen = Set<String>()
+        let new = codes.filter { c in seen.insert(c).inserted && !items.contains { $0.code == c && $0.text == text } }
+        if new.isEmpty { status = "「\(text.prefix(20))」已經在清單裡了"; return }
+        items += new.map { Item(code: $0, text: text) }
+        save()
+    }
+
     func redeploy() {
+        if testDir != nil { return }
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/Library/Input Methods/Squirrel.app/Contents/MacOS/Squirrel")
         p.arguments = ["--reload"]
@@ -97,7 +110,8 @@ struct EditSheet: View {
     @State var code: String
     @State var text: String
     let isNew: Bool
-    let onSave: (String, String) -> Void
+    @State var code2 = "" // 新增片語時才有：手機小鶴雙拼的代碼
+    let onSave: ([String], String) -> Void
     let onDelete: () -> Void
     @Environment(\.dismiss) var dismiss
     @State private var err = ""
@@ -107,8 +121,12 @@ struct EditSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(isNew ? "新增" : "修改").font(jj(20))
             if isPhrase {
-                Text("代碼（只能英文字母或數字，例：xsj）").font(jj(13)).foregroundStyle(.secondary)
+                Text(isNew ? "Mac 全拼代碼（可以改短，例：xsj）" : "代碼（只能英文字母或數字，例：xsj）").font(jj(13)).foregroundStyle(.secondary)
                 TextField("", text: $code).font(jj(16)).textFieldStyle(.roundedBorder)
+                if isNew {
+                    Text("手機雙拼代碼（不用就清空）").font(jj(13)).foregroundStyle(.secondary)
+                    TextField("", text: $code2).font(jj(16)).textFieldStyle(.roundedBorder)
+                }
                 Text("文字（例：鹹酥雞）").font(jj(13)).foregroundStyle(.secondary)
                 TextField("", text: $text).font(jj(16)).textFieldStyle(.roundedBorder)
             } else {
@@ -134,11 +152,11 @@ struct EditSheet: View {
     }
 
     func trySave() {
-        let c = code.trimmingCharacters(in: .whitespaces).lowercased()
+        let c = [code, code2].map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
         var t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if isPhrase {
             t = t.components(separatedBy: CharacterSet(charactersIn: "\t\r\n")).joined(separator: " ")
-            if c.isEmpty || c.range(of: "^[a-z0-9]+$", options: .regularExpression) == nil {
+            if c.isEmpty || c.contains(where: { $0.range(of: "^[a-z0-9]+$", options: .regularExpression) == nil }) {
                 err = "代碼只能用英文字母或數字，不能空白"
                 return
             }
@@ -155,12 +173,14 @@ struct EditSheet: View {
 struct Editing: Identifiable {
     let id = UUID()
     let item: Item?
+    var text = "" // 從別的 App 圈選帶進來的文字
 }
 
 struct ListPane: View {
     @ObservedObject var store: Store
     @State private var editing: Editing?
     @State private var search = ""
+    @ObservedObject private var inbox = Inbox.shared
 
     var shown: [Item] {
         let all = Array(store.items.reversed())
@@ -200,16 +220,19 @@ struct ListPane: View {
             if !store.status.isEmpty { Text(store.status).font(jj(13)).foregroundStyle(.secondary) }
         }
         .padding(16)
+        .onAppear { takeIncoming(inbox.pending) }
+        .onReceive(inbox.$pending) { takeIncoming($0) }
         .sheet(item: $editing) { e in
-            EditSheet(isPhrase: store.isPhrase, code: e.item?.code ?? "", text: e.item?.text ?? "", isNew: e.item == nil,
+            EditSheet(isPhrase: store.isPhrase, code: e.item?.code ?? quanpin(e.text), text: e.item?.text ?? e.text, isNew: e.item == nil,
+                      code2: e.item == nil ? flypy(e.text) : "",
                       onSave: { c, t in
                           if let old = e.item, let i = store.items.firstIndex(where: { $0.id == old.id || ($0.code == old.code && $0.text == old.text) }) {
-                              store.items[i].code = c
+                              store.items[i].code = c.first ?? ""
                               store.items[i].text = t
+                              store.save()
                           } else {
-                              store.items.append(Item(code: c, text: t))
+                              store.add(store.isPhrase ? c : [""], t)
                           }
-                          store.save()
                       },
                       onDelete: {
                           if let old = e.item { store.items.removeAll { $0.id == old.id || ($0.code == old.code && $0.text == old.text) } }
@@ -219,17 +242,30 @@ struct ListPane: View {
     }
 }
 
+extension ListPane {
+    func takeIncoming(_ p: Incoming?) {
+        guard let p, p.isPhrase == store.isPhrase else { return }
+        DispatchQueue.main.async {
+            guard inbox.pending == p else { return }
+            inbox.pending = nil
+            editing = Editing(item: nil, text: p.text)
+        }
+    }
+}
+
 struct ContentView: View {
     @StateObject var phrases = Store(isPhrase: true)
     @StateObject var collection = Store(isPhrase: false)
+    @State private var tab = 0
 
     var body: some View {
-        TabView {
-            ListPane(store: phrases).tabItem { Text("快速片語") }
-            ListPane(store: collection).tabItem { Text("收藏夾") }
+        TabView(selection: $tab) {
+            ListPane(store: phrases).tabItem { Text("快速片語") }.tag(0)
+            ListPane(store: collection).tabItem { Text("收藏夾") }.tag(1)
         }
         .padding(8)
         .frame(minWidth: 560, minHeight: 520)
+        .onReceive(Inbox.shared.$pending) { if let p = $0 { tab = p.isPhrase ? 0 : 1 } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             // 切回來時重讀，拿到手機剛同步過來的版本
             phrases.load()
@@ -240,13 +276,16 @@ struct ContentView: View {
 
 @main
 struct PhraseApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
+
     init() {
+        if CommandLine.arguments.contains("--selftest") { selftest() }
         if let url = Bundle.main.url(forResource: "JJSans-Regular", withExtension: "ttf") {
             CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
         }
     }
 
     var body: some Scene {
-        WindowGroup("片語收藏") { ContentView() }
+        Window("片語收藏", id: "main") { ContentView() } // 只開一個視窗，圈選帶進來的才不會開兩份
     }
 }
