@@ -67,6 +67,9 @@ class MainFragment : PaddingPreferenceFragment() {
             addPreference("收藏夾", "常用的句子，跟 Mac 同步", R.drawable.ic_clipboard_24) {
                 startActivity(android.content.Intent(requireContext(), PhraseEditActivity::class.java).putExtra(PhraseEditActivity.EXTRA_KIND, PhraseEditActivity.KIND_COLLECTION))
             }
+            addPreference("使用說明", "加片語、刪掉記住的詞、鍵盤用法", R.drawable.ic_baseline_book_24) {
+                startActivity(android.content.Intent(requireContext(), HelpActivity::class.java))
+            }
             addCategory("") {
                 isIconSpaceReserved = false
                 addDestinationPreference(

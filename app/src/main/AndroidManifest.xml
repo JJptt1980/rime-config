@@ -122,6 +122,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".ui.main.HelpActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.main.ClipEditActivity"
             android:autoRemoveFromRecents="true"
             android:directBootAware="true"
