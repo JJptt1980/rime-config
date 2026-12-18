@@ -194,9 +194,9 @@ patch:
       - {click: '8', label: '8', label_symbol: ' ', height: 30}
       - {click: '9', label: '9', label_symbol: ' ', height: 30}
       - {click: '0', label: '0', label_symbol: ' ', height: 30}
-      - {click: 'q', label: 'q', label_symbol: 'q', hint: 'iu', long_click: '、', swipe_up: '、'}
-      - {click: 'w', label: 'w', label_symbol: 'w', hint: 'ei', long_click: '～', swipe_up: '～'}
-      - {click: 'e', label: 'e', label_symbol: ' ', hint: 'e', long_click: '…', swipe_up: '…'}
+      - {click: 'q', label: 'q', label_symbol: 'q', hint: 'iu', long_click: '%', swipe_up: '%'}
+      - {click: 'w', label: 'w', label_symbol: 'w', hint: 'ei', long_click: '~', swipe_up: '~'}
+      - {click: 'e', label: 'e', label_symbol: ' ', hint: 'e', long_click: '...', swipe_up: '...'}
       - {click: 'r', label: 'r', label_symbol: 'r', hint: 'uan van', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '「', swipe_up: '「'}
       - {click: 't', label: 't', label_symbol: 't', hint: 'ue ve', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '」', swipe_up: '」'}
       - {click: 'y', label: 'y', label_symbol: 'y', hint: 'un vn', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '『', swipe_up: '『'}
