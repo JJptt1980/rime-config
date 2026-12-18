@@ -194,16 +194,16 @@ patch:
       - {click: '8', label: '8', label_symbol: ' ', height: 30}
       - {click: '9', label: '9', label_symbol: ' ', height: 30}
       - {click: '0', label: '0', label_symbol: ' ', height: 30}
-      - {click: 'q', label: 'q', label_symbol: 'q', hint: 'iu', long_click: '1', swipe_up: '1'}
-      - {click: 'w', label: 'w', label_symbol: 'w', hint: 'ei', long_click: '2', swipe_up: '2'}
-      - {click: 'e', label: 'e', label_symbol: ' ', hint: 'e', long_click: '3', swipe_up: '3'}
-      - {click: 'r', label: 'r', label_symbol: 'r', hint: 'uan van', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '4', swipe_up: '4'}
-      - {click: 't', label: 't', label_symbol: 't', hint: 'ue ve', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '5', swipe_up: '5'}
-      - {click: 'y', label: 'y', label_symbol: 'y', hint: 'un vn', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '6', swipe_up: '6'}
-      - {click: 'u', label: 'u', label_symbol: 'sh', hint: 'u', long_click: '7', swipe_up: '7'}
-      - {click: 'i', label: 'i', label_symbol: 'ch', hint: 'i', long_click: '8', swipe_up: '8'}
-      - {click: 'o', label: 'o', label_symbol: ' ', hint: 'o uo', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '9', swipe_up: '9'}
-      - {click: 'p', label: 'p', label_symbol: 'p', hint: 'ie', long_click: '0', swipe_up: '0'}
+      - {click: 'q', label: 'q', label_symbol: 'q', hint: 'iu', long_click: '、', swipe_up: '、'}
+      - {click: 'w', label: 'w', label_symbol: 'w', hint: 'ei', long_click: '～', swipe_up: '～'}
+      - {click: 'e', label: 'e', label_symbol: ' ', hint: 'e', long_click: '…', swipe_up: '…'}
+      - {click: 'r', label: 'r', label_symbol: 'r', hint: 'uan van', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '「', swipe_up: '「'}
+      - {click: 't', label: 't', label_symbol: 't', hint: 'ue ve', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '」', swipe_up: '」'}
+      - {click: 'y', label: 'y', label_symbol: 'y', hint: 'un vn', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '『', swipe_up: '『'}
+      - {click: 'u', label: 'u', label_symbol: 'sh', hint: 'u', long_click: '』', swipe_up: '』'}
+      - {click: 'i', label: 'i', label_symbol: 'ch', hint: 'i', long_click: '：', swipe_up: '：'}
+      - {click: 'o', label: 'o', label_symbol: ' ', hint: 'o uo', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '；', swipe_up: '；'}
+      - {click: 'p', label: 'p', label_symbol: 'p', hint: 'ie', long_click: '——', swipe_up: '——'}
       - {click: 'a', label: 'a', label_symbol: ' ', hint: 'a', swipe_up: '@', long_click: '@', width: 11.1}
       - {click: 's', label: 's', label_symbol: 's', hint: 'ong iong', symbol_text_size: 6, key_symbol_offset_y: -3, key_hint_offset_y: 3, swipe_up: '*', long_click: '*', width: 11.1}
       - {click: 'd', label: 'd', label_symbol: 'd', hint: 'ai', swipe_up: '+', long_click: '+', width: 11.1}
