@@ -317,6 +317,9 @@ class InputBarDelegate(override val di: DI) :
     }
 
     override fun onStartInput(info: EditorInfo) {
+        if (clipboardSuggestion && clipboardSuggestionTimeout > 0) {
+            ClipboardHelper.catchUpRecentClip(clipboardSuggestionTimeout * 1000L)
+        }
         evalAlwaysUiState()
         view.post { applyBarHeight() }
     }

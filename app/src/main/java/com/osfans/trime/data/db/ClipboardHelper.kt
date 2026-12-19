@@ -158,6 +158,22 @@ object ClipboardHelper :
      *
      * - [outputRules] 输出规则。如果剪贴板内容与规则匹配，则不通知剪贴板管理器。
      */
+    /**
+     * 12-19 使用者：「複製後隔兩三秒切到輸入法，出現的是候選字，不是剪貼簿」。
+     * 同文在背景被系統暫停／關掉時會漏收剪貼簿變更通知；鍵盤出現時自己再看一次，
+     * 剛複製（maxAgeMs 內）而且還沒處理過的，就照一般複製流程處理（會通知剪貼簿建議）。
+     */
+    fun catchUpRecentClip(maxAgeMs: Long) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val clip = runCatching { clipboardManager.primaryClip }.getOrNull() ?: return
+        val timestamp = clip.description.timestamp
+        if (timestamp == lastClipTimestamp) return
+        val age = System.currentTimeMillis() - timestamp
+        if (age < 0 || age > maxAgeMs) return
+        Timber.i("clipboard catch-up: missed change %d ms ago", age)
+        onPrimaryClipChanged()
+    }
+
     override fun onPrimaryClipChanged() {
         val clip = clipboardManager.primaryClip ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
