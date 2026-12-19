@@ -123,6 +123,8 @@ patch:
   preset_keys/Half_tilde: {label: '~', commit: '~', functional: false}
   preset_keys/Half_ellipsis: {label: '...', commit: '...', functional: false}
   preset_keys/Half_amp: {label: '&', commit: '&', functional: false}   # 12-19 使用者：p 長按「——」跟 v 的「_」看起來一樣，換成 &
+  preset_keys/Half_dollar: {label: '$', commit: '$', functional: false}   # 12-19 使用者：i、o 長按「：」「；」跟 x、b 重複，換成 $ ^
+  preset_keys/Half_caret: {label: '^', commit: '^', functional: false}
   preset_keys/Num_back: {label: 返回, send: Eisu_toggle, select: .last_lock}
   preset_keys/Trad_switch: {toggle: traditionalization, send: SWITCH_CHARSET, states: [簡, 繁]}
   # 12-09 使用者：功能鍵一律用圖示，不寫中文或英文字：退格＝⌫ 圖示、Shift＝箭頭（長按鎖定）、Enter＝轉角箭頭、數字＝123、符號＝#+=
@@ -206,8 +208,8 @@ patch:
       - {click: 't', label: 't', label_symbol: 't', hint: 'ue ve', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '」', swipe_up: '」'}
       - {click: 'y', label: 'y', label_symbol: 'y', hint: 'un vn', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '『', swipe_up: '『'}
       - {click: 'u', label: 'u', label_symbol: 'sh', hint: 'u', long_click: '』', swipe_up: '』'}
-      - {click: 'i', label: 'i', label_symbol: 'ch', hint: 'i', long_click: '：', swipe_up: '：'}
-      - {click: 'o', label: 'o', label_symbol: ' ', hint: 'o uo', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: '；', swipe_up: '；'}
+      - {click: 'i', label: 'i', label_symbol: 'ch', hint: 'i', long_click: Half_dollar, swipe_up: Half_dollar}
+      - {click: 'o', label: 'o', label_symbol: ' ', hint: 'o uo', symbol_text_size: 7, key_symbol_offset_y: -3, key_hint_offset_y: 3, long_click: Half_caret, swipe_up: Half_caret}
       - {click: 'p', label: 'p', label_symbol: 'p', hint: 'ie', long_click: Half_amp, swipe_up: Half_amp}
       - {click: 'a', label: 'a', label_symbol: ' ', hint: 'a', swipe_up: '@', long_click: '@', width: 11.1}
       - {click: 's', label: 's', label_symbol: 's', hint: 'ong iong', symbol_text_size: 6, key_symbol_offset_y: -3, key_hint_offset_y: 3, swipe_up: '*', long_click: '*', width: 11.1}
