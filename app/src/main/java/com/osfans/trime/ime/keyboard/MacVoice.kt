@@ -177,7 +177,40 @@ object MacVoice {
         listOfNotNull(java.io.File(ctx.filesDir, "breeze.bin"), ctx.getExternalFilesDir(null)?.let { java.io.File(it, "breeze.bin") })
             .firstOrNull { it.length() > 100_000_000 }
 
+    // 12-19 GB子 App 借用本機辨識（LocalAsrProvider）：同一時間只跑一個 whisper（breeze 約 1.6GB，兩個一起跑會把記憶體吃光）
+    private val localLock = java.util.concurrent.locks.ReentrantLock()
+
+    fun hasLocalModel(ctx: Context) = localModel(ctx) != null
+
+    fun isLocalBusy() = localLock.isLocked
+
+    /** 給別的 App 用：pcm 是 16kHz 單聲道 16-bit。回傳 (文字, 錯誤碼)；錯誤碼 no_model／busy／fail。 */
+    fun transcribeForApp(ctx: Context, pcm: ByteArray, waitMs: Long = 60_000): Pair<String?, String?> {
+        if (localModel(ctx) == null) return null to "no_model"
+        if (!localLock.tryLock(waitMs, java.util.concurrent.TimeUnit.MILLISECONDS)) return null to "busy"
+        return try {
+            val t0 = System.currentTimeMillis()
+            val text = runLocalUnlocked(ctx, pcm)
+            log(ctx, "app-asr ${if (text != null) "ok" else "fail"} ${System.currentTimeMillis() - t0}ms ${text?.length ?: 0}字")
+            if (text == null) null to "fail" else text to null
+        } catch (e: Exception) {
+            log(ctx, "app-asr fail ${e.message}")
+            null to "fail"
+        } finally {
+            localLock.unlock()
+        }
+    }
+
     private fun runLocal(ctx: Context, data: ByteArray): String? {
+        localLock.lock()
+        try {
+            return runLocalUnlocked(ctx, data)
+        } finally {
+            localLock.unlock()
+        }
+    }
+
+    private fun runLocalUnlocked(ctx: Context, data: ByteArray): String? {
         val model = localModel(ctx) ?: return null
         val exe = java.io.File(ctx.applicationInfo.nativeLibraryDir, "libwhispercli.so")
         if (!exe.exists()) return null

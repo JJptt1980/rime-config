@@ -8,6 +8,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 <manifest xmlns:tools="http://schemas.android.com/tools"
     xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 12-19 GB子 App 借用本機語音辨識（LocalAsrProvider），只給同簽章的 App -->
+    <permission
+        android:name="com.jjptt.permission.LOCAL_ASR"
+        android:protectionLevel="signature" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -70,6 +74,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
             </intent-filter>
         </provider>
 
+        <provider
+            android:name=".provider.LocalAsrProvider"
+            android:authorities="${applicationId}.localasr"
+            android:exported="true"
+            android:permission="com.jjptt.permission.LOCAL_ASR" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
