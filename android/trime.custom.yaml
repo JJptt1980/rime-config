@@ -121,7 +121,7 @@ patch:
   # 12-19 使用者截圖：長按 e 打出「。。。」、角落沒標示 → 直接上屏，不經過中文標點轉換
   preset_keys/Half_percent: {label: '%', commit: '%', functional: false}
   preset_keys/Half_tilde: {label: '~', commit: '~', functional: false}
-  preset_keys/Half_ellipsis: {label: '...', commit: '...', functional: false}
+  preset_keys/Half_ellipsis: {label: '…', commit: '...', functional: false}  # 12-19 角落標示只畫 2 字以內，標籤用一個字的…，打出來仍是半形 ...
   preset_keys/Half_amp: {label: '&', commit: '&', functional: false}   # 12-19 使用者：p 長按「——」跟 v 的「_」看起來一樣，換成 &
   preset_keys/Half_dollar: {label: '$', commit: '$', functional: false}   # 12-19 使用者：i、o 長按「：」「；」跟 x、b 重複，換成 $ ^
   preset_keys/Half_caret: {label: '^', commit: '^', functional: false}
