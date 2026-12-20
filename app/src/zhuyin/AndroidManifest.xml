@@ -12,5 +12,13 @@
             android:name=".provider.LocalAsrProvider"
             android:authorities="${applicationId}.localasr"
             tools:node="remove" />
+        <!-- 中英文語音模型下載完，App 沒開著也會檢查、啟用 -->
+        <receiver
+            android:name=".ime.keyboard.VoiceModel$DoneReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

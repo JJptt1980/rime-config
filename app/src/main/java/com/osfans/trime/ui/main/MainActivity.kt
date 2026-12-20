@@ -149,15 +149,19 @@ class MainActivity : AppCompatActivity() {
         if (BuildConfig.ZHUYIN && !com.osfans.trime.ime.keyboard.MacVoice.hasLocalModel(this)) {
             // 沒有語音模型＝用手機內建的語音輸入，鍵盤自己不錄音，什麼權限都不用要
         } else if (BuildConfig.ZHUYIN) {
-            // 注音版：直接跳系統的允許視窗。麥克風＝語音；通知＝沒給的話系統會擋掉「錄音中、辨識中」的提示
-            val wanted = buildList {
-                add(android.Manifest.permission.RECORD_AUDIO)
-                if (Build.VERSION.SDK_INT >= 33) add(android.Manifest.permission.POST_NOTIFICATIONS)
-            }.filter { ContextCompat.checkSelfPermission(this, it) != android.content.pm.PackageManager.PERMISSION_GRANTED }
-            if (wanted.isNotEmpty()) ActivityCompat.requestPermissions(this, wanted.toTypedArray(), 1)
+            askVoicePermissions()
         } else {
             checkNotificationPermission()
         }
+    }
+
+    fun askVoicePermissions() {
+        // 注音版：直接跳系統的允許視窗。麥克風＝語音；通知＝沒給的話系統會擋掉「錄音中、辨識中」的提示
+        val wanted = buildList {
+            add(android.Manifest.permission.RECORD_AUDIO)
+            if (Build.VERSION.SDK_INT >= 33) add(android.Manifest.permission.POST_NOTIFICATIONS)
+        }.filter { ContextCompat.checkSelfPermission(this, it) != android.content.pm.PackageManager.PERMISSION_GRANTED }
+        if (wanted.isNotEmpty()) ActivityCompat.requestPermissions(this, wanted.toTypedArray(), 1)
     }
 
     override fun onNewIntent(intent: Intent) {
