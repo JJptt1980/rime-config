@@ -239,7 +239,16 @@ class Rime :
         RimeSchema(getCurrentRimeSchema())
     }
 
-    override suspend fun commitComposition(): Boolean = withRimeContext { commitRimeComposition().also { if (it) emitResponse() } }
+    override suspend fun commitComposition(): Boolean = withRimeContext {
+        if (getRimeStatus().isComposing && getRimeRawInput().isEmpty()) {
+            // 聯想詞只能直接點（12-14）：切中／英、符號、數字鍵盤時，猜的字不能被送出去，先收掉
+            processRimeKey(0xff1b, 0)
+            emitResponse()
+            false
+        } else {
+            commitRimeComposition().also { if (it) emitResponse() }
+        }
+    }
 
     override suspend fun clearComposition() = withRimeContext {
         clearRimeComposition()
