@@ -59,6 +59,7 @@ object MacVoice {
     fun cancelIfRecording(ctx: Context) {
         if (!recording) return
         releaseRecorder()
+        dropWarm()
         log(ctx, "cancel 鍵盤收起，沒送出")
         toast(ctx, "鍵盤收起，錄音取消")
     }
@@ -123,7 +124,7 @@ object MacVoice {
         startedAt = System.currentTimeMillis()
         rec.startRecording()
         toast(ctx, if (tapped) "🎤 錄音中，再點一下結束" else "🎤 錄音中，放開送出")
-        if (server() == null) preloadModel(ctx)
+        if (server() == null) warmUp(ctx, rec)
         thread(name = "mac-voice-rec") {
             val buf = ByteArray(min)
             while (recording) {
@@ -141,6 +142,7 @@ object MacVoice {
         releaseRecorder()
         val data = synchronized(pcm) { pcm.toByteArray() }
         if (data.size < RATE) { // 不到 0.5 秒
+            dropWarm()
             toast(ctx, "太短了，沒送出")
             log(ctx, "short ${data.size * 1000L / (RATE * 2)}ms 太短沒送出")
             return
@@ -224,18 +226,52 @@ object MacVoice {
     // 12-19 GB子 App 借用本機辨識（LocalAsrProvider）：同一時間只跑一個 whisper（breeze 約 1.6GB，兩個一起跑會把記憶體吃光）
     private val localLock = java.util.concurrent.locks.ReentrantLock()
 
-    /** 12-20 第一次辨識要從儲存空間讀 1.6GB，實測 20 秒。開始錄音就先讀一遍，講話時順便暖好 */
-    private fun preloadModel(ctx: Context) {
-        val f = localModel(ctx) ?: return
-        thread(name = "voice-preload") {
+    /** 已經開好、正在載模型、等著收聲音的辨識程式 */
+    private val warm = java.util.concurrent.atomic.AtomicReference<Process?>()
+
+    /**
+     * 12-20 載模型約 1.5～2 秒（第一次更久）。一開始錄音就先把辨識程式開起來載模型，講完再把聲音交給它，講完只等辨識。
+     * 上一句還在辨識就等它做完再開，不要同時放兩份 1.6GB。
+     */
+    private fun warmUp(ctx: Context, rec: AudioRecord) {
+        thread(name = "voice-warm") {
             try {
-                val t0 = System.currentTimeMillis()
-                val buf = ByteArray(1 shl 20)
-                f.inputStream().use { while (it.read(buf) >= 0) Unit }
-                log(ctx, "preload ${System.currentTimeMillis() - t0}ms")
-            } catch (_: Exception) {
+                while (recording && recorder === rec && isLocalBusy()) Thread.sleep(100)
+                if (!recording || recorder !== rec) return@thread
+                val p = startWhisper(ctx) ?: return@thread
+                warm.getAndSet(p)?.destroy()
+                // 開的這一瞬間錄音剛好結束、又沒人來拿：關掉，不要留一份 1.6GB 在背景
+                if (recorder !== rec && warm.compareAndSet(p, null)) p.destroy()
+            } catch (e: Exception) {
+                log(ctx, "warm fail ${e.message}")
             }
         }
+    }
+
+    private fun dropWarm() {
+        warm.getAndSet(null)?.destroy()
+    }
+
+    /** 有 i8mm 指令的新晶片用快的那支（實測編碼快約兩成） */
+    private val hasI8mm by lazy {
+        try {
+            java.io.File("/proc/cpuinfo").useLines { l -> l.any { it.startsWith("Features") && " i8mm" in it } }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /** 開辨識程式：聲音從標準輸入給（模型載完才會讀），-ac -1＝照聲音長度自己算（見 tools/whisper-cli-android.sh） */
+    private fun startWhisper(ctx: Context): Process? {
+        val model = localModel(ctx) ?: return null
+        val dir = ctx.applicationInfo.nativeLibraryDir
+        val exe = listOfNotNull(if (hasI8mm) "libwhispercli_i8mm.so" else null, "libwhispercli.so")
+            .map { java.io.File(dir, it) }.firstOrNull { it.exists() } ?: return null
+        return ProcessBuilder(
+            exe.path, "-m", model.path, "-l", "zh", "-nt", "-np",
+            "-t", "6", "-bs", "1", "-bo", "1", "-nf", "-ac", "-1",
+            "-of", "voice", "-", // 沒給 -of 時，從標準輸入收聲音會變成不印字
+        ).redirectError(java.io.File(ctx.cacheDir, "whisper.err")).start()
     }
 
     fun hasLocalModel(ctx: Context) = localModel(ctx) != null
@@ -269,16 +305,19 @@ object MacVoice {
     }
 
     private fun runLocalUnlocked(ctx: Context, data: ByteArray): String? {
-        val model = localModel(ctx) ?: return null
-        val exe = java.io.File(ctx.applicationInfo.nativeLibraryDir, "libwhispercli.so")
-        if (!exe.exists()) return null
-        val wavFile = java.io.File(ctx.cacheDir, "voice.wav").apply { writeBytes(wav(data)) }
-        val secs = data.size / 2 / RATE
-        val ac = audioCtx(secs)
-        val p = ProcessBuilder(
-            exe.path, "-m", model.path, "-f", wavFile.path, "-l", "zh", "-nt", "-np",
-            "-t", "6", "-bs", "1", "-bo", "1", "-nf", "-ac", ac.toString(),
-        ).redirectError(java.io.File(ctx.cacheDir, "whisper.err")).start()
+        warm.getAndSet(null)?.let { p ->
+            try {
+                feed(p, data)?.let { return it }
+            } catch (_: java.io.IOException) {
+            }
+            p.destroy()
+            log(ctx, "warm 沒用上，重開一次")
+        }
+        return startWhisper(ctx)?.let { feed(it, data) }
+    }
+
+    private fun feed(p: Process, data: ByteArray): String? {
+        p.outputStream.use { it.write(wav(data)) }
         val out = p.inputStream.bufferedReader(Charsets.UTF_8).readText()
         if (!p.waitFor(90, java.util.concurrent.TimeUnit.SECONDS)) {
             p.destroy()
@@ -287,12 +326,6 @@ object MacVoice {
         if (p.exitValue() != 0) return null
         return collapseLoops(out.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("[") }.joinToString("").trim())
     }
-
-    /**
-     * 12-20 留給模型的聲音長度。原本是秒數×50＋100，太緊：5 秒、9 秒的句子會一直重複同一句，
-     * 接著 whisper 自己換溫度重試好幾輪，家人手機實測 47 秒；放寬後 8 秒且全對。-nf＝不重試。
-     */
-    internal fun audioCtx(secs: Int) = (secs * 50 + 300).coerceIn(512, 1500)
 
     /** 保險：同一段（4 字以上）連續出現 3 次以上就只留一次 */
     internal fun collapseLoops(s: String) = s.replace(Regex("(.{4,60}?)\\1{2,}"), "$1")
