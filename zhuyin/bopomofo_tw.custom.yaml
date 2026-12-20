@@ -1,0 +1,26 @@
+# 注音（大千）手機版：空白＝一聲；聲調打完後再按空白＝選第一個字送出；Enter＝整句送出
+patch:
+  schema/name: 注音
+  menu/alternative_select_keys: "①"
+  menu/alternative_select_labels: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
+  engine/processors/@last: express_editor
+  editor/bindings: {space: confirm, Return: commit_composition, KP_Enter: commit_composition}
+  # 原本 Shift＋數字是選字，手機上會讓 ！ ？ 這類鍵變成選字 → 只留注音要用的
+  key_binder/bindings:
+    - {when: has_menu, accept: comma, send: comma}      # ㄝ
+    - {when: has_menu, accept: period, send: period}    # ㄡ
+    - {when: has_menu, accept: minus, send: minus}      # ㄦ
+  punctuator/half_shape/?: {commit: ？}
+  # 聯想詞，跟小鶴那套同一份資料
+  'engine/processors/@before 0': predictor
+  'engine/translators/@before 0': predict_translator
+  # 繁簡：先轉臺灣字形（固定開），要簡體時再轉一次
+  switches:
+    - {name: ascii_mode, reset: 0, states: [中文, 英文]}
+    - {name: full_shape, states: [半形, 全形]}
+    - {name: zh_hans, states: [繁體, 簡體]}
+    - {name: zh_hant_tw, reset: 1}
+    - {name: prediction, states: [關閉聯想, 開啟聯想], reset: 1}
+  engine/filters: [simplifier@zh_hant_tw, simplifier@zh_hans, uniquifier]
+  zh_hans/tips: none
+  predictor: {db: predict.db, max_candidates: 6, max_iterations: 1}

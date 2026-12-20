@@ -1,0 +1,7 @@
+# 注音鍵盤（給家人的獨立 App）：只有一個方案，裝了就能用
+patch:
+  schema_list:
+    - schema: bopomofo_tw
+  menu/page_size: 9
+  menu/alternative_select_keys: "①"      # 數字鍵要打注音，不拿來選字（同 android/default.custom.yaml）
+  menu/alternative_select_labels: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
