@@ -24,7 +24,7 @@ import kotlin.concurrent.thread
 
 /**
  * 12-11 使用者：手機語音要跟 Mac 一樣準。
- * 按一下🎤開始錄音，再按一下送到 Mac 的語音服務（Breeze-ASR-25＋自訂詞），回傳台灣繁體直接打上。
+ * 上面的🎤點一下開始、再點一下結束；空白鍵按住講、放開結束。錄完送到 Mac 的語音服務（Breeze-ASR-25＋自訂詞），回傳台灣繁體直接打上。
  * Mac 連不上就退回原本的系統語音輸入（fallback）。
  */
 object MacVoice {
@@ -34,14 +34,35 @@ object MacVoice {
     @Volatile private var recording = false
     private var recorder: AudioRecord? = null
     private val pcm = ByteArrayOutputStream()
-    private val main = Handler(Looper.getMainLooper())
+    private val main by lazy { Handler(Looper.getMainLooper()) }
 
     val isRecording get() = recording
     private var startedAt = 0L
 
-    /** 12-11 按太短（誤觸）：停掉不送 */
-    fun cancel(ctx: Context) {
+    private var tapMode = false
+    private const val DOUBLE_TAP_MS = 800L // 12-11 發生過一次點擊來兩下，第二下馬上把錄音停掉
+    private const val MAX_TAP_MS = 120_000L // 點一下的錄法忘了關：2 分鐘自動送出
+
+    /** 12-20 上面的麥克風被點：該不該處理這一下（開始錄後 0.8 秒內的第二下不算） */
+    fun acceptTap(ctx: Context): Boolean {
+        val ok = !isGhostTap(recording, System.currentTimeMillis() - startedAt)
+        if (ok) tapMode = !recording else log(ctx, "tap 太快的第二下，不理")
+        return ok
+    }
+
+    internal fun isGhostTap(recording: Boolean, sinceStartMs: Long) = recording && sinceStartMs < DOUBLE_TAP_MS
+
+    /** 鍵盤收起來還在錄：停掉不送（字已經沒地方打） */
+    fun cancelIfRecording(ctx: Context) {
+        if (!recording) return
+        releaseRecorder()
+        log(ctx, "cancel 鍵盤收起，沒送出")
+        toast(ctx, "鍵盤收起，錄音取消")
+    }
+
+    private fun releaseRecorder() {
         recording = false
+        tapMode = false
         recorder?.let {
             try {
                 it.stop()
@@ -50,10 +71,7 @@ object MacVoice {
             it.release()
         }
         recorder = null
-        toast(ctx, "按住🎤講話，放開送出")
     }
-
-    fun heldMs() = System.currentTimeMillis() - startedAt
 
     fun toggle(
         ctx: Context,
@@ -61,13 +79,15 @@ object MacVoice {
         fallback: () -> Unit,
     ) {
         // 12-16 13～15 點使用者錄音完全沒紀錄（連「太短」都沒有）→ 記下每次按鍵有沒有進來，下次分得出是按鍵沒到還是後面壞
-        log(ctx, if (recording) "key 放開，送出" else "key 按下，開始錄")
-        if (recording) stopAndSend(ctx, commit, fallback) else start(ctx, fallback)
+        log(ctx, if (recording) "key 結束，送出" else "key 開始錄（${if (tapMode) "點一下" else "按住"}）")
+        if (recording) stopAndSend(ctx, commit, fallback) else start(ctx, commit, fallback)
     }
 
     private fun toast(ctx: Context, s: String) = main.post { Toast.makeText(ctx, s, Toast.LENGTH_SHORT).show() }
 
-    private fun start(ctx: Context, fallback: () -> Unit) {
+    private fun start(ctx: Context, commit: (String) -> Unit, fallback: () -> Unit) {
+        val tapped = tapMode
+        tapMode = false
         if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             toast(ctx, "同文。改沒有麥克風權限，先用系統語音")
             log(ctx, "fail 沒有麥克風權限")
@@ -94,26 +114,22 @@ object MacVoice {
         recording = true
         startedAt = System.currentTimeMillis()
         rec.startRecording()
-        toast(ctx, "🎤 錄音中，放開送出")
+        toast(ctx, if (tapped) "🎤 錄音中，再點一下結束" else "🎤 錄音中，放開送出")
         thread(name = "mac-voice-rec") {
             val buf = ByteArray(min)
             while (recording) {
                 val n = rec.read(buf, 0, buf.size)
                 if (n > 0) synchronized(pcm) { pcm.write(buf, 0, n) }
+                if (tapped && System.currentTimeMillis() - startedAt > MAX_TAP_MS) {
+                    main.post { if (recording && recorder === rec) stopAndSend(ctx, commit, fallback) }
+                    break
+                }
             }
         }
     }
 
     private fun stopAndSend(ctx: Context, commit: (String) -> Unit, fallback: () -> Unit) {
-        recording = false
-        recorder?.let {
-            try {
-                it.stop()
-            } catch (_: Exception) {
-            }
-            it.release()
-        }
-        recorder = null
+        releaseRecorder()
         val data = synchronized(pcm) { pcm.toByteArray() }
         if (data.size < RATE) { // 不到 0.5 秒
             toast(ctx, "太短了，沒送出")

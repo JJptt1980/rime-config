@@ -240,7 +240,8 @@ class InputBarDelegate(override val di: DI) :
     private var candidatesEmpty = true
 
     private fun pushCandidateState() {
-        val hide = QuickBarStateMachine.hideCandidateRow(candidatesEmpty, preeditEmpty, isClipboardFresh)
+        // 12-20 組字碼改顯示在輸入框時 preedit 永遠是空的，要看 composingText，不然剛複製完打字候選字會被剪貼簿蓋掉
+        val hide = QuickBarStateMachine.hideCandidateRow(candidatesEmpty, preeditEmpty && service.composingText.isEmpty(), isClipboardFresh)
         barStateMachine.push(
             QuickBarStateMachine.TransitionEvent.CandidatesUpdated,
             QuickBarStateMachine.BooleanKey.CandidateEmpty to hide,

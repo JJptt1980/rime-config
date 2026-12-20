@@ -42,33 +42,13 @@ class ButtonsBarUi(
     ): ToolButton = if (buttonConfig != null) {
         ToolButton(ctx, buttonConfig, scope).apply {
             setOnClickListener {
-                // 12-11 點一下模式會被不明的第二下點擊誤停 → 🎤只留按住講；點一下只提示
-                if (buttonConfig.action == "Voice_input") {
-                    android.widget.Toast.makeText(ctx, "按住🎤講話，放開送出", android.widget.Toast.LENGTH_SHORT).show()
-                } else {
+                // 12-20 使用者：上面的麥克風點一下開始、再點一下結束；空白鍵才是按住講
+                if (buttonConfig.action != "Voice_input" || com.osfans.trime.ime.keyboard.MacVoice.acceptTap(ctx)) {
                     onButtonClick?.invoke(buttonConfig.action)
                 }
             }
             val longPressAction = buttonConfig.longPressAction
-            if (buttonConfig.action == "Voice_input") {
-                // 12-11 使用者「下面那顆不太靈敏」：手指一碰就開始錄、放開就送；按不到 0.4 秒當誤觸不送
-                setOnTouchListener { v, ev ->
-                    val mv = com.osfans.trime.ime.keyboard.MacVoice
-                    when (ev.action) {
-                        android.view.MotionEvent.ACTION_DOWN -> {
-                            v.isPressed = true
-                            if (!mv.isRecording) onButtonClick?.invoke(buttonConfig.action)
-                        }
-                        android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
-                            v.isPressed = false
-                            if (mv.isRecording) {
-                                if (mv.heldMs() < 400) mv.cancel(ctx) else onButtonClick?.invoke(buttonConfig.action)
-                            }
-                        }
-                    }
-                    true
-                }
-            } else if (longPressAction.isNotEmpty()) {
+            if (longPressAction.isNotEmpty()) {
                 setOnLongClickListener {
                     onButtonClick?.invoke(longPressAction)
                     true

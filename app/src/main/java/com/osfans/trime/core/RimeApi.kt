@@ -72,6 +72,9 @@ interface RimeApi {
 
     suspend fun clearComposition()
 
+    /** 收掉還沒打字時的聯想詞 */
+    suspend fun dismissPrediction()
+
     suspend fun getRawInput(): String
 
     suspend fun setRuntimeOption(

@@ -92,7 +92,8 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
     private var lastCommittedText: String = ""
 
-    private var composingText: String = ""
+    internal var composingText: String = ""
+        private set
 
     private var cursorUpdateIndex = 0
 
@@ -595,6 +596,8 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         InputFeedbackManager.startInput()
         postRimeJob {
             updateRimeOption(this)
+            // 12-20 鍵盤剛打開時聯想詞會占住工具列，麥克風和繁簡看不到
+            if (!restarting) dismissPrediction()
         }
         val (useVirtualKeyboard, useCandidatesView) =
             inputDeviceManager.evaluateOnStartInputView(attribute, this)
@@ -616,6 +619,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     override fun onFinishInputView(finishingInput: Boolean) {
         Timber.d("onFinishInputView: finishingInput=$finishingInput")
         DiagLog.log("finishInputView finishing=$finishingInput")
+        com.osfans.trime.ime.keyboard.MacVoice.cancelIfRecording(this)
         decorLocationUpdated = false
         inputView?.dismissCandidateActionMenu()
         candidatesView?.dismissCandidateActionMenu()

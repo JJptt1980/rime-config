@@ -246,6 +246,13 @@ class Rime :
         emitResponse()
     }
 
+    override suspend fun dismissPrediction() = withRimeContext {
+        if (getRimeStatus().isComposing && getRimeRawInput().isEmpty()) {
+            processRimeKey(0xff1b, 0) // Escape：predictor 收掉聯想，而且不會馬上再聯想
+            emitResponse()
+        }
+    }
+
     override suspend fun getRawInput(): String = withRimeContext {
         getRimeRawInput()
     }
