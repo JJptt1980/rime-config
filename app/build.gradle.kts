@@ -4,6 +4,8 @@
  */
 @file:Suppress("UnstableApiUsage")
 
+import java.util.Properties
+
 plugins {
     id("com.osfans.trime.app-convention")
     id("com.osfans.trime.native-app-convention")
@@ -15,6 +17,9 @@ plugins {
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.ksp)
 }
+
+val zhuyinVersion = "1.0.0"
+val zhuyinVersionCode = 10000
 
 android {
     namespace = "com.osfans.trime"
@@ -31,7 +36,11 @@ android {
         multiDexEnabled = true
         // 12-20 跨裝置互傳（剪貼簿、語音送 Mac）：自己用的版本預設開；注音版預設關、不帶任何位址
         buildConfigField("boolean", "ZHUYIN", "false")
-        buildConfigField("String", "MAC_HOST", "\"192.168.1.119\"")
+        // 位址放 local.properties 的 mac.host，不進 git
+        val macHost = Properties().apply {
+            rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+        }.getProperty("mac.host", "")
+        buildConfigField("String", "MAC_HOST", "\"$macHost\"")
         buildConfigField("String", "BUILDER", "\"${project.builder}\"")
         buildConfigField("long", "BUILD_TIMESTAMP", project.buildTimestamp)
         buildConfigField("String", "BUILD_COMMIT_HASH", "\"${project.buildCommitHash}\"")
@@ -83,7 +92,17 @@ android {
             matchingFallbacks += listOf("debug", "release")
             buildConfigField("boolean", "ZHUYIN", "true")
             buildConfigField("String", "MAC_HOST", "\"\"")
+            buildConfigField("String", "BUILD_GIT_REPO", "\"https://github.com/JJptt1980/zhuyin-keyboard\"")
+            buildConfigField("String", "BUILD_VERSION_NAME", "\"$zhuyinVersion\"")
             resValue("string", "trime_app_name", "注音鍵盤")
+            project.signKeyFile?.let {
+                signingConfig = signingConfigs.create("zhuyin") {
+                    storeFile = it
+                    storePassword = project.signKeyStorePwd
+                    keyAlias = project.signKeyAlias
+                    keyPassword = project.signKeyPwd
+                }
+            }
         }
         all {
             // remove META-INF/version-control-info.textproto
@@ -122,6 +141,17 @@ android {
                     "/DebugProbesKt.bin",
                     "/kotlin-tooling-metadata.json",
                 )
+        }
+    }
+}
+
+// 注音鍵盤用自己的代號和版本號，可以跟同文、舊的家人測試版並存
+androidComponents {
+    onVariants(selector().withBuildType("zhuyin")) { v ->
+        v.applicationId.set("com.jjptt.zhuyin")
+        v.outputs.forEach {
+            it.versionName.set(zhuyinVersion)
+            it.versionCode.set(zhuyinVersionCode)
         }
     }
 }

@@ -72,7 +72,7 @@ class AboutFragment : PaddingPreferenceFragment() {
                     startActivity(
                         Intent(
                             Intent.ACTION_VIEW,
-                            Uri.parse(Const.PRIVACY_POLICY_URL),
+                            Uri.parse(if (BuildConfig.ZHUYIN) "${BuildConfig.BUILD_GIT_REPO}/blob/main/PRIVACY.md" else Const.PRIVACY_POLICY_URL),
                         ),
                     )
                 }
@@ -99,6 +99,7 @@ class AboutFragment : PaddingPreferenceFragment() {
                     findNavController().navigate(NavigationRoute.License)
                 }
             }
+            if (BuildConfig.ZHUYIN) return@apply // 下面是同文的社群，別讓注音鍵盤的問題跑去打擾他們
             addCategory("") {
                 isIconSpaceReserved = false
                 addPreference(R.string.qq_group_1, Const.QQ_GROUP_1_NUM) {

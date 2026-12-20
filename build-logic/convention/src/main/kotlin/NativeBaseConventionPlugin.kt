@@ -18,6 +18,10 @@ open class NativeBaseConventionPlugin : Plugin<Project> {
                 externalNativeBuild {
                     cmake {
                         arguments("-DANDROID_STL=c++_static")
+                        // 不要把編譯電腦的資料夾路徑留在程式庫裡
+                        val map = "-ffile-prefix-map=${target.rootDir}=."
+                        cFlags(map)
+                        cppFlags(map)
                     }
                 }
             }

@@ -3,7 +3,7 @@
 ## 目前進度
 - 12-16 手機↔Mac 剪貼簿直傳（取代 vivo 辦公套件那條；使用者：不准再改／重打包 vivo 辦公套件，它只留當備援）
   - 手機端：`data/db/ClipSync.kt`
-    - 手機複製：剪貼簿監聽（`ClipboardHelper`）通過過濾後 POST 到 `http://192.168.1.119:8798/clip`；失敗會排隊（存在 `files/clipsync.queue`），30 秒後重送
+    - 手機複製：剪貼簿監聽（`ClipboardHelper`）通過過濾後 POST 到 Mac 的 `:8798/clip`（位址放 local.properties 的 mac.host，不進 git）；失敗會排隊（存在 `files/clipsync.queue`），30 秒後重送
     - Mac 複製：手機用長輪詢 `GET /clip?since=N`，拿到就寫進手機剪貼簿
   - 防迴圈：從 Mac 拿來的那筆不會再送回 Mac；Mac 端收到手機送來的那筆，也不會當成 Mac 新複製
   - 防凍結：`data/db/ClipSyncService.kt` 是最低等級通知的前景服務（specialUse），鍵盤第一次跳出來時啟動。12-16 實測發現鍵盤收起後同文會被系統凍結（`do_freezer_trap`），輪詢就停了
@@ -13,7 +13,7 @@
 
 ## 已定案
 - 只傳文字；圖片之後再討論（使用者 12-16：「先把文字做出來吧，圖片我們再想想」）
-- 在家、在外都走 192.168.1.119（Tailscale 子網）
+- 在家、在外都走同一個 Mac 位址（Tailscale 子網）
 
 ## 下一步
 - 圖片同步（待使用者決定做法）
