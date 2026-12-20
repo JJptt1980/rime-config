@@ -123,6 +123,7 @@ object MacVoice {
         startedAt = System.currentTimeMillis()
         rec.startRecording()
         toast(ctx, if (tapped) "🎤 錄音中，再點一下結束" else "🎤 錄音中，放開送出")
+        if (server() == null) preloadModel(ctx)
         thread(name = "mac-voice-rec") {
             val buf = ByteArray(min)
             while (recording) {
@@ -222,6 +223,20 @@ object MacVoice {
 
     // 12-19 GB子 App 借用本機辨識（LocalAsrProvider）：同一時間只跑一個 whisper（breeze 約 1.6GB，兩個一起跑會把記憶體吃光）
     private val localLock = java.util.concurrent.locks.ReentrantLock()
+
+    /** 12-20 第一次辨識要從儲存空間讀 1.6GB，實測 20 秒。開始錄音就先讀一遍，講話時順便暖好 */
+    private fun preloadModel(ctx: Context) {
+        val f = localModel(ctx) ?: return
+        thread(name = "voice-preload") {
+            try {
+                val t0 = System.currentTimeMillis()
+                val buf = ByteArray(1 shl 20)
+                f.inputStream().use { while (it.read(buf) >= 0) Unit }
+                log(ctx, "preload ${System.currentTimeMillis() - t0}ms")
+            } catch (_: Exception) {
+            }
+        }
+    }
 
     fun hasLocalModel(ctx: Context) = localModel(ctx) != null
 
