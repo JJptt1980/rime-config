@@ -274,10 +274,10 @@ object MacVoice {
         if (!exe.exists()) return null
         val wavFile = java.io.File(ctx.cacheDir, "voice.wav").apply { writeBytes(wav(data)) }
         val secs = data.size / 2 / RATE
-        val ac = (secs * 50 + 100).coerceIn(300, 1500)
+        val ac = audioCtx(secs)
         val p = ProcessBuilder(
             exe.path, "-m", model.path, "-f", wavFile.path, "-l", "zh", "-nt", "-np",
-            "-t", "6", "-bs", "1", "-bo", "1", "-ac", ac.toString(),
+            "-t", "6", "-bs", "1", "-bo", "1", "-nf", "-ac", ac.toString(),
         ).redirectError(java.io.File(ctx.cacheDir, "whisper.err")).start()
         val out = p.inputStream.bufferedReader(Charsets.UTF_8).readText()
         if (!p.waitFor(90, java.util.concurrent.TimeUnit.SECONDS)) {
@@ -285,8 +285,17 @@ object MacVoice {
             return null
         }
         if (p.exitValue() != 0) return null
-        return out.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("[") }.joinToString("").trim()
+        return collapseLoops(out.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("[") }.joinToString("").trim())
     }
+
+    /**
+     * 12-20 留給模型的聲音長度。原本是秒數×50＋100，太緊：5 秒、9 秒的句子會一直重複同一句，
+     * 接著 whisper 自己換溫度重試好幾輪，家人手機實測 47 秒；放寬後 8 秒且全對。-nf＝不重試。
+     */
+    internal fun audioCtx(secs: Int) = (secs * 50 + 300).coerceIn(512, 1500)
+
+    /** 保險：同一段（4 字以上）連續出現 3 次以上就只留一次 */
+    internal fun collapseLoops(s: String) = s.replace(Regex("(.{4,60}?)\\1{2,}"), "$1")
 
     private fun log(ctx: Context, s: String) {
         try {
