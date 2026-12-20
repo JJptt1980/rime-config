@@ -227,7 +227,7 @@ class AppPrefs(
         val vibrationDuration = int(
             R.string.vibration_duration,
             VIBRATION_DURATION,
-            0,
+            if (BuildConfig.ZHUYIN) 50 else 0,
             0,
             100,
             "ms",
@@ -237,7 +237,7 @@ class AppPrefs(
         val vibrationAmplitude = int(
             R.string.vibration_amplitude,
             VIBRATION_AMPLITUDE,
-            0,
+            if (BuildConfig.ZHUYIN) 255 else 0,
             0,
             255,
             defaultLabel = R.string.system_default,
