@@ -108,7 +108,7 @@ patch:
   preset_keys/To_english: {label: 中, send: Eisu_toggle, select: english}
   preset_keys/To_chinese: {label: 英, send: Eisu_toggle, select: .default}
   preset_keys/En_space: {label: ' ', send: space}
-  preset_keys/Sym_back: {label: ABC, send: Eisu_toggle, select: .last_lock}   # 回到上一個主鍵盤（中文或英文）
+  preset_keys/Sym_back: {label: '中/英', send: Eisu_toggle, select: .last_lock}   # 12-20 使用者：ABC 改成 中/英；回到上一個主鍵盤（中文或英文）
   # 12-09 使用者：數字鍵盤左欄長按字用灰色小字標在右上角；直接打出半形字（不讓中文標點換成大底線）
   preset_keys/Num_slash: {label: '/', commit: '/', functional: true}
   preset_keys/Num_minus: {label: '-', commit: '-', functional: true}
@@ -293,7 +293,7 @@ patch:
       - {click: '.', label_symbol: ' ', width: 10, key_back_color: fn_back}
       - {click: To_chinese, label_symbol: ' ', hint: '中', key_text_size: 17, symbol_text_size: 12, key_text_offset_x: -7, key_text_offset_y: -4, key_hint_offset_x: 9, key_hint_offset_y: -7, key_symbol_color: dim_gray, width: 12, key_back_color: fn_back}
       - {click: Return, label_symbol: ' ', key_text_size: 24, width: 15, key_back_color: fn_back}
-  # 12-09 使用者：符號頁照 X200 搜狗截圖：1～0、@#$_&-+()/、更多 *"':;!? 退格、ABC 123 , 空白 . ↵
+  # 12-09 使用者：符號頁照 X200 搜狗截圖：1～0、@#$_&-+()/、更多 *"':;!? 退格、中/英 123 , 空白 . ↵
   "preset_keyboards/symbols":
     name: 符號
     author: rime-config
