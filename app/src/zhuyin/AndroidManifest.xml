@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 注音鍵盤（給家人、可發布）：不借辨識給別的 App、不讓系統備份打字資料 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <permission
+        android:name="com.jjptt.permission.LOCAL_ASR"
+        tools:node="remove" />
+    <application
+        android:allowBackup="false"
+        tools:replace="android:allowBackup">
+        <provider
+            android:name=".provider.LocalAsrProvider"
+            android:authorities="${applicationId}.localasr"
+            tools:node="remove" />
+    </application>
+</manifest>

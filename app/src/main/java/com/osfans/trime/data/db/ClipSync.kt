@@ -10,6 +10,7 @@ import android.content.ClipData
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import com.osfans.trime.data.prefs.AppPrefs
 import org.json.JSONArray
 import org.json.JSONObject
 import splitties.systemservices.clipboardManager
@@ -29,7 +30,12 @@ import kotlin.concurrent.thread
  * 通行碼放 App 內部 files/clipsync.token（adb run-as 寫入，不進 git）。
  */
 object ClipSync {
-    private const val URL_CLIP = "http://192.168.1.119:8798/clip"
+    /** 互傳沒開＝null，收送都不做 */
+    private fun clipUrl(): String? =
+        AppPrefs.defaultInstance().advanced.shareHostOrNull()?.let { "http://$it:8798/clip" }
+
+    fun enabled() = clipUrl() != null
+
     private const val MAX_QUEUE = 20
 
     private lateinit var dir: File
@@ -46,10 +52,10 @@ object ClipSync {
             File(dir, "clipsync.token").readText().trim().ifEmpty { null }
         } catch (_: Exception) {
             null
-        }
+        } ?: AppPrefs.defaultInstance().advanced.deviceShareToken.getValue().trim().ifEmpty { null }
 
     fun start(ctx: Context) {
-        if (started) return
+        if (started || !enabled()) return
         started = true
         dir = ctx.filesDir
         logFile = File(ctx.getExternalFilesDir(null) ?: ctx.filesDir, "clipsync.log")
@@ -61,7 +67,7 @@ object ClipSync {
 
     /** 剪貼簿監聽通過過濾後呼叫 */
     fun onLocalCopy(text: String) {
-        if (!started) return
+        if (!started || !enabled()) return
         if (text == fromMac) {
             fromMac = null
             return
@@ -76,6 +82,7 @@ object ClipSync {
     private fun pushLoop() {
         while (true) {
             val text = queue.pollFirst(1, TimeUnit.HOURS) ?: continue
+            if (!enabled()) continue // 中途關掉互傳：排隊的也不送
             val code = post(text)
             if (code == 200) {
                 synchronized(queue) { saveQueue() }
@@ -91,7 +98,7 @@ object ClipSync {
     private fun post(text: String): Int {
         val t = token() ?: return -2
         return try {
-            val c = URL(URL_CLIP).openConnection() as HttpURLConnection
+            val c = URL(clipUrl() ?: return -2).openConnection() as HttpURLConnection
             c.connectTimeout = 5000
             c.readTimeout = 10000
             c.requestMethod = "POST"
@@ -110,12 +117,13 @@ object ClipSync {
         var fails = 0
         while (true) {
             val t = token()
-            if (t == null) {
-                Thread.sleep(300_000L)
+            val url = clipUrl()
+            if (t == null || url == null) {
+                Thread.sleep(if (url == null) 60_000L else 300_000L)
                 continue
             }
             try {
-                val c = URL("$URL_CLIP?since=$since").openConnection() as HttpURLConnection
+                val c = URL("$url?since=$since").openConnection() as HttpURLConnection
                 c.connectTimeout = 5000
                 c.readTimeout = 35000
                 c.setRequestProperty("X-Token", t)

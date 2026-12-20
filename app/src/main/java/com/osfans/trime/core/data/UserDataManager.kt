@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.util.Base64
 import androidx.core.util.AtomicFile
+import com.osfans.trime.BuildConfig
 import com.osfans.trime.TrimeApplication
 import com.osfans.trime.core.data.UserDataManager.sync
 import com.osfans.trime.data.prefs.AppPrefs
@@ -131,6 +132,7 @@ object UserDataManager {
      * freshly installed app has something to deploy.
      */
     fun ensureDefaultCustomConfig() {
+        if (BuildConfig.ZHUYIN) return // 注音版的 default.custom.yaml 在 shared，這裡寫了會蓋掉它
         val custom = File(userDataDir, DEFAULT_CUSTOM_FILE_NAME)
         if (!custom.exists() && custom.createNewFile()) {
             custom.writeText(SCHEMA_LIST_CUSTOM_PATCH.trimIndent())

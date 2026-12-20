@@ -25,7 +25,9 @@ class ThemeFonts(private val theme: Theme) {
 
     private data class TypefaceKey(val files: List<FileState>)
 
-    private val fontDir get() = File(DataManager.userDataDir, "fonts")
+    // 注音版的字型跟著安裝檔放在 shared
+    private val fontDir
+        get() = File(DataManager.userDataDir, "fonts").takeIf { it.isDirectory } ?: File(DataManager.sharedDataDir, "fonts")
 
     private val fontFamilyCache =
         object : androidx.collection.LruCache<FileState, FontFamily>(16) {}

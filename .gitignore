@@ -482,3 +482,6 @@ app/src/main/jni/boost/
 .kotlin
 
 .venv-icon/
+
+# 注音版資料，由 tools/zhuyin-assets.py 產生
+app/src/zhuyin/assets/

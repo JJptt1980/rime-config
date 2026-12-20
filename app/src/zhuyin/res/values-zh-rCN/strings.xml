@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup__enable_ime_hint">在語言和輸入設定中啟用<b>注音鍵盤</b></string>
+    <string name="setup__select_ime_hint">選擇<b>注音鍵盤</b>作為預設輸入法</string>
+</resources>

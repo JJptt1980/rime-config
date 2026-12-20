@@ -251,4 +251,8 @@
     <string name="word_segment">Word segment</string>
     <string name="star_success">Star success</string>
     <string name="ignore_system_gesture_insets">Ignore system gesture insets</string>
+    <string name="device_share">Share with my own computer</string>
+    <string name="device_share_summary">Clipboard and voice go to the computer below</string>
+    <string name="device_share_host">Computer address</string>
+    <string name="device_share_token">Passcode</string>
 </resources>

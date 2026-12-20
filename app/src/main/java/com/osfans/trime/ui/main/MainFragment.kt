@@ -11,6 +11,7 @@ import androidx.annotation.StringRes
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceGroup
+import com.osfans.trime.BuildConfig
 import com.osfans.trime.R
 import com.osfans.trime.ui.common.PaddingPreferenceFragment
 import com.osfans.trime.util.addCategory
@@ -61,10 +62,12 @@ class MainFragment : PaddingPreferenceFragment() {
                 NavigationRoute.Profile,
             )
             // 12-14 使用者：手機上直接編輯快速片語、收藏夾
-            addPreference("快速片語", "代碼對應文字，跟 Mac 同步", R.drawable.ic_baseline_book_24) {
-                startActivity(android.content.Intent(requireContext(), PhraseEditActivity::class.java).putExtra(PhraseEditActivity.EXTRA_KIND, PhraseEditActivity.KIND_PHRASE))
+            if (!BuildConfig.ZHUYIN) { // 快速片語是給小鶴代碼用的，注音版沒接
+                addPreference("快速片語", "代碼對應文字，跟 Mac 同步", R.drawable.ic_baseline_book_24) {
+                    startActivity(android.content.Intent(requireContext(), PhraseEditActivity::class.java).putExtra(PhraseEditActivity.EXTRA_KIND, PhraseEditActivity.KIND_PHRASE))
+                }
             }
-            addPreference("收藏夾", "常用的句子，跟 Mac 同步", R.drawable.ic_clipboard_24) {
+            addPreference("收藏夾", if (BuildConfig.ZHUYIN) "常用的句子，只存在這支手機" else "常用的句子，跟 Mac 同步", R.drawable.ic_clipboard_24) {
                 startActivity(android.content.Intent(requireContext(), PhraseEditActivity::class.java).putExtra(PhraseEditActivity.EXTRA_KIND, PhraseEditActivity.KIND_COLLECTION))
             }
             addPreference("使用說明", "加片語、刪掉記住的詞、鍵盤用法", R.drawable.ic_baseline_book_24) {

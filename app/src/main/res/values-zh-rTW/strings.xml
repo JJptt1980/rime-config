@@ -251,4 +251,8 @@
     <string name="word_segment">分词</string>
     <string name="star_success">收藏成功</string>
     <string name="ignore_system_gesture_insets">忽略系統手勢插邊</string>
+    <string name="device_share">跨裝置互傳</string>
+    <string name="device_share_summary">剪貼簿和語音會傳到下面填的電腦。關著就什麼都不會傳出去</string>
+    <string name="device_share_host">電腦位址</string>
+    <string name="device_share_token">通行碼</string>
 </resources>

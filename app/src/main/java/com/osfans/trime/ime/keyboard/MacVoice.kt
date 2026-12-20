@@ -28,7 +28,10 @@ import kotlin.concurrent.thread
  * Mac 連不上就退回原本的系統語音輸入（fallback）。
  */
 object MacVoice {
-    private const val SERVER = "http://192.168.1.119:8791/asr"
+    /** 互傳沒開＝null，聲音不離開手機 */
+    private fun server(): String? =
+        com.osfans.trime.data.prefs.AppPrefs.defaultInstance().advanced.shareHostOrNull()?.let { "http://$it:8791/asr" }
+
     private const val RATE = 16000
 
     @Volatile private var recording = false
@@ -88,8 +91,13 @@ object MacVoice {
     private fun start(ctx: Context, commit: (String) -> Unit, fallback: () -> Unit) {
         val tapped = tapMode
         tapMode = false
+        if (server() == null && localModel(ctx) == null) { // 沒有能辨識的地方，不要白錄
+            log(ctx, "互傳關著、也沒有語音模型，用系統語音")
+            fallback()
+            return
+        }
         if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            toast(ctx, "同文。改沒有麥克風權限，先用系統語音")
+            toast(ctx, "鍵盤沒有麥克風權限，先用系統語音")
             log(ctx, "fail 沒有麥克風權限")
             fallback()
             return
@@ -141,8 +149,27 @@ object MacVoice {
             // 12-14 失敗時講清楚是哪一段斷掉，並寫進 macvoice.log
             val t0 = System.currentTimeMillis()
             var stage = "連線"
+            val server = server()
+            if (server == null) {
+                val text = try {
+                    runLocal(ctx, data)
+                } catch (le: Exception) {
+                    log(ctx, "local fail ${le.message}")
+                    null
+                }
+                log(ctx, "local ${if (text != null) "ok" else "fail"} ${System.currentTimeMillis() - t0}ms ${text?.length ?: 0}字")
+                when {
+                    text == null -> {
+                        toast(ctx, "手機辨識失敗，改用系統語音")
+                        main.post { fallback() }
+                    }
+                    text.isEmpty() -> toast(ctx, "沒聽到內容")
+                    else -> main.post { commit(text) }
+                }
+                return@thread
+            }
             try {
-                val conn = URL(SERVER).openConnection() as HttpURLConnection
+                val conn = URL(server).openConnection() as HttpURLConnection
                 conn.connectTimeout = 3000
                 // 12-16 Mac 卡住時不要等滿 60 秒：正常一句 1～3 秒，給 15 秒＋錄音長度，逾時就換手機辨識
                 conn.readTimeout = 15000 + (data.size * 1000L / (RATE * 2)).toInt()

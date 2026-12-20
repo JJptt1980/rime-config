@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.osfans.trime.BuildConfig
 
 /**
  * 12-18 使用者：說明要放進手機 App，不然會忘記。
@@ -37,7 +38,7 @@ class HelpActivity : Activity() {
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = (top * dp).toInt() },
         )
         line("使用說明", 26f, 0, bold = true) // 這個 App 的主題沒有標題列，自己放
-        SECTIONS.forEach { s ->
+        (if (BuildConfig.ZHUYIN) ZHUYIN_SECTIONS else SECTIONS).forEach { s ->
             line(s.title, 20f, 32, bold = true)
             s.rows.forEach { (what, how) ->
                 line(what, 14f, 14, dim = true)
@@ -91,6 +92,37 @@ class HelpActivity : Activity() {
                     "剪貼簿、常用語" to "沒在打字時，點鍵盤最上面那排的圖示",
                     "打開同文改的設定" to "長按最上面那排的剪貼簿圖示",
                 ),
+            ),
+        )
+
+        private val ZHUYIN_SECTIONS = listOf(
+            Section(
+                "打字",
+                listOf(
+                    "打注音" to "照唸的順序按注音，再按聲調；一聲按空白鍵",
+                    "送出第一個字" to "再按一次空白鍵；也可以直接點上面的候選字",
+                    "數字" to "最上面那排",
+                    "符號" to "長按按鍵，打出右上角的小字；更多符號按「!?#」",
+                    "切換中英" to "按「中／英」鍵",
+                    "繁體、簡體" to "沒在打字時，點最上面那排的「繁」",
+                    "移動游標" to "在空白鍵上往左或往右滑",
+                ),
+            ),
+            Section(
+                "用講的",
+                listOf(
+                    "上面的麥克風" to "點一下開始，再點一下結束",
+                    "空白鍵" to "按住講，放開結束",
+                ),
+            ),
+            Section(
+                "常用語和剪貼簿",
+                listOf(
+                    "加常用語" to "注音鍵盤首頁 → 收藏夾 → 新增一則",
+                    "拿出來用" to "沒在打字時，點最上面那排的圖示",
+                    "忘記記錯的詞" to "長按候選字，不要拖動，放開後點「忘記該詞」",
+                ),
+                "這些都只存在這支手機裡。",
             ),
         )
     }

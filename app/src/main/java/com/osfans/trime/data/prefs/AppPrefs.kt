@@ -12,6 +12,7 @@ import androidx.annotation.Keep
 import androidx.annotation.RequiresApi
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
+import com.osfans.trime.BuildConfig
 import com.osfans.trime.R
 import com.osfans.trime.core.data.DataStorageMode
 import com.osfans.trime.ime.candidates.compact.CompactCandidateMode
@@ -101,7 +102,7 @@ class AppPrefs(
             const val PREFERRED_VOICE_INPUT = "preferred_voice_input"
         }
 
-        val inlinePreeditMode = enum(R.string.inline_preedit_mode, INLINE_PREEDIT_MODE, InlinePreeditMode.DISABLE)
+        val inlinePreeditMode = enum(R.string.inline_preedit_mode, INLINE_PREEDIT_MODE, if (BuildConfig.ZHUYIN) InlinePreeditMode.COMPOSING_TEXT else InlinePreeditMode.DISABLE)
         val asciiSwitchTips = switch(R.string.ascii_switch_tips, ASCII_SWITCH_TIPS, true)
         val inlineSuggestions = switch(R.string.inline_suggestions, INLINE_SUGGESTIONS, true)
 
@@ -182,7 +183,7 @@ class AppPrefs(
             "%",
         )
 
-        val useSoftCursor = switch(R.string.use_soft_cursor, USE_SOFT_CURSOR, true)
+        val useSoftCursor = switch(R.string.use_soft_cursor, USE_SOFT_CURSOR, !BuildConfig.ZHUYIN)
 
         val hideInputBar = switch(R.string.hide_input_bar, HIDE_INPUT_BAR, false)
         val hideKeySymbol = switch(R.string.hide_key_symbol, HIDE_KEY_SYMBOL, false)
@@ -375,7 +376,7 @@ class AppPrefs(
             const val LAST_BACKGROUND_SYNC_TIME = "last_background_sync_time"
         }
 
-        val dataStorageMode = enum(R.string.data_storage_mode, DATA_STORAGE_MODE, DataStorageMode.EXTERNAL_SYNC)
+        val dataStorageMode = enum(R.string.data_storage_mode, DATA_STORAGE_MODE, if (BuildConfig.ZHUYIN) DataStorageMode.APP_STORAGE else DataStorageMode.EXTERNAL_SYNC)
         val externalRimeTreeUri = string(EXTERNAL_RIME_TREE_URI, "")
         val periodicBackgroundSync = bool(PERIODIC_BACKGROUND_SYNC, false)
         val periodicBackgroundSyncInterval = int(PERIODIC_BACKGROUND_SYNC_INTERVAL, 1440) // 12-17 使用者：每天同步一次就好（原本 30 分）
@@ -440,6 +441,9 @@ class AppPrefs(
             const val UI_MODE = "ui_mode"
             const val SHOW_APP_ICON = "show_app_icon"
             const val IGNORE_SYSTEM_GESTURE_INSETS = "ignore_system_gesture_insets"
+            const val DEVICE_SHARE = "device_share"
+            const val DEVICE_SHARE_HOST = "device_share_host"
+            const val DEVICE_SHARE_TOKEN = "device_share_token"
         }
 
         enum class UiMode(override val stringRes: Int) : PreferenceDelegateEnum {
@@ -460,6 +464,23 @@ class AppPrefs(
             IGNORE_SYSTEM_GESTURE_INSETS,
             false,
         )
+
+        // 12-20 跨裝置互傳（剪貼簿、語音送到自己的電腦）。注音版預設關，位址空白
+        val deviceShare = switch(R.string.device_share, DEVICE_SHARE, !BuildConfig.ZHUYIN, R.string.device_share_summary)
+        val deviceShareHost = editText(
+            R.string.device_share_host,
+            DEVICE_SHARE_HOST,
+            BuildConfig.MAC_HOST,
+        ) { deviceShare.getValue() }
+        val deviceShareToken = editText(
+            R.string.device_share_token,
+            DEVICE_SHARE_TOKEN,
+            "",
+        ) { deviceShare.getValue() }
+
+        /** 互傳開著而且有填位址才回傳位址，否則 null（＝什麼都不准送） */
+        fun shareHostOrNull(): String? =
+            if (deviceShare.getValue()) deviceShareHost.getValue().trim().ifEmpty { null } else null
     }
 
     @RequiresApi(Build.VERSION_CODES.N)

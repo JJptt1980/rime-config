@@ -29,6 +29,9 @@ android {
         versionName = "3.3.13"
 
         multiDexEnabled = true
+        // 12-20 跨裝置互傳（剪貼簿、語音送 Mac）：自己用的版本預設開；注音版預設關、不帶任何位址
+        buildConfigField("boolean", "ZHUYIN", "false")
+        buildConfigField("String", "MAC_HOST", "\"192.168.1.119\"")
         buildConfigField("String", "BUILDER", "\"${project.builder}\"")
         buildConfigField("long", "BUILD_TIMESTAMP", project.buildTimestamp)
         buildConfigField("String", "BUILD_COMMIT_HASH", "\"${project.buildCommitHash}\"")
@@ -71,6 +74,16 @@ android {
             applicationIdSuffix = ".debug"
 
             resValue("string", "trime_app_name", "@string/app_name_debug")
+        }
+        // 12-20 注音鍵盤（給家人、可發布）：獨立 App，資料由 tools/zhuyin-assets.py 放進 src/zhuyin/assets
+        create("zhuyin") {
+            initWith(getByName("debug"))
+            isDebuggable = false
+            applicationIdSuffix = ".zhuyin"
+            matchingFallbacks += listOf("debug", "release")
+            buildConfigField("boolean", "ZHUYIN", "true")
+            buildConfigField("String", "MAC_HOST", "\"\"")
+            resValue("string", "trime_app_name", "注音鍵盤")
         }
         all {
             // remove META-INF/version-control-info.textproto

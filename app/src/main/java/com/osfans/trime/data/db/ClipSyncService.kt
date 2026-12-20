@@ -56,6 +56,12 @@ class ClipSyncService : Service() {
 
         /** 在鍵盤畫面出現時呼叫（這時同文有可見視窗，系統允許開前景服務） */
         fun ensure(ctx: Context) {
+            if (!ClipSync.enabled()) {
+                if (running) ctx.stopService(Intent(ctx, ClipSyncService::class.java))
+                running = false
+                return
+            }
+            ClipSync.start(ctx.applicationContext) // 剛在設定裡打開互傳時，這裡才開始
             if (running) return
             try {
                 ctx.startForegroundService(Intent(ctx, ClipSyncService::class.java))
