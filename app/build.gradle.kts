@@ -157,6 +157,8 @@ androidComponents {
         val own = v.buildType == "debug" || (v.buildType == "zhuyin" && project.hasProperty("family"))
         if (own || v.buildType == "zhuyin") v.sources.manifests.addStaticManifestFile("src/selfupdate/AndroidManifest.xml")
         if (own) v.sources.manifests.addStaticManifestFile("src/selfupdate/lan/AndroidManifest.xml")
+        // 公開版的語音只用 Breeze，沒用到的 Qwen 執行檔不放進去
+        if (v.buildType == "zhuyin" && !own) v.packaging.jniLibs.excludes.add("**/libqwencli*.so")
     }
     onVariants(selector().withBuildType("zhuyin")) { v ->
         // -Pfamily：家人手機上的舊代號（com.osfans.trime.zhuyin），直接更新、設定和模型都留著

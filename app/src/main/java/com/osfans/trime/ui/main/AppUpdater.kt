@@ -28,7 +28,7 @@ import java.security.MessageDigest
  * 自己用的版本和家人版：清單網址放 local.properties 的 update.urls，不進 git。公開的注音鍵盤：讀 GitHub 最新的正式版。
  */
 object AppUpdater {
-    data class Info(val code: Long, val apkUrl: String, val sha: String)
+    data class Info(val code: Long, val name: String, val apkUrl: String, val sha: String)
 
     val enabled get() = BuildConfig.UPDATE_URLS.isNotEmpty()
 
@@ -40,13 +40,18 @@ object AppUpdater {
 
     fun myCode(ctx: Context) = PackageInfoCompat.getLongVersionCode(ctx.packageManager.getPackageInfo(ctx.packageName, 0))
 
+    /** 給人看的版本：公開版寫 1.1.0；自己用的版本名稱一直是 3.3.13，改寫編號才分得出新舊 */
+    fun label(name: String, code: Long) = if (onLan) code.toString() else name
+
+    fun myLabel(ctx: Context) = label(ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName.orEmpty(), myCode(ctx))
+
     /** 清單裡沒有這個 App 回 null */
     internal fun parse(json: String, pkg: String, listUrl: String): Info? {
         val app = Json.parseToJsonElement(json).jsonObject.getValue("apps").jsonArray.map { it.jsonObject }
             .firstOrNull { it.getValue("pkg").jsonPrimitive.content == pkg } ?: return null
         val sha = app.getValue("sha256").jsonPrimitive.content.lowercase()
         require(sha.matches(Regex("[0-9a-f]{64}"))) { "檢查碼格式不對" }
-        return Info(app.getValue("versionCode").jsonPrimitive.long, listUrl.substringBeforeLast('/') + "/" + app.getValue("apk").jsonPrimitive.content, sha)
+        return Info(app.getValue("versionCode").jsonPrimitive.long, app.getValue("versionName").jsonPrimitive.content, listUrl.substringBeforeLast('/') + "/" + app.getValue("apk").jsonPrimitive.content, sha)
     }
 
     /** 有新版回 Info，已是最新回 null；所有來源都連不上才丟例外 */

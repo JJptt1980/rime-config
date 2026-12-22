@@ -135,7 +135,7 @@ class MainFragment : PaddingPreferenceFragment() {
         val at = ctx.getSharedPreferences("app_update", 0).getLong("checked", 0)
         val last = if (at == 0L) "還沒檢查過" else "上次檢查 ${DateFormat.format("MM-dd HH:mm", at)}"
         updatePref?.title = "檢查更新"
-        updatePref?.summary = listOfNotNull(note, "目前版本 ${AppUpdater.myCode(ctx)}", last).joinToString("，")
+        updatePref?.summary = listOfNotNull(note, "目前版本 ${AppUpdater.myLabel(ctx)}", last).joinToString("，")
     }
 
     private fun checkUpdate(byHand: Boolean) {
@@ -154,7 +154,7 @@ class MainFragment : PaddingPreferenceFragment() {
                     showUpdateIdle("已是最新版")
                 } else {
                     updatePref?.title = "更新"
-                    updatePref?.summary = "有新版 ${info.code}，點這裡更新（目前 ${AppUpdater.myCode(ctx)}）"
+                    updatePref?.summary = "有新版 ${AppUpdater.label(info.name, info.code)}，點這裡更新（目前 ${AppUpdater.myLabel(ctx)}）"
                     AlertDialog.Builder(requireContext()).setTitle("有新版").setMessage("設定、記住的詞和語音包都會留著。")
                         .setPositiveButton("更新") { _, _ -> installUpdate(info) }.setNegativeButton("先不要", null).show()
                 }
