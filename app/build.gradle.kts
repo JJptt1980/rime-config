@@ -148,6 +148,8 @@ android {
 // 注音鍵盤用自己的代號和版本號，可以跟同文、舊的家人測試版並存
 androidComponents {
     onVariants(selector().withBuildType("zhuyin")) { v ->
+        // -Pfamily：家人手機上的舊代號（com.osfans.trime.zhuyin），直接更新、設定和模型都留著
+        if (project.hasProperty("family")) return@onVariants
         v.applicationId.set("com.jjptt.zhuyin")
         v.outputs.forEach {
             it.versionName.set(zhuyinVersion)

@@ -118,8 +118,10 @@ object VoiceModel {
         prefs(ctx).edit { remove(KEY_ID) }
         lastError = null
         part(ctx).delete()
-        File(ctx.getExternalFilesDir(null), "breeze.bin").delete()
-        File(ctx.filesDir, "breeze.bin").delete()
+        for (name in listOf("breeze.bin", "qwen.gguf", "qwen-mmproj.gguf")) {
+            File(ctx.getExternalFilesDir(null), name).delete()
+            File(ctx.filesDir, name).delete()
+        }
     }
 
     /** Breeze 辨識時約占 1.6GB 記憶體，只在記憶體大的手機試過 */
