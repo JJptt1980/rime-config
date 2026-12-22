@@ -24,13 +24,16 @@ import java.net.URL
 import java.security.MessageDigest
 
 /**
- * App 內更新（12-22 使用者：隔空更新）。清單跟「LINE 保活」共用：<來源>/app-updates/index.json。
- * 來源放 local.properties 的 update.bases，不進 git；公開的注音鍵盤是空的，整個功能不出現。
+ * App 內更新（12-22 使用者：隔空更新）。清單格式跟「LINE 保活」的 app-updates/index.json 一樣，安裝檔放在清單旁邊。
+ * 自己用的版本和家人版：清單網址放 local.properties 的 update.urls，不進 git。公開的注音鍵盤：讀 GitHub 最新的正式版。
  */
 object AppUpdater {
     data class Info(val code: Long, val apkUrl: String, val sha: String)
 
-    val enabled get() = BuildConfig.UPDATE_BASES.isNotEmpty()
+    val enabled get() = BuildConfig.UPDATE_URLS.isNotEmpty()
+
+    /** 來源在家裡的網路，Android 17 起要另外要權限；同時也預設自動檢查 */
+    val onLan get() = BuildConfig.UPDATE_URLS.startsWith("http://")
 
     /** 最近一次安裝的結果，給設定頁顯示；null＝沒事 */
     @Volatile var installMessage: String? = null
@@ -38,21 +41,21 @@ object AppUpdater {
     fun myCode(ctx: Context) = PackageInfoCompat.getLongVersionCode(ctx.packageManager.getPackageInfo(ctx.packageName, 0))
 
     /** 清單裡沒有這個 App 回 null */
-    internal fun parse(json: String, pkg: String, base: String): Info? {
+    internal fun parse(json: String, pkg: String, listUrl: String): Info? {
         val app = Json.parseToJsonElement(json).jsonObject.getValue("apps").jsonArray.map { it.jsonObject }
             .firstOrNull { it.getValue("pkg").jsonPrimitive.content == pkg } ?: return null
         val sha = app.getValue("sha256").jsonPrimitive.content.lowercase()
         require(sha.matches(Regex("[0-9a-f]{64}"))) { "檢查碼格式不對" }
-        return Info(app.getValue("versionCode").jsonPrimitive.long, "$base/app-updates/${app.getValue("apk").jsonPrimitive.content}", sha)
+        return Info(app.getValue("versionCode").jsonPrimitive.long, listUrl.substringBeforeLast('/') + "/" + app.getValue("apk").jsonPrimitive.content, sha)
     }
 
     /** 有新版回 Info，已是最新回 null；所有來源都連不上才丟例外 */
     fun check(ctx: Context): Info? {
-        for (base in BuildConfig.UPDATE_BASES.split(',')) {
+        for (url in BuildConfig.UPDATE_URLS.split(',')) {
             val info = try {
-                val conn = open("$base/app-updates/index.json", 3000)
+                val conn = open(url, if (onLan) 3000 else 10_000)
                 try {
-                    parse(conn.inputStream.bufferedReader().readText(), ctx.packageName, base)
+                    parse(conn.inputStream.bufferedReader().readText(), ctx.packageName, url)
                 } finally {
                     conn.disconnect()
                 }

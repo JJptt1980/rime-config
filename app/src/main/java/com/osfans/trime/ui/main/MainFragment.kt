@@ -25,6 +25,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
+import androidx.preference.SwitchPreferenceCompat
 import com.osfans.trime.BuildConfig
 import com.osfans.trime.R
 import com.osfans.trime.ime.keyboard.VoiceModel
@@ -102,7 +103,7 @@ class MainFragment : PaddingPreferenceFragment() {
 
     private val askLocalNetwork = registerForActivityResult(ActivityResultContracts.RequestPermission()) { checkUpdate(true) }
 
-    private fun canUseLocalNetwork() = Build.VERSION.SDK_INT < 37 ||
+    private fun canUseLocalNetwork() = !AppUpdater.onLan || Build.VERSION.SDK_INT < 37 ||
         ContextCompat.checkSelfPermission(requireContext(), LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
 
     private fun PreferenceGroup.addUpdatePreference() {
@@ -118,7 +119,15 @@ class MainFragment : PaddingPreferenceFragment() {
         addPreference(pref)
         updatePref = pref
         showUpdateIdle()
-        if (canUseLocalNetwork()) checkUpdate(false)
+        val auto = SwitchPreferenceCompat(context).apply {
+            key = "auto_check_update"
+            title = "自動檢查更新"
+            summary = "打開設定時看看有沒有新版，不會傳你打的字"
+            setDefaultValue(AppUpdater.onLan)
+            isIconSpaceReserved = true
+        }
+        addPreference(auto)
+        if (auto.isChecked && canUseLocalNetwork()) checkUpdate(false)
     }
 
     private fun showUpdateIdle(note: String? = null) {

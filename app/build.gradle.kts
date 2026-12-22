@@ -18,8 +18,8 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-val zhuyinVersion = "1.0.0"
-val zhuyinVersionCode = 10000
+val zhuyinVersion = "1.1.0"
+val zhuyinVersionCode = 10100
 
 android {
     namespace = "com.osfans.trime"
@@ -42,8 +42,8 @@ android {
             rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
         }
         val macHost = localProps.getProperty("mac.host", "")
-        // 12-22 App 內更新的來源（逗號分隔），一樣放 local.properties；公開的注音鍵盤在下面清空
-        buildConfigField("String", "UPDATE_BASES", "\"${localProps.getProperty("update.bases", "")}\"")
+        // 12-22 App 內更新的清單網址（逗號分隔），一樣放 local.properties；公開的注音鍵盤在下面換成 GitHub
+        buildConfigField("String", "UPDATE_URLS", "\"${localProps.getProperty("update.urls", "")}\"")
         buildConfigField("String", "MAC_HOST", "\"$macHost\"")
         buildConfigField("String", "BUILDER", "\"${project.builder}\"")
         buildConfigField("long", "BUILD_TIMESTAMP", project.buildTimestamp)
@@ -96,7 +96,7 @@ android {
             matchingFallbacks += listOf("debug", "release")
             buildConfigField("boolean", "ZHUYIN", "true")
             buildConfigField("String", "MAC_HOST", "\"\"")
-            if (!project.hasProperty("family")) buildConfigField("String", "UPDATE_BASES", "\"\"")
+            if (!project.hasProperty("family")) buildConfigField("String", "UPDATE_URLS", "\"https://github.com/JJptt1980/zhuyin-keyboard/releases/latest/download/update.json\"")
             buildConfigField("String", "BUILD_GIT_REPO", "\"https://github.com/JJptt1980/zhuyin-keyboard\"")
             buildConfigField("String", "BUILD_VERSION_NAME", "\"$zhuyinVersion\"")
             resValue("string", "trime_app_name", "注音鍵盤")
@@ -152,11 +152,11 @@ android {
 
 // 注音鍵盤用自己的代號和版本號，可以跟同文、舊的家人測試版並存
 androidComponents {
-    // App 內更新要的權限只給自己用的版本和家人版
+    // App 內更新要的權限；連家裡網路的那個只給自己用的版本和家人版
     onVariants { v ->
-        if (v.buildType == "debug" || (v.buildType == "zhuyin" && project.hasProperty("family"))) {
-            v.sources.manifests.addStaticManifestFile("src/selfupdate/AndroidManifest.xml")
-        }
+        val own = v.buildType == "debug" || (v.buildType == "zhuyin" && project.hasProperty("family"))
+        if (own || v.buildType == "zhuyin") v.sources.manifests.addStaticManifestFile("src/selfupdate/AndroidManifest.xml")
+        if (own) v.sources.manifests.addStaticManifestFile("src/selfupdate/lan/AndroidManifest.xml")
     }
     onVariants(selector().withBuildType("zhuyin")) { v ->
         // -Pfamily：家人手機上的舊代號（com.osfans.trime.zhuyin），直接更新、設定和模型都留著
