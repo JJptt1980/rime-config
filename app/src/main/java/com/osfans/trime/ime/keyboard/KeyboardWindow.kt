@@ -348,6 +348,7 @@ class KeyboardWindow(di: DI) :
                 }
             }
         }
+        scheduleAsciiCheck() // 每次開始輸入也對一次中英
     }
 
     private fun dispatchCapsState(setShift: (Boolean, Boolean) -> Unit) {
@@ -403,7 +404,25 @@ class KeyboardWindow(di: DI) :
                 activeKeyboard?.resetShift()
             }
         }
+        if (option == "ascii_mode") scheduleAsciiCheck()
         currentKeyboardView?.invalidateAllKeys()
+    }
+
+    // 12-22 使用者：出錯時中文鍵盤的空白鍵會變「小鶴雙拼」、打字怪怪的，要切中英一兩次才好。
+    // 那是鍵盤畫面（中文）和 Rime 的 ascii_mode（英文）對不上。中英改變後稍等一下再對一次，以畫面上的鍵盤為準改回來。
+    private val asciiCheck = Runnable {
+        val kb = activeKeyboard ?: return@Runnable
+        if (!kb.resetAsciiMode || tempAsciiMode != null) return@Runnable
+        val now = rime.run { statusCached }.isAsciiMode
+        if (now != kb.asciiMode) {
+            com.osfans.trime.ime.core.DiagLog.log("ascii 不一致：鍵盤 $currentKeyboardId 應為 ${kb.asciiMode}，Rime 是 $now，改回")
+            service.postRimeJob { setRuntimeOption("ascii_mode", kb.asciiMode) }
+        }
+    }
+
+    private fun scheduleAsciiCheck() {
+        keyboardView.removeCallbacks(asciiCheck)
+        keyboardView.postDelayed(asciiCheck, 300)
     }
 
     override fun onAttached() {
