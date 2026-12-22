@@ -151,6 +151,7 @@ object ClipboardHelper :
 
     private var lastClipTimestamp = -1L
     private var lastClipHash = 0
+    private var lastHandledAt = 0L
 
     /**
      * 此方法设置监听剪贴板变化，如有新的剪贴内容，就启动选定的剪贴板管理器
@@ -203,6 +204,13 @@ object ClipboardHelper :
                     com.osfans.trime.ime.core.DiagLog.log("clip 符合排除規則，不顯示")
                     return@withLock
                 }
+                // 12-22：同一段字被反覆寫回剪貼簿（Mac／vivo 同步來回）時，60 秒內不當成新複製
+                val now = System.currentTimeMillis()
+                if (bean.text == lastBean?.text && now - lastHandledAt < 60_000L) {
+                    lastHandledAt = now
+                    return@withLock
+                }
+                lastHandledAt = now
                 ClipSync.onLocalCopy(bean.text) // 12-16 手機複製 → 同步到 Mac
                 try {
                     clbDao.find(bean.text)?.let {
