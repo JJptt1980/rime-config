@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 12-22 App 內更新：只併進自己用的版本和家人版，公開的注音鍵盤不帶這些權限 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- Android 17 起，連家裡的機器要另外給這個權限 -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <application>
+        <receiver
+            android:name="com.osfans.trime.ui.main.AppUpdater$ResultReceiver"
+            android:exported="false" />
+    </application>
+</manifest>
