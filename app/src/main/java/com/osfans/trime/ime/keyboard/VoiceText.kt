@@ -15,8 +15,18 @@ import com.osfans.trime.util.appContext
  * 原則：寧可不轉，也不能改掉意思。
  */
 object VoiceText {
-    /** 台灣繁體＋台灣用詞（網絡→網路）。自己的設定檔：內建 s2twp.json 指到一個沒有附的字典 */
-    private const val OPENCC = "voice_s2twp.json"
+    /**
+     * 只換字、不換詞：s2twp 會把講的「權限、支持、對象」改成「許可權、支援、物件」（12-22 使用者在 Mac 上遇到）。
+     * 自己的設定檔：內建 s2tw.json 指到一個沒有附的字典。
+     */
+    private const val OPENCC = "voice_s2tw.json"
+
+    /** 台灣講法和大陸寫法音很近，Qwen 會寫成大陸的詞，只補這兩個（跟 Mac 的 qw/server.py 一樣） */
+    internal fun nearSound(s: String) =
+        s.replace("網絡", "網路").replace("登錄", "登入").replace("臺", "台").replace(DRY) { it.groupValues[1] + "乾" }
+
+    /** 字典把「干了」一律猜成「幹了」；前面是會晾乾、吹乾的東西時改回「乾」 */
+    private val DRY = Regex("((?:頭髮|衣服|褲子|裙子|襪子|鞋子|外套|毛巾|被子|床單|地板|碗盤|油漆|嘴巴|喉嚨|皮膚)(?:都|也|已經|快|還沒|全|很|太|好|會|有點)*)幹(?!嘛|什麼|麼|活|部)")
 
     /** A P P → APP */
     private val SPELLED = Regex("(?<![A-Za-z])[A-Z](?: [A-Z])+(?![A-Za-z])")
@@ -34,7 +44,7 @@ object VoiceText {
         } catch (_: Exception) {
             raw
         }
-        return numbers(tw).replace(SPELLED) { it.value.replace(" ", "") }
+        return numbers(nearSound(tw)).replace(SPELLED) { it.value.replace(" ", "") }
     }
 
     /**

@@ -109,12 +109,13 @@ class OpenCCDataPlugin : Plugin<Project> {
                     .toList()
             check(configs.isNotEmpty()) { "No OpenCC configs found in ${input.resolve("config")}" }
             configs.forEach { it.copyTo(output.resolve(it.name), overwrite = true) }
-            // Voice input needs a working s2twp: the same config without the unavailable dictionaries
-            val voice = UNAVAILABLE_DICTS.fold(input.resolve("config/s2twp.json").readText()) { json, name ->
+            // Voice input needs a working s2tw (characters only, s2twp would replace spoken words):
+            // the same config without the unavailable dictionaries
+            val voice = UNAVAILABLE_DICTS.fold(input.resolve("config/s2tw.json").readText()) { json, name ->
                 json.replace(Regex(",\\s*\\{[^{}]*\"$name\\.ocd2\"[^{}]*\\}"), "")
             }
-            check(UNAVAILABLE_DICTS.none { it in voice }) { "voice_s2twp.json still refers to an unavailable dictionary" }
-            output.resolve("voice_s2twp.json").writeText(voice)
+            check(UNAVAILABLE_DICTS.none { it in voice }) { "voice_s2tw.json still refers to an unavailable dictionary" }
+            output.resolve("voice_s2tw.json").writeText(voice)
 
             // Package exactly the dictionaries the installed configs ask for: the
             // app compiles them to .ocd2 at runtime, and a missing one makes opencc

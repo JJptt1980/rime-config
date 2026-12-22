@@ -18,6 +18,10 @@ class VoiceTextTest :
             VoiceText.isSilence("") shouldBe true
             VoiceText.isSilence("嗯，好啊。") shouldBe false
         }
+        "近音詞改台灣說法" { VoiceText.nearSound("網絡登錄權限") shouldBe "網路登入權限" }
+        "臺統一成台" { VoiceText.nearSound("臺灣的後臺") shouldBe "台灣的後台" }
+        "東西乾了不寫成幹" { VoiceText.nearSound("頭髮幹了，衣服都還沒幹") shouldBe "頭髮乾了，衣服都還沒乾" }
+        "做事的幹不動" { VoiceText.nearSound("你幹了什麼，拿衣服幹嘛") shouldBe "你幹了什麼，拿衣服幹嘛" }
         cases.forEach { line ->
             val (said, want) = line.split("\t")
             "$said → $want" { VoiceText.numbers(said) shouldBe want }
