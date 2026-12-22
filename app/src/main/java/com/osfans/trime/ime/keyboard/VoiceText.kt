@@ -5,7 +5,9 @@
 
 package com.osfans.trime.ime.keyboard
 
+import com.osfans.trime.core.data.DataManager
 import com.osfans.trime.data.opencc.OpenCCDictManager
+import com.osfans.trime.util.appContext
 
 /**
  * Qwen 聽出來是簡體、數字寫國字，打上去之前換成台灣繁體和阿拉伯數字。
@@ -27,11 +29,23 @@ object VoiceText {
     fun fromQwen(raw: String): String {
         if (isSilence(raw)) return ""
         val tw = try {
+            ensureConfig()
             OpenCCDictManager.convertLine(raw, OPENCC)
         } catch (_: Exception) {
             raw
         }
         return numbers(tw).replace(SPELLED) { it.value.replace(" ", "") }
+    }
+
+    /**
+     * App 更新後，新的設定檔要等重新部署才會解到手機上；沒有它 convertLine 會原樣還回簡體
+     * （12-22 家人手機原地更新後真的打出簡體）。所以每次先看在不在，不在就自己從 App 裡拿。
+     */
+    private fun ensureConfig() {
+        val f = java.io.File(DataManager.sharedDataDir, "opencc/$OPENCC")
+        if (f.length() > 0) return
+        f.parentFile?.mkdirs()
+        appContext.assets.open("shared/opencc/$OPENCC").use { i -> f.outputStream().use { i.copyTo(it) } }
     }
 
     private val DIGITS = "零〇一二兩三四五六七八九".toList().zip(listOf(0, 0, 1, 2, 2, 3, 4, 5, 6, 7, 8, 9)).toMap()

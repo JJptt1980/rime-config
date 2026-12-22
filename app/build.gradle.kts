@@ -158,6 +158,16 @@ androidComponents {
     }
 }
 
+// 注音版的檔案清單每次打包重做，主程式新增的資料檔才會解到手機上
+val zhuyinChecksums = tasks.register<Exec>("zhuyinChecksums") {
+    dependsOn("generateDataChecksums")
+    commandLine("python3", rootProject.file("tools/zhuyin-assets.py").path, "--list-only")
+    outputs.file("src/zhuyin/assets/checksums.json") // 沒登記的話 Gradle 會拿舊的去打包
+    outputs.upToDateWhen { false }
+}
+tasks.matching { it.name != "zhuyinChecksums" && ("ZhuyinAssets" in it.name || "ZhuyinLint" in it.name || "lintVitalAnalyzeZhuyin" in it.name) }
+    .configureEach { dependsOn(zhuyinChecksums) }
+
 aboutLibraries {
     collect {
         configPath.set(file("licenses").takeIf { it.exists() })
