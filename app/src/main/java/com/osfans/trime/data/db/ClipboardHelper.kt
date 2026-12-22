@@ -129,7 +129,8 @@ object ClipboardHelper :
         text: String,
     ) {
         lastBean?.let {
-            if (id == it.id) updateLastBean(it.copy(text = text))
+            // 編輯內容不算重新複製，不通知鍵盤（不然剪貼簿建議會又跳出來）
+            if (id == it.id) lastBean = it.copy(text = text)
         }
         clbDao.updateText(id, text)
     }
