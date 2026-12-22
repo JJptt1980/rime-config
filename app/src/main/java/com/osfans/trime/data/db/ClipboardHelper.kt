@@ -94,6 +94,7 @@ object ClipboardHelper :
 
     private fun updateLastBean(bean: DatabaseBean) {
         lastBean = bean
+        com.osfans.trime.ime.core.DiagLog.log("clip 通知鍵盤 listeners=${onUpdateListeners.size}")
         onUpdateListeners.forEach { it.onUpdate(bean) }
     }
 
@@ -165,17 +166,21 @@ object ClipboardHelper :
      */
     fun catchUpRecentClip(maxAgeMs: Long) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val clip = runCatching { clipboardManager.primaryClip }.getOrNull() ?: return
+        val clip = runCatching { clipboardManager.primaryClip }.getOrNull()
+        if (clip == null) { com.osfans.trime.ime.core.DiagLog.log("clip 補看：讀不到剪貼簿"); return }
         val timestamp = clip.description.timestamp
-        if (timestamp == lastClipTimestamp) return
         val age = System.currentTimeMillis() - timestamp
-        if (age < 0 || age > maxAgeMs) return
+        if (timestamp == lastClipTimestamp) { com.osfans.trime.ime.core.DiagLog.log("clip 補看：${age / 1000} 秒前那筆已處理過"); return }
+        if (age < 0 || age > maxAgeMs) { com.osfans.trime.ime.core.DiagLog.log("clip 補看：${age / 1000} 秒前複製，超過 ${maxAgeMs / 1000} 秒不顯示"); return }
+        com.osfans.trime.ime.core.DiagLog.log("clip 補看：漏收 ${age / 1000} 秒前的複製，補上")
         Timber.i("clipboard catch-up: missed change %d ms ago", age)
         onPrimaryClipChanged()
     }
 
     override fun onPrimaryClipChanged() {
-        val clip = clipboardManager.primaryClip ?: return
+        val clip = clipboardManager.primaryClip
+        if (clip == null) { com.osfans.trime.ime.core.DiagLog.log("clip 收到變更但讀不到內容"); return }
+        com.osfans.trime.ime.core.DiagLog.log("clip 收到變更")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val timestamp = clip.description.timestamp
             if (timestamp == lastClipTimestamp) return
@@ -190,10 +195,11 @@ object ClipboardHelper :
         launch {
             mutex.withLock {
                 val bean = DatabaseBean.fromClipData(clip) ?: return@withLock
-                if (bean.text.isNullOrBlank()) return@withLock
+                if (bean.text.isNullOrBlank()) { com.osfans.trime.ime.core.DiagLog.log("clip 不是文字或空白，不顯示"); return@withLock }
                 if (bean.text.matchesAny(outputRules) ||
                     bean.text.removeRegexSet(compareRules).isEmpty()
                 ) {
+                    com.osfans.trime.ime.core.DiagLog.log("clip 符合排除規則，不顯示")
                     return@withLock
                 }
                 ClipSync.onLocalCopy(bean.text) // 12-16 手機複製 → 同步到 Mac

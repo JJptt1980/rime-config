@@ -89,7 +89,8 @@ class InputBarDelegate(override val di: DI) :
 
     @Keep
     private val onClipboardUpdateListener = ClipboardHelper.OnClipboardUpdateListener {
-        if (!clipboardSuggestion) return@OnClipboardUpdateListener
+        if (!clipboardSuggestion) { com.osfans.trime.ime.core.DiagLog.log("clip 建議關著"); return@OnClipboardUpdateListener }
+        com.osfans.trime.ime.core.DiagLog.log("clip 顯示建議 ${clipboardSuggestionTimeout} 秒")
         service.lifecycleScope.launch {
             if (it.text.isNullOrEmpty()) {
                 isClipboardFresh = false
@@ -109,6 +110,7 @@ class InputBarDelegate(override val di: DI) :
         if (timeout < 0L) return
         clipboardTimeoutJob = service.lifecycleScope.launch {
             delay(timeout)
+            com.osfans.trime.ime.core.DiagLog.log("clip 建議時間到，收起")
             isClipboardFresh = false
             clipboardTimeoutJob = null
             evalAlwaysUiState()
@@ -318,6 +320,7 @@ class InputBarDelegate(override val di: DI) :
     }
 
     override fun onStartInput(info: EditorInfo) {
+        com.osfans.trime.ime.core.DiagLog.log("clip 鍵盤開始輸入 建議中=$isClipboardFresh 設定=$clipboardSuggestion/${clipboardSuggestionTimeout}秒")
         if (clipboardSuggestion && clipboardSuggestionTimeout > 0) {
             ClipboardHelper.catchUpRecentClip(clipboardSuggestionTimeout * 1000L)
         }
