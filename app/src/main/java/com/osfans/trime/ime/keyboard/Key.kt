@@ -290,9 +290,6 @@ class Key(
     fun getCode(behavior: KeyBehavior): Int = getAction(behavior)!!.code
 
     fun getLabel(): String = when {
-        // 12-22 使用者：空白鍵又跑出「小鶴雙拼」。半形標點／英文狀態時原本會改顯示方案名稱；有設定標籤的空白鍵一律照設定
-        label.isNotEmpty() && click?.code == KeyEvent.KEYCODE_SPACE -> label
-
         label.isNotEmpty() &&
             keyAction == click &&
             !keyActions.containsKey(KeyBehavior.ASCII) &&
