@@ -71,18 +71,34 @@ object CollectionHelper : CoroutineScope by CoroutineScope(SupervisorJob() + Dis
     suspend fun syncWithFile(file: java.io.File, snapshot: java.io.File): Boolean = mutex.withLock {
         fun enc(t: String) = t.replace("\\", "\\\\").replace("\n", "\\n")
         fun dec(l: String): String {
-            val sb = StringBuilder(); var i = 0
+            val sb = StringBuilder()
+            var i = 0
             while (i < l.length) {
                 val c = l[i]
                 if (c == '\\' && i + 1 < l.length) {
-                    when (l[i + 1]) { 'n' -> sb.append('\n'); '\\' -> sb.append('\\'); else -> { sb.append(c); sb.append(l[i + 1]) } }
+                    when (l[i + 1]) {
+                        'n' -> sb.append('\n')
+
+                        '\\' -> sb.append('\\')
+
+                        else -> {
+                            sb.append(c)
+                            sb.append(l[i + 1])
+                        }
+                    }
                     i += 2
-                } else { sb.append(c); i++ }
+                } else {
+                    sb.append(c)
+                    i++
+                }
             }
             return sb.toString()
         }
-        fun readList(f: java.io.File): List<String>? = if (!f.exists()) null else
+        fun readList(f: java.io.File): List<String>? = if (!f.exists()) {
+            null
+        } else {
             f.readLines().map { it.trimEnd('\r') }.filter { it.isNotBlank() && !it.startsWith("#") }.map { dec(it) }.distinct()
+        }
 
         val fileList = readList(file)
         val snap = readList(snapshot)?.toSet()
@@ -115,8 +131,12 @@ object CollectionHelper : CoroutineScope by CoroutineScope(SupervisorJob() + Dis
         val body = result.joinToString("\n") { enc(it) }
         val newText = header + body + "\n"
         val changed = !file.exists() || file.readText() != newText
-        if (changed) { file.parentFile?.mkdirs(); file.writeText(newText) }
-        snapshot.parentFile?.mkdirs(); snapshot.writeText(body + "\n")
+        if (changed) {
+            file.parentFile?.mkdirs()
+            file.writeText(newText)
+        }
+        snapshot.parentFile?.mkdirs()
+        snapshot.writeText(body + "\n")
         changed
     }
 

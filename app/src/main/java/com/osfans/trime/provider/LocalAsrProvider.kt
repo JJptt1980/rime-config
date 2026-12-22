@@ -38,6 +38,7 @@ class LocalAsrProvider : ContentProvider() {
                 out.putBoolean("model", MacVoice.hasLocalModel(ctx))
                 out.putBoolean("busy", MacVoice.isLocalBusy())
             }
+
             "transcribe" -> {
                 val t0 = System.currentTimeMillis()
                 extras?.classLoader = ParcelFileDescriptor::class.java.classLoader
@@ -56,6 +57,7 @@ class LocalAsrProvider : ContentProvider() {
                 err?.let { out.putString("error", it) }
                 out.putLong("ms", System.currentTimeMillis() - t0)
             }
+
             else -> {
                 out.putBoolean("ok", false)
                 out.putString("error", "unknown_method")

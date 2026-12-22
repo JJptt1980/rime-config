@@ -93,8 +93,11 @@ class InputBarDelegate(override val di: DI) :
 
     @Keep
     private val onClipboardUpdateListener = ClipboardHelper.OnClipboardUpdateListener {
-        if (!clipboardSuggestion) { com.osfans.trime.ime.core.DiagLog.log("clip 建議關著"); return@OnClipboardUpdateListener }
-        com.osfans.trime.ime.core.DiagLog.log("clip 顯示建議 ${clipboardSuggestionTimeout} 秒")
+        if (!clipboardSuggestion) {
+            com.osfans.trime.ime.core.DiagLog.log("clip 建議關著")
+            return@OnClipboardUpdateListener
+        }
+        com.osfans.trime.ime.core.DiagLog.log("clip 顯示建議 $clipboardSuggestionTimeout 秒")
         service.lifecycleScope.launch {
             if (it.text.isNullOrEmpty()) {
                 isClipboardFresh = false

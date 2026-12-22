@@ -31,8 +31,7 @@ import kotlin.concurrent.thread
  */
 object ClipSync {
     /** 互傳沒開＝null，收送都不做 */
-    private fun clipUrl(): String? =
-        AppPrefs.defaultInstance().advanced.shareHostOrNull()?.let { "http://$it:8798/clip" }
+    private fun clipUrl(): String? = AppPrefs.defaultInstance().advanced.shareHostOrNull()?.let { "http://$it:8798/clip" }
 
     fun enabled() = clipUrl() != null
 
@@ -44,17 +43,18 @@ object ClipSync {
     private val main = Handler(Looper.getMainLooper())
 
     @Volatile private var fromMac: String? = null
+
     @Volatile private var lastPushed: String? = null
+
     @Volatile private var lastSyncAt = 0L
 
     @Volatile private var started = false
 
-    private fun token(): String? =
-        try {
-            File(dir, "clipsync.token").readText().trim().ifEmpty { null }
-        } catch (_: Exception) {
-            null
-        } ?: AppPrefs.defaultInstance().advanced.deviceShareToken.getValue().trim().ifEmpty { null }
+    private fun token(): String? = try {
+        File(dir, "clipsync.token").readText().trim().ifEmpty { null }
+    } catch (_: Exception) {
+        null
+    } ?: AppPrefs.defaultInstance().advanced.deviceShareToken.getValue().trim().ifEmpty { null }
 
     fun start(ctx: Context) {
         if (started || !enabled()) return

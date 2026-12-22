@@ -22,8 +22,7 @@ object VoiceText {
     private const val OPENCC = "voice_s2tw.json"
 
     /** 台灣講法和大陸寫法音很近，Qwen 會寫成大陸的詞，只補這兩個（跟 Mac 的 qw/server.py 一樣） */
-    internal fun nearSound(s: String) =
-        s.replace("網絡", "網路").replace("登錄", "登入").replace("臺", "台").replace(DRY) { it.groupValues[1] + "乾" }
+    internal fun nearSound(s: String) = s.replace("網絡", "網路").replace("登錄", "登入").replace("臺", "台").replace(DRY) { it.groupValues[1] + "乾" }
 
     /** 字典把「干了」一律猜成「幹了」；前面是會晾乾、吹乾的東西時改回「乾」 */
     private val DRY = Regex("((?:頭髮|衣服|褲子|裙子|襪子|鞋子|外套|毛巾|被子|床單|地板|碗盤|油漆|嘴巴|喉嚨|皮膚)(?:都|也|已經|快|還沒|全|很|太|好|會|有點)*)幹(?!嘛|什麼|麼|活|部)")
@@ -100,11 +99,13 @@ object VoiceText {
                     num = DIGITS.getValue(c).toLong()
                     if (num == 0L) last = 1 // 一百零五 → 105
                 }
+
                 in UNITS -> {
                     last = UNITS.getValue(c)
                     sec += (if (num == 0L) 1 else num) * last
                     num = 0
                 }
+
                 else -> { // 萬
                     total += (sec + num) * 10000
                     sec = 0

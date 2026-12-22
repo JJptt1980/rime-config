@@ -39,7 +39,7 @@ class ToolButton(context: Context, private val scope: ThemeScope) : GestureFrame
         isClickable = false
         isFocusable = false
         adjustViewBounds = true
-        scaleType = ImageView.ScaleType.FIT_CENTER  // 12-10 使用者「跑掉了」：圖示大小不一，統一放大到同尺寸
+        scaleType = ImageView.ScaleType.FIT_CENTER // 12-10 使用者「跑掉了」：圖示大小不一，統一放大到同尺寸
     }
 
     private val label = view(::AutoScaleTextView) {

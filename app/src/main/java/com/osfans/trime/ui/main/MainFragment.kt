@@ -85,8 +85,11 @@ class MainFragment : PaddingPreferenceFragment() {
         }
         when (VoiceModel.state(ctx)) {
             VoiceModel.State.Ready -> ask("刪除中英文語音？", "會空出 1.6 GB。之後麥克風改用手機內建的語音輸入，想用再下載。", "刪除") { VoiceModel.remove(ctx) }
+
             is VoiceModel.State.Loading -> ask("取消下載？", "已經下載的部分會刪掉。", "取消下載") { VoiceModel.remove(ctx) }
+
             VoiceModel.State.Checking -> {}
+
             else -> {
                 val warn = if (VoiceModel.lowMemory(ctx)) "\n\n這支手機的記憶體比較小，可能會很慢或用不了，不建議下載。" else ""
                 ask("下載中英文語音？", "使用聯發科的 Breeze ASR 25（免費）。聲音只在這支手機上辨識。\n\n要 1.6 GB，會等有 Wi-Fi 才下載。一句話大約要等幾秒，手機越新越快。$warn", "下載") {

@@ -4,19 +4,19 @@
 
 package com.osfans.trime.ime.symbol
 
-import com.mikepenz.iconics.IconicsDrawable
-import com.mikepenz.iconics.utils.sizeDp
-import com.osfans.trime.ime.keyboard.isIconFont
-import com.osfans.trime.ime.keyboard.toIconName
 import android.annotation.SuppressLint
 import android.content.Context
 import android.widget.FrameLayout
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.setPadding
+import com.mikepenz.iconics.IconicsDrawable
+import com.mikepenz.iconics.utils.sizeDp
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
 import com.osfans.trime.data.theme.model.LiquidKeyboard
 import com.osfans.trime.ime.keyboard.CommonKeyboardActionListener
+import com.osfans.trime.ime.keyboard.isIconFont
+import com.osfans.trime.ime.keyboard.toIconName
 import splitties.dimensions.dp
 import splitties.views.dsl.constraintlayout.above
 import splitties.views.dsl.constraintlayout.after
@@ -68,7 +68,7 @@ class LiquidLayout(
                         val label = presetKey?.label ?: ""
                         // jj：圖示鍵沒有字會被擠扁，每顆至少 64dp 寬
                         // jj：固定按鍵列也支援 ic@ 圖示（跟主鍵盤一樣的退格、Enter、空白圖示）
-                        if (label.isIconFont) {
+                        if (label.isIconFont && android.os.Build.VERSION.SDK_INT >= 23) {
                             ui.mainText.text = ""
                             ui.root.foregroundGravity = android.view.Gravity.CENTER
                             ui.root.foreground = IconicsDrawable(context, label.toIconName()).apply {
@@ -79,7 +79,8 @@ class LiquidLayout(
                                 )
                             }
                         } else {
-                            ui.mainText.text = label
+                            // Android 6 以前按鍵不能疊圖示，改寫按鍵名稱
+                            ui.mainText.text = if (label.isIconFont) presetKeyName else label
                         }
                         ui.root.apply {
                             isRepeatable = presetKey?.repeatable ?: false
@@ -123,7 +124,8 @@ class LiquidLayout(
                         btns.forEachIndexed { i, btn ->
                             add(
                                 btn,
-                                lParams(dp(if (fixedKeys[i] == "Num_space") 136 else 64), matchConstraints) { // jj：底排固定寬，空白鍵加倍寬（AI 建議）
+                                lParams(dp(if (fixedKeys[i] == "Num_space") 136 else 64), matchConstraints) {
+                                    // jj：底排固定寬，空白鍵加倍寬（AI 建議）
                                     if (i == 0) {
                                         startOfParent()
                                     } else {

@@ -585,11 +585,13 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         run {
             val cls = attribute.inputType and InputType.TYPE_MASK_CLASS
             val variation = attribute.inputType and InputType.TYPE_MASK_VARIATION
-            DiagLog.inPassword = cls == InputType.TYPE_CLASS_TEXT && variation in setOf(
-                InputType.TYPE_TEXT_VARIATION_PASSWORD,
-                InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
-                InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
-            ) || cls == InputType.TYPE_CLASS_NUMBER && variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            DiagLog.inPassword = (
+                cls == InputType.TYPE_CLASS_TEXT && variation in setOf(
+                    InputType.TYPE_TEXT_VARIATION_PASSWORD,
+                    InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+                    InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+                )
+                ) || (cls == InputType.TYPE_CLASS_NUMBER && variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD)
             DiagLog.log("startInputView app=${attribute.packageName} type=0x${Integer.toHexString(attribute.inputType)} restarting=$restarting password=${DiagLog.inPassword}")
         }
         com.osfans.trime.data.db.ClipSyncService.ensure(this) // 12-16 剪貼簿直傳 Mac：前景服務防凍結

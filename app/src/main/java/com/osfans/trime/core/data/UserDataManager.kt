@@ -182,7 +182,10 @@ object UserDataManager {
                 File(userDataDir, "sync/shared/收藏夾.txt"),
                 File(userDataDir.parentFile, "collection_sync_snapshot.txt"),
             )
-        }.getOrElse { Timber.w(it, "collection sync failed"); false }
+        }.getOrElse {
+            Timber.w(it, "collection sync failed")
+            false
+        }
         return if (changed) syncFiles() else true
     }
 

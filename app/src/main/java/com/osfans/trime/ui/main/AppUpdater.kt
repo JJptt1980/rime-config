@@ -136,8 +136,11 @@ object AppUpdater {
                     IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
                         ?.let { ctx.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 }
+
                 PackageInstaller.STATUS_SUCCESS -> installMessage = null
+
                 PackageInstaller.STATUS_FAILURE_ABORTED -> installMessage = "沒有安裝，點這裡可以再試一次"
+
                 else -> installMessage = "沒裝成功（${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}），點這裡再試"
             }
         }

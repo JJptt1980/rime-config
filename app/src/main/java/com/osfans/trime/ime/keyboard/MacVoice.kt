@@ -29,8 +29,7 @@ import kotlin.concurrent.thread
  */
 object MacVoice {
     /** 互傳沒開＝null，聲音不離開手機 */
-    private fun server(): String? =
-        com.osfans.trime.data.prefs.AppPrefs.defaultInstance().advanced.shareHostOrNull()?.let { "http://$it:8791/asr" }
+    private fun server(): String? = com.osfans.trime.data.prefs.AppPrefs.defaultInstance().advanced.shareHostOrNull()?.let { "http://$it:8791/asr" }
 
     private const val RATE = 16000
 
@@ -97,7 +96,7 @@ object MacVoice {
             fallback()
             return
         }
-        if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+        if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             toast(ctx, "鍵盤沒有麥克風權限，先用系統語音")
             log(ctx, "fail 沒有麥克風權限")
             fallback()
@@ -166,7 +165,9 @@ object MacVoice {
                         toast(ctx, "手機辨識失敗，改用系統語音")
                         main.post { fallback() }
                     }
+
                     text.isEmpty() -> toast(ctx, "沒聽到內容")
+
                     else -> main.post { commit(text) }
                 }
                 return@thread
@@ -219,9 +220,8 @@ object MacVoice {
     // 12-15 使用者：斷線時（出門、Mac 睡著）改在手機上用同一個 Breeze 辨識。
     // 模型 breeze.bin（1.6GB）用 adb 放進 App，不走 Syncthing；X200 以 App 身分實測 5.9 秒的句子 4.7 秒全對。
     // 放 App 內部資料夾（files/breeze.bin，adb 先推到 /data/local/tmp 再 run-as cp）；外部資料夾是備用位置
-    private fun modelFile(ctx: Context, name: String): java.io.File? =
-        listOfNotNull(java.io.File(ctx.filesDir, name), ctx.getExternalFilesDir(null)?.let { java.io.File(it, name) })
-            .firstOrNull { it.length() > 100_000_000 }
+    private fun modelFile(ctx: Context, name: String): java.io.File? = listOfNotNull(java.io.File(ctx.filesDir, name), ctx.getExternalFilesDir(null)?.let { java.io.File(it, name) })
+        .firstOrNull { it.length() > 100_000_000 }
 
     private fun breezeModel(ctx: Context) = modelFile(ctx, "breeze.bin")
 
@@ -244,10 +244,16 @@ object MacVoice {
         fun destroy() = process.destroy()
     }
 
-    private fun startEngine(ctx: Context): Engine? =
-        qwenCommand(ctx)?.let {
-            Engine(ProcessBuilder(it).redirectError(java.io.File(ctx.cacheDir, "qwen.err")).start(), true)
-        } ?: startWhisper(ctx)?.let { Engine(it, false) }
+    /** 錯誤訊息導到檔案；Android 8 以前沒有 redirectError，改用 sh 導 */
+    private fun launch(command: List<String>, err: java.io.File): Process = if (android.os.Build.VERSION.SDK_INT >= 26) {
+        ProcessBuilder(command).redirectError(err).start()
+    } else {
+        ProcessBuilder(listOf("sh", "-c", "exec \"\$@\" 2>\"\$0\"", err.path) + command).start()
+    }
+
+    private fun startEngine(ctx: Context): Engine? = qwenCommand(ctx)?.let {
+        Engine(launch(it, java.io.File(ctx.cacheDir, "qwen.err")), true)
+    } ?: startWhisper(ctx)?.let { Engine(it, false) }
 
     // 12-19 GB子 App 借用本機辨識（LocalAsrProvider）：同一時間只跑一個 whisper（breeze 約 1.6GB，兩個一起跑會把記憶體吃光）
     private val localLock = java.util.concurrent.locks.ReentrantLock()
@@ -293,11 +299,12 @@ object MacVoice {
         val dir = ctx.applicationInfo.nativeLibraryDir
         val exe = listOfNotNull(if (hasI8mm) "libwhispercli_i8mm.so" else null, "libwhispercli.so")
             .map { java.io.File(dir, it) }.firstOrNull { it.exists() } ?: return null
-        return ProcessBuilder(
+        val command = listOf(
             exe.path, "-m", model.path, "-l", "zh", "-nt", "-np",
             "-t", "6", "-bs", "1", "-bo", "1", "-nf", "-ac", "-1",
             "-of", "voice", "-", // 沒給 -of 時，從標準輸入收聲音會變成不印字
-        ).redirectError(java.io.File(ctx.cacheDir, "whisper.err")).start()
+        )
+        return launch(command, java.io.File(ctx.cacheDir, "whisper.err"))
     }
 
     fun hasLocalModel(ctx: Context) = localModel(ctx) != null
@@ -356,9 +363,12 @@ object MacVoice {
         // readText 要等程式結束才回來，所以卡住時由另一條執行緒到點收掉
         val limitMs = 45_000L + data.size * 2000L / (RATE * 2)
         val watchdog = java.util.Timer(true).apply {
-            schedule(object : java.util.TimerTask() {
-                override fun run() = p.destroy()
-            }, limitMs)
+            schedule(
+                object : java.util.TimerTask() {
+                    override fun run() = p.destroy()
+                },
+                limitMs,
+            )
         }
         val out = try {
             p.outputStream.use { it.write(wav(data)) }

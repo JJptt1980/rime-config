@@ -6,7 +6,6 @@
 
 package com.osfans.trime.data.db
 
-import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -15,6 +14,8 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.osfans.trime.R
 import timber.log.Timber
 
@@ -26,13 +27,13 @@ class ClipSyncService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val nm = getSystemService(NotificationManager::class.java)
+        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         val ch = "clipsync"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             nm.createNotificationChannel(NotificationChannel(ch, "剪貼簿同步 Mac", NotificationManager.IMPORTANCE_MIN))
         }
         val n =
-            Notification
+            NotificationCompat
                 .Builder(this, ch)
                 .setSmallIcon(R.drawable.ic_clipboard_24)
                 .setContentTitle("剪貼簿同步 Mac")
@@ -64,7 +65,7 @@ class ClipSyncService : Service() {
             ClipSync.start(ctx.applicationContext) // 剛在設定裡打開互傳時，這裡才開始
             if (running) return
             try {
-                ctx.startForegroundService(Intent(ctx, ClipSyncService::class.java))
+                ContextCompat.startForegroundService(ctx, Intent(ctx, ClipSyncService::class.java))
                 running = true
                 ClipSync.note("前景服務啟動")
             } catch (e: Exception) {

@@ -153,7 +153,7 @@ object ClipboardHelper :
     private var lastClipHash = 0
     private var lastHandledAt = 0L
 
-    /**
+    /*
      * 此方法设置监听剪贴板变化，如有新的剪贴内容，就启动选定的剪贴板管理器
      *
      * - [compareRules] 比较规则。每次通知剪贴板管理器，都会保存 ClipBoardCompare 处理过的 string。
@@ -161,6 +161,7 @@ object ClipboardHelper :
      *
      * - [outputRules] 输出规则。如果剪贴板内容与规则匹配，则不通知剪贴板管理器。
      */
+
     /**
      * 12-19 使用者：「複製後隔兩三秒切到輸入法，出現的是候選字，不是剪貼簿」。
      * 同文在背景被系統暫停／關掉時會漏收剪貼簿變更通知；鍵盤出現時自己再看一次，
@@ -169,11 +170,20 @@ object ClipboardHelper :
     fun catchUpRecentClip(maxAgeMs: Long) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val clip = runCatching { clipboardManager.primaryClip }.getOrNull()
-        if (clip == null) { com.osfans.trime.ime.core.DiagLog.log("clip 補看：讀不到剪貼簿"); return }
+        if (clip == null) {
+            com.osfans.trime.ime.core.DiagLog.log("clip 補看：讀不到剪貼簿")
+            return
+        }
         val timestamp = clip.description.timestamp
         val age = System.currentTimeMillis() - timestamp
-        if (timestamp == lastClipTimestamp) { com.osfans.trime.ime.core.DiagLog.log("clip 補看：${age / 1000} 秒前那筆已處理過"); return }
-        if (age < 0 || age > maxAgeMs) { com.osfans.trime.ime.core.DiagLog.log("clip 補看：${age / 1000} 秒前複製，超過 ${maxAgeMs / 1000} 秒不顯示"); return }
+        if (timestamp == lastClipTimestamp) {
+            com.osfans.trime.ime.core.DiagLog.log("clip 補看：${age / 1000} 秒前那筆已處理過")
+            return
+        }
+        if (age < 0 || age > maxAgeMs) {
+            com.osfans.trime.ime.core.DiagLog.log("clip 補看：${age / 1000} 秒前複製，超過 ${maxAgeMs / 1000} 秒不顯示")
+            return
+        }
         com.osfans.trime.ime.core.DiagLog.log("clip 補看：漏收 ${age / 1000} 秒前的複製，補上")
         Timber.i("clipboard catch-up: missed change %d ms ago", age)
         onPrimaryClipChanged()
@@ -181,7 +191,10 @@ object ClipboardHelper :
 
     override fun onPrimaryClipChanged() {
         val clip = clipboardManager.primaryClip
-        if (clip == null) { com.osfans.trime.ime.core.DiagLog.log("clip 收到變更但讀不到內容"); return }
+        if (clip == null) {
+            com.osfans.trime.ime.core.DiagLog.log("clip 收到變更但讀不到內容")
+            return
+        }
         com.osfans.trime.ime.core.DiagLog.log("clip 收到變更")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val timestamp = clip.description.timestamp
@@ -197,7 +210,10 @@ object ClipboardHelper :
         launch {
             mutex.withLock {
                 val bean = DatabaseBean.fromClipData(clip) ?: return@withLock
-                if (bean.text.isNullOrBlank()) { com.osfans.trime.ime.core.DiagLog.log("clip 不是文字或空白，不顯示"); return@withLock }
+                if (bean.text.isNullOrBlank()) {
+                    com.osfans.trime.ime.core.DiagLog.log("clip 不是文字或空白，不顯示")
+                    return@withLock
+                }
                 if (bean.text.matchesAny(outputRules) ||
                     bean.text.removeRegexSet(compareRules).isEmpty()
                 ) {

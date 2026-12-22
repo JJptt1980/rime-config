@@ -74,8 +74,20 @@ class PhraseEditActivity : Activity() {
                 val row = (convertView as? LinearLayout) ?: LinearLayout(this@PhraseEditActivity).apply {
                     orientation = LinearLayout.HORIZONTAL
                     setPadding(pad, (12 * dp).toInt(), pad, (12 * dp).toInt())
-                    addView(TextView(context).apply { minWidth = (72 * dp).toInt(); textSize = 15f; alpha = 0.6f })
-                    addView(TextView(context).apply { textSize = 17f; maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
+                    addView(
+                        TextView(context).apply {
+                            minWidth = (72 * dp).toInt()
+                            textSize = 15f
+                            alpha = 0.6f
+                        },
+                    )
+                    addView(
+                        TextView(context).apply {
+                            textSize = 17f
+                            maxLines = 2
+                            ellipsize = TextUtils.TruncateAt.END
+                        },
+                    )
                 }
                 val it = items[items.size - 1 - p]
                 (row.getChildAt(0) as TextView).apply {
@@ -142,7 +154,12 @@ class PhraseEditActivity : Activity() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, (8 * dp).toInt(), pad, 0)
-            addView(TextView(context).apply { text = label; alpha = 0.7f })
+            addView(
+                TextView(context).apply {
+                    text = label
+                    alpha = 0.7f
+                },
+            )
             addView(edit)
         }
         return box to edit
@@ -191,7 +208,14 @@ class PhraseEditActivity : Activity() {
                     Toast.makeText(this, err, Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
-                if (old == null) items.add(Item(code, text)) else old.apply { this.code = code; this.text = text }
+                if (old == null) {
+                    items.add(Item(code, text))
+                } else {
+                    old.apply {
+                        this.code = code
+                        this.text = text
+                    }
+                }
                 save()
                 dialog.dismiss()
             }
@@ -249,8 +273,17 @@ class PhraseEditActivity : Activity() {
                 val c = s[i]
                 if (c == '\\' && i + 1 < s.length) {
                     when (s[i + 1]) {
-                        'n' -> { sb.append('\n'); i += 2; continue }
-                        '\\' -> { sb.append('\\'); i += 2; continue }
+                        'n' -> {
+                            sb.append('\n')
+                            i += 2
+                            continue
+                        }
+
+                        '\\' -> {
+                            sb.append('\\')
+                            i += 2
+                            continue
+                        }
                     }
                 }
                 sb.append(c)

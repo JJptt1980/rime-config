@@ -138,13 +138,22 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                 if (shouldHandle) {
                     when (action.code) {
                         KeyEvent.KEYCODE_SWITCH_CHARSET -> handleSwitchCharset(action)
+
                         KeyEvent.KEYCODE_EISU -> keyboardWindow.switchKeyboard(action.select)
+
                         KeyEvent.KEYCODE_LANGUAGE_SWITCH -> handleLanguageSwitch(action)
+
                         KeyEvent.KEYCODE_FUNCTION -> handleFunctionCommand(action)
+
                         KeyEvent.KEYCODE_SETTINGS -> handleSettings(action)
+
                         KeyEvent.KEYCODE_PROG_RED -> showColorPicker()
+
                         KeyEvent.KEYCODE_MENU -> showEnabledSchemaPicker()
-                        KeyEvent.KEYCODE_VOICE_ASSIST -> MacVoice.toggle(service, { service.commitText(it) }) { switchToVoiceInputMethod() } // 12-11 先送 Mac Breeze，連不上才用系統語音
+
+                        KeyEvent.KEYCODE_VOICE_ASSIST -> MacVoice.toggle(service, { service.commitText(it) }) { switchToVoiceInputMethod() }
+
+                        // 12-11 先送 Mac Breeze，連不上才用系統語音
                         else -> handleDefaultKeyAction(action)
                     }
                 }

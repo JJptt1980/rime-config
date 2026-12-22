@@ -479,8 +479,7 @@ class AppPrefs(
         ) { deviceShare.getValue() }
 
         /** 互傳開著而且有填位址才回傳位址，否則 null（＝什麼都不准送） */
-        fun shareHostOrNull(): String? =
-            if (deviceShare.getValue()) deviceShareHost.getValue().trim().ifEmpty { null } else null
+        fun shareHostOrNull(): String? = if (deviceShare.getValue()) deviceShareHost.getValue().trim().ifEmpty { null } else null
     }
 
     @RequiresApi(Build.VERSION_CODES.N)
