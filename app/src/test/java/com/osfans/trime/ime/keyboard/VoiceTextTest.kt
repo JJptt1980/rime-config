@@ -22,6 +22,12 @@ class VoiceTextTest :
         "臺統一成台" { VoiceText.nearSound("臺灣的後臺") shouldBe "台灣的後台" }
         "東西乾了不寫成幹" { VoiceText.nearSound("頭髮幹了，衣服都還沒幹") shouldBe "頭髮乾了，衣服都還沒乾" }
         "做事的幹不動" { VoiceText.nearSound("你幹了什麼，拿衣服幹嘛") shouldBe "你幹了什麼，拿衣服幹嘛" }
+        "百分之十幾不寫成 10%幾" {
+            VoiceText.numbers("百分之十幾") shouldBe "百分之十幾"
+            VoiceText.numbers("百分之五十幾") shouldBe "百分之50幾"
+            VoiceText.numbers("百分之三點多") shouldBe "百分之3點多"
+            VoiceText.numbers("百分之九十九點九") shouldBe "99.9%"
+        }
         cases.forEach { line ->
             val (said, want) = line.split("\t")
             "$said → $want" { VoiceText.numbers(said) shouldBe want }

@@ -73,6 +73,8 @@ object VoiceText {
         "美金", "美元", "元", "%", "倍", "月", "號", "小時", "分鐘", "秒", "公里", "公斤", "GB", "MB", "TB", "K", "B", "G", "億",
     )
 
+    /** 後面接「幾」或沒講完的「點」就不動：百分之十幾、百分之三點多 */
+    private val PERCENT = Regex("百分之([$N]+)(?:點([零〇一二三四五六七八九]+))?(?![幾點$N])")
     private val POINT = Regex("([$N]+)點(?![點心子])([零〇一二三四五六七八九十]*)([0-9]*)")
     private val NUMBER = Regex("([$N]+)($MEASURE)?")
     private val TWO_DIGITS = Regex("[一二兩三四五六七八九]{2}")
@@ -119,10 +121,17 @@ object VoiceText {
         generateSequence(t.indexOf(k)) { t.indexOf(k, it + 1) }.takeWhile { it >= 0 }.any { it < to && from < it + k.length }
     }
 
-    /** 兩萬五→25000、一點七→1.7、八點→8點、三月五號→3月5號；五六個、一下、一點點、十分好用不動 */
+    /** 兩萬五→25000、百分之十→10%、一點七→1.7、八點→8點、三月五號→3月5號；五六個、一下、一點點、十分好用不動 */
     internal fun numbers(text: String): String {
-        val t = POINT.replace(text) { point(it, text) }
+        val p = PERCENT.replace(text) { percent(it) }
+        val t = POINT.replace(p) { point(it, p) }
         return NUMBER.replace(t) { number(it, t) }
+    }
+
+    private fun percent(m: MatchResult): String {
+        val (x, y) = m.destructured
+        if (approx(x) || x[0] in "百千萬") return m.value // 百分之百、百分之五六不動
+        return value(x) + (if (y.isEmpty()) "" else "." + digits(y)) + "%"
     }
 
     private fun point(m: MatchResult, t: String): String {
@@ -150,6 +159,11 @@ object VoiceText {
         if (t.getOrNull(start - 1).let { it == '幾' || it == '數' }) return m.value // 好幾百塊
         if (t.startsWith("分之", end)) return m.value // 三分之一
         if (start >= 2 && t.startsWith("分之", start - 2) && t.getOrNull(start - 3) != '百') return m.value
+        // 兩百一直在閃 → 200一直在閃
+        val next = t.getOrNull(end)
+        if (s.length > 1 && s.last() == '一' && s[s.length - 2] in "百千萬" && after.isEmpty() && next != null && next in "直起下些樣定") {
+            return value(s.dropLast(1)) + "一"
+        }
         if (s.length == 1) {
             val keep = after.isEmpty() || (s == "一" && after !in ONE_OK) || (s in listOf("十", "兩") && after == "分")
             return if (keep) m.value else value(s) + after
