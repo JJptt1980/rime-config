@@ -43,7 +43,7 @@ class ButtonsBarUi(
         ToolButton(ctx, buttonConfig, scope).apply {
             setOnClickListener {
                 // 12-20 使用者：上面的麥克風點一下開始、再點一下結束；空白鍵才是按住講
-                if (buttonConfig.action != "Voice_input" || com.osfans.trime.ime.keyboard.MacVoice.acceptTap(ctx)) {
+                if (buttonConfig.action != ToolButton.VOICE_ACTION || com.osfans.trime.ime.keyboard.MacVoice.acceptTap(ctx)) {
                     onButtonClick?.invoke(buttonConfig.action)
                 }
             }

@@ -34,6 +34,25 @@ object MacVoice {
     private const val RATE = 16000
 
     @Volatile private var recording = false
+        set(value) {
+            if (field == value) return
+            field = value
+            main.post { recordingListeners.toList().forEach { it(recording) } }
+        }
+
+    /** 12-23 使用者：錄音中上面的麥克風要變色，停了恢復。只在主執行緒增減和通知 */
+    private val recordingListeners = mutableListOf<(Boolean) -> Unit>()
+
+    /** 登記並馬上告知目前狀態（鍵盤重畫後顏色才不會錯） */
+    fun addRecordingListener(listener: (Boolean) -> Unit) {
+        recordingListeners += listener
+        listener(recording)
+    }
+
+    fun removeRecordingListener(listener: (Boolean) -> Unit) {
+        recordingListeners -= listener
+    }
+
     private var recorder: AudioRecord? = null
     private val pcm = ByteArrayOutputStream()
     private val main by lazy { Handler(Looper.getMainLooper()) }
