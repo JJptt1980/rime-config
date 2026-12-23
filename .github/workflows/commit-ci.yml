@@ -63,6 +63,11 @@ jobs:
           path: "app/prebuilt"
           key: ${{ matrix.os }}-trime-jni-debug-${{ steps.cache-hash.outputs.native-cache-hash }}
 
+      - name: Drop libraries already in the source tree from the JNI cache
+        shell: bash
+        run: |
+          (cd app/src/main/jniLibs && ls */*.so) | while read -r f; do rm -f "app/prebuilt/$f"; done
+
       - name: Build debug Trime
         run: |
           make debug

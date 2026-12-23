@@ -51,6 +51,11 @@ jobs:
           path: "app/prebuilt"
           key: ${{ runner.os }}-trime-jni-release-${{ steps.cache-hash.outputs.native-cache-hash }}
 
+      - name: Drop libraries already in the source tree from the JNI cache
+        shell: bash
+        run: |
+          (cd app/src/main/jniLibs && ls */*.so) | while read -r f; do rm -f "app/prebuilt/$f"; done
+
       - name: Setup Keystore
         run: |
           cat << EOF > keystore.properties
