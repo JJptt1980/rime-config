@@ -24,8 +24,8 @@ class VoiceTextTest :
         "做事的幹不動" { VoiceText.nearSound("你幹了什麼，拿衣服幹嘛") shouldBe "你幹了什麼，拿衣服幹嘛" }
         "百分之十幾不寫成 10%幾" {
             VoiceText.numbers("百分之十幾") shouldBe "百分之十幾"
-            VoiceText.numbers("百分之五十幾") shouldBe "百分之50幾"
-            VoiceText.numbers("百分之三點多") shouldBe "百分之3點多"
+            VoiceText.numbers("百分之五十幾") shouldBe "百分之五十幾"
+            VoiceText.numbers("百分之三點多") shouldBe "百分之三點多"
             VoiceText.numbers("百分之九十九點九") shouldBe "99.9%"
         }
         cases.forEach { line ->

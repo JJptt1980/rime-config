@@ -140,6 +140,7 @@ object VoiceText {
         val start = m.range.first
         val next = t.getOrNull(m.range.last + 1)
         if (approx(x) || x[0] in "百千萬" || t.getOrNull(start - 1).let { it == '幾' || it == '數' }) return m.value
+        if (start >= 3 && t.startsWith("百分之", start - 3)) return m.value // 百分之三點多
         if (x == "一" && y == "一" && next != null && next in "起下些樣直定個次般") return m.value // 晚一點一起去
         if (y.isEmpty() && d.isEmpty()) { // 八點 → 8點；一點點、有一點不動
             return if (x == "一" && (next == null || next !in "鐘半整")) m.value else value(x) + "點"
@@ -159,7 +160,7 @@ object VoiceText {
         if (inIdiom(t, start, m.range.last + 1) || approx(s) || s[0] in "百千萬") return m.value
         if (t.getOrNull(start - 1).let { it == '幾' || it == '數' }) return m.value // 好幾百塊
         if (t.startsWith("分之", end)) return m.value // 三分之一
-        if (start >= 2 && t.startsWith("分之", start - 2) && t.getOrNull(start - 3) != '百') return m.value
+        if (start >= 2 && t.startsWith("分之", start - 2)) return m.value // 百分之十幾：percent 沒轉的整個不動
         // 兩百一直在閃 → 200一直在閃
         val next = t.getOrNull(end)
         if (s.length > 1 && s.last() == '一' && s[s.length - 2] in "百千萬" && after.isEmpty() && next != null && next in "直起下些樣定") {
