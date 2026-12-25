@@ -52,7 +52,11 @@ data class StatusProto(
     val isSimplified: Boolean = false,
     val isTraditional: Boolean = false,
     val isAsciiPunct: Boolean = true,
-)
+) {
+    /** 鍵上要不要顯示中文（注音）字樣。12-25 建詞庫時引擎還沒準備好，中英狀態是假的，照中文顯示 */
+    val showsChineseLabel: Boolean
+        get() = isDisabled || !(isAsciiMode || isAsciiPunct)
+}
 
 /**
  * The candidate set carried by a [RimeResponse]: a full paged menu when paging
