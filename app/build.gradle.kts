@@ -18,8 +18,8 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-val zhuyinVersion = "1.1.0"
-val zhuyinVersionCode = 10100
+val zhuyinVersion = "1.1.1"
+val zhuyinVersionCode = 10101
 
 android {
     namespace = "com.osfans.trime"
