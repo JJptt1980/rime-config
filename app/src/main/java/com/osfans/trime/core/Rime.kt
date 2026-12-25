@@ -92,7 +92,7 @@ class Rime :
         block()
     }
 
-    // 12-25 建詞庫時 librime 會丟掉按鍵：只讓打的字等，不擋引擎執行緒（鍵盤畫面有些地方直接等引擎回答，擋住會凍住）
+    // 12-25 建詞庫時 librime 會丟掉按鍵：只讓打的字和切換選項等（選項被丟掉，剛裝好時注音鍵會顯示成英文字母），不擋引擎執行緒（鍵盤畫面有些地方直接等引擎回答，擋住會凍住）
     private suspend inline fun <T : Any> whenEngineIdle(crossinline block: suspend () -> T): T = retryWhileBusy(
         attempt = { withRimeContext { if (isRimeMaintaining()) null else block() } },
         giveUp = { withRimeContext(block) },
@@ -275,7 +275,7 @@ class Rime :
     override suspend fun setRuntimeOption(
         option: String,
         value: Boolean,
-    ): Unit = withRimeContext {
+    ): Unit = whenEngineIdle {
         setRimeOption(option, value)
     }
 
