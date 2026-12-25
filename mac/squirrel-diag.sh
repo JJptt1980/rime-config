@@ -14,7 +14,8 @@ while true; do
   /usr/bin/log stream --style compact --level info \
     --predicate 'process == "Squirrel" AND NOT (eventMessage CONTAINS "order window") AND NOT (eventMessage CONTAINS "Get attributes for character")' 2>&1 |
   while IFS= read -r line; do
-    if [ -f "$LOG" ] && [ "$(stat -f %z "$LOG")" -gt 5000000 ]; then mv -f "$LOG" "$LOG.1"; fi
+    # 12-25：原本每一行都開一支 stat（一天十幾萬支），改成每 500 行查一次
+    n=$((n+1)); if [ $((n % 500)) = 1 ] && [ -f "$LOG" ] && [ "$(stat -f %z "$LOG")" -gt 5000000 ]; then mv -f "$LOG" "$LOG.1"; fi
     printf '%s\n' "$line" >> "$LOG"
   done
   sleep 5
