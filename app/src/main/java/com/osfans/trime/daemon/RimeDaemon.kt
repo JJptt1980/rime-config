@@ -55,7 +55,9 @@ object RimeDaemon {
     private val lock = ReentrantLock()
 
     private fun establish(name: String) = object : RimeSession {
-        private inline fun <T> ensureEstablished(block: () -> T) = if (name in sessions) {
+        override val isActive: Boolean get() = name in sessions
+
+        private inline fun <T> ensureEstablished(block: () -> T) = if (isActive) {
             block()
         } else {
             throw IllegalStateException("Session $name is not established")

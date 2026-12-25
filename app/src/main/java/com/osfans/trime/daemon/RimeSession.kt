@@ -11,6 +11,9 @@ import kotlinx.coroutines.CoroutineScope
  * A interface to run different operations on RimeApi
  */
 interface RimeSession {
+    /** 輸入法服務還在用這條連線。服務關掉後變 false，這時再呼叫 [run] 會丟例外。 */
+    val isActive: Boolean
+
     /**
      * Run an operation immediately
      * The suspended [block] will be executed in caller's thread.
@@ -36,4 +39,9 @@ interface RimeSession {
     fun runIfReady(block: suspend RimeApi.() -> Unit)
 
     val lifecycleScope: CoroutineScope
+}
+
+/** 12-25 排到主執行緒晚點才跑的動作用這個包：鍵盤剛出來就切走時服務已經關了，直接略過，不要閃退。 */
+inline fun RimeSession.ifActive(action: () -> Unit) {
+    if (isActive) action()
 }

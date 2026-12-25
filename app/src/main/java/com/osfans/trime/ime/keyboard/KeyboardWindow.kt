@@ -16,6 +16,7 @@ import com.osfans.trime.R
 import com.osfans.trime.core.RimeMessage
 import com.osfans.trime.core.SchemaItem
 import com.osfans.trime.daemon.RimeSession
+import com.osfans.trime.daemon.ifActive
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.model.TextKeyboard
 import com.osfans.trime.ime.broadcast.EnterKeyDisplayDelegate
@@ -101,7 +102,7 @@ class KeyboardWindow(di: DI) :
                 lastIsPortrait = isPortrait
                 containerWidth = width
                 allowedWidth = width
-                v.post { refreshKeyboards() }
+                v.post { rime.ifActive { refreshKeyboards() } }
             }
         }
 
@@ -269,8 +270,10 @@ class KeyboardWindow(di: DI) :
             if (cachedKeyboards.containsKey(target)) {
                 if (target == currentKeyboardId) return@execute
             }
-            detachCurrentView()
-            attachKeyboard(target)
+            rime.ifActive {
+                detachCurrentView()
+                attachKeyboard(target)
+            }
         }
         Timber.d("Switched to keyboard: $target")
     }
@@ -410,9 +413,11 @@ class KeyboardWindow(di: DI) :
 
     // 12-22 使用者：出錯時中文鍵盤的空白鍵會變「小鶴雙拼」、打字怪怪的，要切中英一兩次才好。
     // 那是鍵盤畫面（中文）和 Rime 的 ascii_mode（英文）對不上。中英改變後稍等一下再對一次，以畫面上的鍵盤為準改回來。
-    private val asciiCheck = Runnable {
-        val kb = activeKeyboard ?: return@Runnable
-        if (!kb.resetAsciiMode || tempAsciiMode != null) return@Runnable
+    private val asciiCheck = Runnable { rime.ifActive { checkAsciiMode() } }
+
+    private fun checkAsciiMode() {
+        val kb = activeKeyboard ?: return
+        if (!kb.resetAsciiMode || tempAsciiMode != null) return
         val now = rime.run { statusCached }.isAsciiMode
         if (now != kb.asciiMode) {
             com.osfans.trime.ime.core.DiagLog.log("ascii 不一致：鍵盤 $currentKeyboardId 應為 ${kb.asciiMode}，Rime 是 $now，改回")
