@@ -214,6 +214,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
                 ThemeManager.addOnChangedListener(onThemeChangeListener)
                 ColorManager.addOnChangedListener(onColorChangeListener)
             }
+            createDeferredInputViews()
         }
         InputFeedbackManager.init(this)
         registerReceiver()
@@ -334,6 +335,19 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
             candidatesView?.updateCursorAnchor(contentSize)
         }
         return newCandidatesView
+    }
+
+    // 12-25 鍵盤比主題先被叫出來時畫面會延後建立；主題好了要自己補建，不然鍵盤一直是空白的
+    private var inputViewDeferred = false
+
+    private fun createDeferredInputViews() {
+        if (!inputViewDeferred) return
+        val scope = themeScope ?: return
+        inputViewDeferred = false
+        replaceInputViews(scope)
+        if (currentInputStarted && inputDeviceManager.useVirtualKeyboard) {
+            inputView?.startInput(currentInputEditorInfo, false)
+        }
     }
 
     private fun replaceInputViews(scope: ThemeScope) {
@@ -520,8 +534,10 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         val scope = themeScope
         if (scope == null) {
             Timber.w("ThemeScope is not ready yet; deferring input view creation")
+            inputViewDeferred = true
             return null
         }
+        inputViewDeferred = false
         replaceInputViews(scope)
         // We will call `setInputView` by ourselves. This is fine.
         return null
