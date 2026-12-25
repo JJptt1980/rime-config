@@ -92,6 +92,12 @@ class Rime :
         block()
     }
 
+    // 12-25 建詞庫時 librime 會丟掉按鍵：只讓打的字等，不擋引擎執行緒（鍵盤畫面有些地方直接等引擎回答，擋住會凍住）
+    private suspend inline fun <T : Any> whenEngineIdle(crossinline block: suspend () -> T): T = retryWhileBusy(
+        attempt = { withRimeContext { if (isRimeMaintaining()) null else block() } },
+        giveUp = { withRimeContext(block) },
+    )
+
     override suspend fun isEmpty(): Boolean = withRimeContext {
         getCurrentRimeSchema() == ".default" // 無方案
     }
@@ -177,7 +183,7 @@ class Rime :
         value: Int,
         modifiers: UInt,
         isVirtual: Boolean,
-    ): Boolean = withRimeContext {
+    ): Boolean = whenEngineIdle {
         processKeyInner(value, modifiers.toInt(), isVirtual)
     }
 
@@ -185,11 +191,11 @@ class Rime :
         value: KeyValue,
         modifiers: KeyModifiers,
         isVirtual: Boolean,
-    ): Boolean = withRimeContext {
+    ): Boolean = whenEngineIdle {
         processKeyInner(value.value, modifiers.toInt(), isVirtual)
     }
 
-    override suspend fun simulateKeySequence(sequence: String): Boolean = withRimeContext {
+    override suspend fun simulateKeySequence(sequence: String): Boolean = whenEngineIdle {
         Timber.d("simulateKeySequence: $sequence")
         if (simulateRimeKeySequence(sequence)) {
             val commit = getRimeCommit()
@@ -517,6 +523,9 @@ class Rime :
         }
 
         // init
+        @JvmStatic
+        external fun isRimeMaintaining(): Boolean
+
         @JvmStatic
         external fun startupRime(
             sharedDir: String,

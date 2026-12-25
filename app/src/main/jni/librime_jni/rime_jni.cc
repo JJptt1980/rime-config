@@ -203,6 +203,8 @@ class Rime {
     rime->finalize();
   }
 
+  bool isMaintaining() { return rime && rime->is_maintenance_mode(); }
+
   bool sync() {
     session_.reset();
     return rime->sync_user_data();
@@ -270,6 +272,13 @@ extern "C" JNIEXPORT void JNICALL Java_com_osfans_trime_core_Rime_startupRime(
 extern "C" JNIEXPORT void JNICALL
 Java_com_osfans_trime_core_Rime_exitRime(JNIEnv* env, jclass /* thiz */) {
   Rime::Instance().exit();
+}
+
+// 12-25 建詞庫或同步中，librime 會拒收按鍵
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_osfans_trime_core_Rime_isRimeMaintaining(JNIEnv* env,
+                                                  jclass /* thiz */) {
+  return Rime::Instance().isMaintaining();
 }
 
 // deployment
