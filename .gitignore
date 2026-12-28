@@ -485,3 +485,4 @@ app/src/main/jni/boost/
 
 # 注音版資料，由 tools/zhuyin-assets.py 產生
 app/src/zhuyin/assets/
+app/src/pinyin/assets/

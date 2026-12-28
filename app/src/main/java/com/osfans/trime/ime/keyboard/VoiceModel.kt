@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.StatFs
 import androidx.core.content.edit
 import androidx.core.net.toUri
+import com.osfans.trime.BuildConfig
 import java.io.File
 import java.security.MessageDigest
 import kotlin.concurrent.thread
@@ -100,7 +101,7 @@ object VoiceModel {
         return try {
             val id = dm(ctx).enqueue(
                 DownloadManager.Request(url.toUri())
-                    .setTitle("注音鍵盤：中英文語音")
+                    .setTitle("${BuildConfig.APP_LABEL}：中英文語音")
                     .setAllowedOverMetered(false)
                     .setAllowedOverRoaming(false)
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)

@@ -20,6 +20,8 @@ plugins {
 
 val zhuyinVersion = "1.1.1"
 val zhuyinVersionCode = 10101
+val pinyinVersion = "0.1.0"
+val pinyinVersionCode = 100
 
 android {
     namespace = "com.osfans.trime"
@@ -37,6 +39,8 @@ android {
         multiDexEnabled = true
         // 12-20 跨裝置互傳（剪貼簿、語音送 Mac）：自己用的版本預設開；注音版預設關、不帶任何位址
         buildConfigField("boolean", "ZHUYIN", "false")
+        buildConfigField("String", "APP_LABEL", "\"注音鍵盤\"") // 說明和下載通知裡的名稱
+        buildConfigField("boolean", "PINYIN", "false") // 12-28 拼音鍵盤：其他都跟注音鍵盤一樣（ZHUYIN 也是 true），只差說明文字
         // 位址放 local.properties 的 mac.host，不進 git
         val localProps = Properties().apply {
             rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
@@ -109,6 +113,18 @@ android {
                 }
             }
         }
+        // 12-28 拼音鍵盤（可發布）：做法跟注音鍵盤一樣，只換方案、鍵盤和名稱；資料由 tools/zhuyin-assets.py --pinyin 放進 src/pinyin/assets
+        create("pinyin") {
+            initWith(getByName("zhuyin"))
+            applicationIdSuffix = ".pinyin"
+            matchingFallbacks += listOf("debug", "release")
+            buildConfigField("boolean", "PINYIN", "true")
+            buildConfigField("String", "APP_LABEL", "\"拼音鍵盤\"")
+            buildConfigField("String", "UPDATE_URLS", "\"\"") // 還沒公開，先沒有更新按鈕；發正式版時換成 GitHub 網址
+            buildConfigField("String", "BUILD_GIT_REPO", "\"https://github.com/JJptt1980/pinyin-keyboard\"")
+            buildConfigField("String", "BUILD_VERSION_NAME", "\"$pinyinVersion\"")
+            resValue("string", "trime_app_name", "拼音鍵盤")
+        }
         all {
             // remove META-INF/version-control-info.textproto
             @Suppress("UnstableApiUsage")
@@ -155,10 +171,10 @@ androidComponents {
     // App 內更新要的權限；連家裡網路的那個只給自己用的版本和家人版
     onVariants { v ->
         val own = v.buildType == "debug" || (v.buildType == "zhuyin" && project.hasProperty("family"))
-        if (own || v.buildType == "zhuyin") v.sources.manifests.addStaticManifestFile("src/selfupdate/AndroidManifest.xml")
+        if (own || v.buildType == "zhuyin" || v.buildType == "pinyin") v.sources.manifests.addStaticManifestFile("src/selfupdate/AndroidManifest.xml")
         if (own) v.sources.manifests.addStaticManifestFile("src/selfupdate/lan/AndroidManifest.xml")
         // 公開版的語音只用 Breeze，沒用到的 Qwen 執行檔不放進去
-        if (v.buildType == "zhuyin" && !own) v.packaging.jniLibs.excludes.add("**/libqwencli*.so")
+        if (v.buildType == "pinyin" || (v.buildType == "zhuyin" && !own)) v.packaging.jniLibs.excludes.add("**/libqwencli*.so")
     }
     onVariants(selector().withBuildType("zhuyin")) { v ->
         // -Pfamily：家人手機上的舊代號（com.osfans.trime.zhuyin），直接更新、設定和模型都留著
@@ -171,6 +187,15 @@ androidComponents {
     }
 }
 
+androidComponents.onVariants(androidComponents.selector().withBuildType("pinyin")) { v ->
+    v.applicationId.set("com.jjptt.pinyin")
+    v.sources.manifests.addStaticManifestFile("src/zhuyin/AndroidManifest.xml") // 權限規矩跟注音鍵盤同一份
+    v.outputs.forEach {
+        it.versionName.set(pinyinVersion)
+        it.versionCode.set(pinyinVersionCode)
+    }
+}
+
 // 注音版的檔案清單每次打包重做，主程式新增的資料檔才會解到手機上
 val zhuyinChecksums = tasks.register<Exec>("zhuyinChecksums") {
     dependsOn("generateDataChecksums")
@@ -180,6 +205,15 @@ val zhuyinChecksums = tasks.register<Exec>("zhuyinChecksums") {
 }
 tasks.matching { it.name != "zhuyinChecksums" && ("ZhuyinAssets" in it.name || "ZhuyinLint" in it.name || "lintVitalAnalyzeZhuyin" in it.name) }
     .configureEach { dependsOn(zhuyinChecksums) }
+
+val pinyinChecksums = tasks.register<Exec>("pinyinChecksums") {
+    dependsOn("generateDataChecksums")
+    commandLine("python3", rootProject.file("tools/zhuyin-assets.py").path, "--pinyin", "--list-only")
+    outputs.file("src/pinyin/assets/checksums.json")
+    outputs.upToDateWhen { false }
+}
+tasks.matching { it.name != "pinyinChecksums" && ("PinyinAssets" in it.name || "PinyinLint" in it.name || "lintVitalAnalyzePinyin" in it.name) }
+    .configureEach { dependsOn(pinyinChecksums) }
 
 aboutLibraries {
     collect {

@@ -2,13 +2,17 @@
 """把注音鍵盤要的資料放進 app/src/zhuyin/assets（不進 git，每次打包前跑）。
 只拿下面列出的檔案，不碰任何人的片語、收藏夾、打字記錄。
 用法：tools/zhuyin-assets.py <rime-config 資料夾> <注音字庫資料夾> <jjsans.ttf>
-只重做檔案清單：tools/zhuyin-assets.py --list-only"""
+只重做檔案清單：tools/zhuyin-assets.py --list-only
+拼音鍵盤：最前面加 --pinyin，不用給字庫資料夾：tools/zhuyin-assets.py --pinyin <rime-config 資料夾> <jjsans.ttf>"""
 import hashlib, json, shutil, subprocess, sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 main = root / "app/src/main/assets"
-out = root / "app/src/zhuyin/assets"
+PINYIN = "--pinyin" in sys.argv
+if PINYIN:
+    sys.argv.remove("--pinyin")
+out = root / ("app/src/pinyin/assets" if PINYIN else "app/src/zhuyin/assets")
 
 
 def write_list():
@@ -27,16 +31,17 @@ if sys.argv[1:] == ["--list-only"]:  # 每次打包由 build.gradle.kts 自動�
     write_list()
     sys.exit()
 
-conf, dicts, font = map(Path, sys.argv[1:4])
+conf, font = Path(sys.argv[1]), Path(sys.argv[-1])
 shutil.rmtree(out, ignore_errors=True)
 shared = out / "shared"
 (shared / "fonts").mkdir(parents=True)
-DICTS = ["bopomofo.schema.yaml", "bopomofo_tw.schema.yaml", "terra_pinyin.dict.yaml", "terra_pinyin.schema.yaml", "zhuyin.yaml"]
+name = "pinyin" if PINYIN else "zhuyin"
+DICTS = [] if PINYIN else ["bopomofo.schema.yaml", "bopomofo_tw.schema.yaml", "terra_pinyin.dict.yaml", "terra_pinyin.schema.yaml", "zhuyin.yaml"]
 for n in DICTS:
-    shutil.copy(dicts / n, shared / n)
-for n in ["default.custom.yaml", "bopomofo_tw.custom.yaml"]:
-    shutil.copy(conf / "zhuyin" / n, shared / n)
-subprocess.run([sys.executable, conf / "zhuyin/build.py", shared / "trime.custom.yaml"], check=True)
+    shutil.copy(Path(sys.argv[2]) / n, shared / n)
+for n in ["default.custom.yaml", "pinyin_jj.schema.yaml" if PINYIN else "bopomofo_tw.custom.yaml"]:
+    shutil.copy(conf / name / n, shared / n)
+subprocess.run([sys.executable, conf / name / "build.py", shared / "trime.custom.yaml"], check=True)
 shutil.copy(conf / "android/data/predict.db", shared / "predict.db")
 shutil.copy(font, shared / "fonts/jjsans.ttf")
 
