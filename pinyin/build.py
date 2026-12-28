@@ -15,16 +15,32 @@ def once(pat, new, s):
 
 start = src.index('  "preset_keyboards/default": &kb\n')
 end = src.index('  "preset_keyboards/english"', start)
-# 長按符號縮小一點、往右上角貼，不壓到字母（12-20 使用者：「长按的符号不可以挡住」）；下引號的字形偏左下，多挪一些
-SYM = {"'」'": (7, -16), "'』'": (6, -16), "'「'": (3, -5), "'『'": (3, -5), "Half_tilde": (3, -7), "Half_ellipsis": (2, -9)}
+# 長按符號：跟 zhuyin/build.py 一樣，用 functional: true 的鍵＋label_symbol 畫，位置才調得動，貼右上角不壓到字母
+SYM_OFF = {"」": (9, -10), "』": (9, -10), "「": (6, -3), "『": (6, -3), "~": (6, -7), "…": (5, -7), "@": (7, -6), "&": (6, -6), "%": (6, -6), "_": (7, -8)}
+presets = {}
+
+
+def commit(c):
+    name = f"Py_{ord(c):x}"
+    quoted = "'" + c.replace("'", "''") + "'"
+    out = "'...'" if c == "…" else quoted
+    presets[name] = f"  preset_keys/{name}: {{label: {quoted}, commit: {out}, functional: true}}"
+    return name, quoted
+
+
+NAMED = {"Half_percent": "%", "Half_tilde": "~", "Half_ellipsis": "…", "Half_dollar": "$", "Half_caret": "^", "Half_amp": "&"}
 lines, n = [], 0
 for line in src[start:end].split("\n"):
     m = re.match(r"^      - \{click: '([a-z])', .*?long_click: ('(?:[^']|'')*'|\w+)", line)
     if m:
         width = re.search(r"width: [\d.]+", line)
-        x, y = SYM.get(m[2], (3, -8))
-        off = f", symbol_text_size: 9, key_symbol_offset_x: {x}, key_symbol_offset_y: {y}"
-        lines.append(f"      - {{click: '{m[1]}', long_click: {m[2]}, swipe_up: {m[2]}{off}{', ' + width[0] if width else ''}}}")
+        c = NAMED.get(m[2]) or m[2][1:-1].replace("''", "'")
+        key, quoted = commit(c)
+        x, y = SYM_OFF.get(c, (7, -6))
+        lines.append(
+            f"      - {{click: '{m[1]}', label_symbol: {quoted}, long_click: {key}, swipe_up: {key}, symbol_text_size: 9, "
+            f"key_symbol_offset_x: {x}, key_symbol_offset_y: {y}{', ' + width[0] if width else ''}}}"
+        )
         n += 1
     else:
         # 小鶴專用的位置微調不要，用跟英文鍵盤一樣的
@@ -33,7 +49,7 @@ for line in src[start:end].split("\n"):
         lines.append(line.replace("name: 仿搜狗小鶴", "name: 拼音").replace("hint: '雙拼'", "hint: '拼音'"))
 if n != 26:
     sys.exit(f"build.py：字母鍵只認出 {n} 顆，應該 26 顆")
-src = src[:start] + "\n".join(lines) + src[end:]
+src = src[:start] + "\n".join(presets.values()) + "\n" + "\n".join(lines) + src[end:]
 # 繁簡開關：拼音方案叫 zh_hans（開＝簡體），跟小鶴相反（同 zhuyin/build.py）
 src = once(r"^  preset_keys/Trad_switch: [^\n]*\n", "  preset_keys/Trad_switch: {toggle: zh_hans, send: SWITCH_CHARSET, states: [繁, 簡]}\n", src)
 src = once(r'option_styles: \["簡", "繁"\]', 'option_styles: ["繁", "簡"]', src)
