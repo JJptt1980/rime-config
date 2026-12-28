@@ -1,0 +1,76 @@
+# Rime schema
+# encoding: utf-8
+# 拼音鍵盤：一般全拼打出臺灣繁體，內建模糊音。字典用 rime 內建的朙月拼音（luna_pinyin，本來就是繁體）。
+schema:
+  schema_id: pinyin_jj
+  name: 拼音
+  version: "1.0"
+
+switches:
+  - {name: ascii_mode, reset: 0, states: [中文, 英文]}
+  - {name: full_shape, states: [半形, 全形]}
+  - {name: zh_hans, states: [繁體, 簡體]}
+  - {name: zh_hant_tw, reset: 1}
+  - {name: prediction, states: [關閉聯想, 開啟聯想], reset: 1}
+
+engine:
+  processors: [predictor, ascii_composer, recognizer, key_binder, speller, punctuator, selector, navigator, express_editor]
+  segmentors: [ascii_segmentor, matcher, abc_segmentor, punct_segmentor, fallback_segmentor]
+  translators: [predict_translator, punct_translator, script_translator]
+  filters: [simplifier@zh_hant_tw, simplifier@zh_hans, uniquifier]
+
+speller:
+  alphabet: zyxwvutsrqponmlkjihgfedcba
+  delimiter: " '"
+  algebra:
+    # 模糊音（12-01 使用者勾選）：zh=z ch=c sh=s、en=eng in=ing an=ang ian=iang uan=uang
+    # 打得完全對的字要排前面：librime 的 fuzz 每做一次，模糊字的排名降一級，一級不夠（打 si 會先出「是」），
+    # 所以先掛記號 A，再降兩級（B、C）才拿掉記號
+    - fuzz/^([zcs])h(.+)$/$1$2A/
+    - fuzz/^([zcs])([^hA][^A]*)$/$1h$2A/
+    - fuzz/^(.+)A$/$1B/
+    - erase/^.+A$/
+    - fuzz/^(.+)B$/$1C/
+    - erase/^.+B$/
+    - xform/^(.+)C$/$1/
+    - fuzz/^(.*[aei])ng$/$1nA/
+    - fuzz/^(.*[aei])n$/$1ngA/
+    - fuzz/^(.+)A$/$1B/
+    - erase/^.+A$/
+    - fuzz/^(.+)B$/$1C/
+    - erase/^.+B$/
+    - xform/^(.+)C$/$1/
+    # 簡拼：只打每個字的第一個字母
+    - abbrev/^([a-z]).+$/$1/
+    - abbrev/^([zcs]h).+$/$1/
+    # ü 用 v 或 u 都可以
+    - derive/^([nl])ve$/$1ue/
+    - derive/^([jqxy])u/$1v/
+
+translator:
+  dictionary: luna_pinyin
+  prism: pinyin_jj
+  preedit_format:
+    - xform/([nl])v/$1ü/
+    - xform/([nl])ue/$1üe/
+    - xform/([jqxy])v/$1u/
+
+zh_hant_tw: {option_name: zh_hant_tw, opencc_config: t2tw.json}
+zh_hans: {option_name: zh_hans, opencc_config: t2s.json, tips: none}
+predictor: {db: predict.db, max_candidates: 6, max_iterations: 1}
+
+editor:
+  bindings: {space: confirm, Return: commit_raw_input, KP_Enter: commit_raw_input}   # 打 alt 按 Enter 就是 alt
+
+menu:
+  alternative_select_keys: "①"
+  alternative_select_labels: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
+
+punctuator:
+  import_preset: default
+
+key_binder:
+  import_preset: default
+
+recognizer:
+  import_preset: default
