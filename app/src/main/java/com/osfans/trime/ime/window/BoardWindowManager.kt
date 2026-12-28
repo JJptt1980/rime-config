@@ -107,6 +107,7 @@ class BoardWindowManager(override val di: DI) : DIAware {
         view.apply { add(newView, lParams(matchParent, matchParent)) }
         currentView = newView
         Timber.d("Attach $window")
+        com.osfans.trime.ime.core.DiagLog.log("鍵盤區換成 ${window.javaClass.simpleName}")
         window.onAttached()
         currentWindow = window
         broadcaster.onWindowAttached(window)

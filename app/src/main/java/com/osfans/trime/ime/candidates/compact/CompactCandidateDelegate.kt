@@ -82,12 +82,18 @@ class CompactCandidateDelegate(override val di: DI) :
     val unrolledCandidateOffset = _unrolledCandidateOffset.asSharedFlow()
 
     fun refreshUnrolled(childCount: Int) {
-        _unrolledCandidateOffset.tryEmit(childCount)
+        val offset = UnrollButtonStateMachine.unrollOffset(bar.isComposing, adapter.total, childCount)
+        _unrolledCandidateOffset.tryEmit(offset)
         bar.unrollButtonStateMachine.push(
             UnrollButtonStateMachine.TransitionEvent.UnrolledCandidatesUpdated,
             UnrollButtonStateMachine.BooleanKey.UnrolledCandidatesEmpty to
-                (adapter.total == childCount),
+                (offset <= 0),
         )
+    }
+
+    /** 組字狀態變了（開始打、打完）再算一次要不要展開；排到後面，等輸入框的組字也更新完 */
+    fun recheckUnrolled() {
+        view.post { refreshUnrolled(layoutManager.childCount) }
     }
 
     /** Restyles the compact list after a scheme switch; visible rows re-bind. */

@@ -247,15 +247,20 @@ class InputBarDelegate(override val di: DI) :
         preeditEmpty = data.preedit.isNullOrEmpty()
         candidateUi.setPreedit(data.preedit)
         pushCandidateState()
+        candidate.recheckUnrolled()
     }
 
     // 12-15 使用者：剛複製完文字，候選列要顯示剪貼簿內容，不要被聯想字（還沒打字時的候選）蓋掉
     private var preeditEmpty = true
     private var candidatesEmpty = true
 
+    /** 有沒有正在打、還沒送出的字母（只剩聯想字時是 false） */
+    val isComposing: Boolean
+        get() = !preeditEmpty || service.composingText.isNotEmpty()
+
     private fun pushCandidateState() {
         // 12-20 組字碼改顯示在輸入框時 preedit 永遠是空的，要看 composingText，不然剛複製完打字候選字會被剪貼簿蓋掉
-        val hide = QuickBarStateMachine.hideCandidateRow(candidatesEmpty, preeditEmpty && service.composingText.isEmpty(), isClipboardFresh)
+        val hide = QuickBarStateMachine.hideCandidateRow(candidatesEmpty, !isComposing, isClipboardFresh)
         barStateMachine.push(
             QuickBarStateMachine.TransitionEvent.CandidatesUpdated,
             QuickBarStateMachine.BooleanKey.CandidateEmpty to hide,

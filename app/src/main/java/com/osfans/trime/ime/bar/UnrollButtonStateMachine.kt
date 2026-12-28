@@ -40,6 +40,14 @@ object UnrollButtonStateMachine {
         }),
     }
 
+    /**
+     * 12-29 使用者：「有時 候選字出來 鍵盤消失」。展開整片候選字後選了字，聯想字又補進來，
+     * 整片就一直蓋著按鍵。沒有正在打的字母（只剩聯想字）、或一列就放得下時，都不展開。
+     * @param total 候選字總數，-1 表示不知道
+     * @return 展開的那一片要從第幾個字開始；0 表示不展開、回到按鍵
+     */
+    fun unrollOffset(composing: Boolean, total: Int, shown: Int): Int = if (composing && total != shown) shown else 0
+
     fun new(block: (State) -> Unit) = EventStateMachine<State, TransitionEvent, BooleanKey>(
         initialState = Hidden,
         externalBooleanStates =
