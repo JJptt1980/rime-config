@@ -116,6 +116,12 @@ class KeyboardView(
         return keyFace
     }
 
+    /** 空白鍵上的「語音」這種兩個字的，不跟著符號放大，不然會頂到鍵的上緣 */
+    internal val wordSize: Float
+        get() = children.filterIsInstance<KeyView>().firstOrNull { it.isLetterFace || it.isCenteredFace }?.faceTextSize?.times(WORD_RATIO) ?: Float.MAX_VALUE
+
+    internal fun rowOf(key: Key): List<KeyView> = children.filterIsInstance<KeyView>().filter { it.key.y == key.y }.toList()
+
     private fun embossShadows(): Bitmap? {
         val emboss = Emboss.current
         if (emboss == null || width <= 0 || height <= 0) {
@@ -150,5 +156,9 @@ class KeyboardView(
 
     fun onDetach() {
         popup.dismissAll()
+    }
+
+    private companion object {
+        const val WORD_RATIO = 0.45f
     }
 }

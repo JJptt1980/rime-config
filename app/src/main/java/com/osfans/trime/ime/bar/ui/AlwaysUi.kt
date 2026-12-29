@@ -6,10 +6,12 @@
 package com.osfans.trime.ime.bar.ui
 
 import android.content.Context
+import android.view.View
 import android.widget.ViewAnimator
 import androidx.annotation.DrawableRes
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.children
+import androidx.core.view.updateLayoutParams
 import com.osfans.trime.R
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
@@ -118,6 +120,7 @@ class AlwaysUi(
         )
     }.apply {
         updateRightMostButton(State.Toolbar)
+        updateLeftMostButton(State.Toolbar)
     }
 
     fun updateButtonsStyle(option: String, enabled: Boolean) {
@@ -152,6 +155,7 @@ class AlwaysUi(
         val hasFirstButton = buttonsUi.firstButton != null
         val showFirst = hasFirstButton && (theme.toolBar.buttons.isNotEmpty() || state != State.Toolbar)
         rightMostButton.displayedChild = if (showFirst) 1 else 0
+        if (theme.toolBar.buttonsEvenly) rightMostButton.share(state, theme.toolBar.buttons.firstOrNull())
     }
 
     private fun updateLeftMostButton(state: State) {
@@ -162,10 +166,28 @@ class AlwaysUi(
                 theme.toolBar.buttons.firstOrNull()
             }
 
+        if (theme.toolBar.buttonsEvenly) return leftMostButton.share(state, buttonConfig)
         val (buttonWidth, buttonHeight) = buttonsUi.getButtonSize(buttonConfig)
         leftMostButton.layoutParams = leftMostButton.layoutParams.apply {
             width = buttonWidth
             height = buttonHeight
+        }
+    }
+
+    /** 平均分的時候，最左、最右兩顆各占一等份；顯示剪貼簿建議時照原本大小，把位置讓給中間 */
+    private fun View.share(state: State, config: ToolBar.Button?) {
+        val (buttonWidth, buttonHeight) = buttonsUi.getButtonSize(config)
+        updateLayoutParams<ConstraintLayout.LayoutParams> {
+            height = buttonHeight
+            if (state == State.Toolbar) {
+                width = 0
+                matchConstraintDefaultWidth = ConstraintLayout.LayoutParams.MATCH_CONSTRAINT_PERCENT
+                matchConstraintPercentWidth = 1f / (theme.toolBar.buttons.size + 1)
+            } else {
+                width = buttonWidth
+                matchConstraintDefaultWidth = ConstraintLayout.LayoutParams.MATCH_CONSTRAINT_SPREAD
+                matchConstraintPercentWidth = 1f
+            }
         }
     }
 }

@@ -68,8 +68,10 @@ class ButtonsBarUi(
         buttons.drop(1).forEach { config ->
             val button = toolButton(config)
             val size = getButtonSize(config)
-            val lParams = FlexboxLayout.LayoutParams(size.first, size.second).apply {
-                marginEnd = ctx.dp(theme.toolBar.buttonSpacing)
+            val lParams = if (theme.toolBar.buttonsEvenly) {
+                FlexboxLayout.LayoutParams(0, size.second).apply { flexGrow = 1f }
+            } else {
+                FlexboxLayout.LayoutParams(size.first, size.second).apply { marginEnd = ctx.dp(theme.toolBar.buttonSpacing) }
             }
             root.addView(button, lParams)
         }

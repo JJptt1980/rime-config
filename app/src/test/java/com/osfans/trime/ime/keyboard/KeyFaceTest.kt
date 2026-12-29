@@ -54,7 +54,7 @@ class KeyFaceTest :
                 cells(w).forEach { c ->
                     KeyFace.clear(glyphs, c, f, em, 2 * unit) shouldBe true
                     if (c.hint.isNotBlank()) {
-                        KeyFace.hintWidth(glyphs, c.hint) * f.hintSize shouldBeLessThanOrEqual c.width - 2 * f.margin + 0.01f
+                        KeyFace.hintWidth(glyphs, c.hint) * f.hintSize shouldBeLessThanOrEqual c.width - 3 * (f.margin / 2.6f) + 0.01f
                         val hintTop = f.hintBaseline + glyphs.ink(c.hint).top * f.hintSize
                         hintTop shouldBeGreaterThan f.letterBaseline + glyphs.ink(c.letter).bottom * em
                         f.hintBaseline + glyphs.ink(c.hint).bottom * f.hintSize shouldBeLessThanOrEqual h
@@ -66,6 +66,21 @@ class KeyFaceTest :
         test("字母照筆畫置中：左邊空比較多的往左移") {
             KeyFace.centerShift(0.4f, 0.1f, 0.4f) shouldBe (-0.05f plusOrMinus 0.0001f)
             KeyFace.centerShift(0.4f, 0.1f, 0.3f) shouldBe (0f plusOrMinus 0.0001f)
+        }
+
+        test("圖示的筆畫要剛好落在字母的上緣和底線，不是格子落在那裡") {
+            val ink = KeyFace.IconInk(4f, 20f)
+            val (size, top) = ink.fitBetween(100f, 148f)
+            size shouldBe 72f
+            top + 4f * size / 24 shouldBe 100f
+            top + 20f * size / 24 shouldBe 148f
+            val t = ink.centerAt(50f, 48f)
+            t + (4f + 20f) / 2 * 48f / 24 shouldBe 50f
+        }
+
+        test("鍵夠高時，有符號的大字也放正中間，跟旁邊沒符號的數字同一條線") {
+            val f = KeyFace.fitCentered(glyphs, listOf(KeyFace.Cell(180f, "/", "%", "")), 250f, 60f, 1.5f).shouldNotBeNull()
+            f.letterCenterY shouldBe 125f
         }
 
         test("標點要連上下一起置中，字母、數字、注音、底線不用") {

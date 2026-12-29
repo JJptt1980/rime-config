@@ -40,6 +40,17 @@ class EmbossTest :
             Emboss.from(light - "emboss_rim_color", parse).shouldBeNull()
         }
 
+        test("陶瓷質感：三個顏色都有才畫漸層和字的浮雕，少一個就照平的畫") {
+            val glazed = light + mapOf("emboss_face_end_color" to "0xe5e7ee", "emboss_text_light_color" to "0xffffff", "emboss_text_shadow_color" to "0xc6c7cf", "emboss_highlight_blur" to "7")
+            val e = Emboss.from(glazed, parse).shouldNotBeNull()
+            e.glaze shouldBe Emboss.Glaze(0xe5e7ee, 0xffffff, 0xc6c7cf)
+            e.highlightBlur shouldBe 7f
+            e.shadowOffsetY shouldBe 4f
+            Emboss.from(glazed + ("emboss_shadow_offset_y" to "6"), parse).shouldNotBeNull().shadowOffsetY shouldBe 6f
+            Emboss.from(light, parse).shouldNotBeNull().glaze.shouldBeNull()
+            Emboss.from(glazed - "emboss_text_shadow_color", parse).shouldNotBeNull().glaze.shouldBeNull()
+        }
+
         test("設定選單：只列自己的樣式、照固定順序；主題沒有自己的才全列") {
             ColorPickerDialog.selectable(mapOf("aqua" to 1, "sogou_dark" to 2, "dota" to 3, "emboss_dark" to 4, "default" to 5))
                 .map { it.key } shouldBe listOf("default", "emboss_dark", "sogou_dark")

@@ -12,6 +12,8 @@ data class ToolBar(
     val primaryButton: Button? = null,
     val buttons: List<Button> = emptyList(),
     val buttonSpacing: Int = 18,
+    /** 12-30 使用者「五等分 平均」：整列平均分給每一顆，圖示在自己那格正中間；開了就不看 [buttonSpacing] */
+    val buttonsEvenly: Boolean = false,
     val buttonFont: MaybeStringList = MaybeStringList.Empty,
     val backStyle: String = "ic@arrow-left",
 ) {

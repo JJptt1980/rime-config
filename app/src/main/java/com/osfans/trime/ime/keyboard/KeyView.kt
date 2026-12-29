@@ -17,6 +17,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.KeyEvent
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.withTranslation
 import com.mikepenz.iconics.IconicsDrawable
 import com.mikepenz.iconics.utils.sizeDp
 import com.osfans.trime.R
@@ -28,12 +29,14 @@ import com.osfans.trime.ime.popup.PopupDelegate
 import com.osfans.trime.util.sp
 import splitties.dimensions.dp
 import timber.log.Timber
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 @SuppressLint("ClickableViewAccessibility", "ViewConstructor")
 class KeyView(
     context: Context,
     private val theme: Theme,
-    private val key: Key,
+    internal val key: Key,
     private val keyboard: Keyboard,
     private val keyboardView: KeyboardView,
     private val keyboardActionListener: KeyboardActionListener,
@@ -336,7 +339,7 @@ class KeyView(
 
     /** 注音字、數字頁的 / - +：上面有符號的單一個字 */
     internal val isCenteredFace: Boolean
-        get() = key.width > 0 && key.faceText.length == 1 && baseLetter == null && cornerLabel.isNotEmpty()
+        get() = key.width > 0 && key.faceText.length == 1 && key.faceText !in BOTTOM_ROW && baseLetter == null && cornerLabel.isNotEmpty()
 
     internal fun fitCenteredFace(views: List<KeyView>, unit: Float): KeyFace? = KeyFace.fitCentered(
         glyphs,
@@ -346,7 +349,7 @@ class KeyView(
         unit,
     )
 
-    private val faceTextSize: Float
+    internal val faceTextSize: Float
         get() = sp(key.keyTextSize.takeIf { it > 0 } ?: keyboardView.keyTextSize)
 
     private val cornerLabel: String
@@ -381,7 +384,7 @@ class KeyView(
 
     private fun drawFittedCorner(canvas: Canvas, text: String, face: KeyFace) {
         val ink = glyphs.ink(text)
-        val size = face.symbolSize * if (text.length == 1) KeyFace.symbolScale(ink) else 1f
+        val size = if (text.length == 1) face.symbolSize * KeyFace.symbolScale(ink) else min(face.symbolSize, keyboardView.wordSize)
         cornerPaint.color = Emboss.current?.corner ?: 0xFFE67E22.toInt()
         cornerPaint.textSize = size
         cornerPaint.typeface = theme.fonts.symbol
@@ -418,6 +421,8 @@ class KeyView(
         )
         bg.draw(canvas)
 
+        drawGlaze(canvas, k, bg)
+
         // 12-29 浮雕：影子由 KeyboardView 先畫在底下，這裡只畫鍵面內側的細邊
         if (bg is GradientDrawable) {
             Emboss.current?.drawRim(canvas, faceRect(), dp(k.roundCorner), keyboardView.embossUnit, k.isPressed, rimPaint)
@@ -425,6 +430,22 @@ class KeyView(
     }
 
     private val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val glazePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var glazeFor: Pair<Emboss, RectF>? = null
+
+    /** 陶瓷的明暗漸層；按下去、Shift 鎖定那種換了底色的鍵維持單色，才看得出狀態 */
+    private fun drawGlaze(canvas: Canvas, k: Key, bg: Drawable) {
+        val emboss = Emboss.current?.takeIf { it.glaze != null } ?: return
+        if (k.isPressed || (bg as? GradientDrawable)?.color?.defaultColor != emboss.panel) return
+        val rect = faceRect()
+        if (glazeFor != emboss to rect) {
+            glazePaint.shader = emboss.faceShader(rect)
+            glazeFor = emboss to rect
+        }
+        canvas.drawRoundRect(rect, dp(k.roundCorner), dp(k.roundCorner), glazePaint)
+    }
+
+    private fun raised(paint: Paint, draw: () -> Unit) = Emboss.current?.drawRaisedText(paint, keyboardView.embossUnit, draw) ?: draw()
 
     /** 鍵面（扣掉四周空隙）在這個 View 裡的位置。 */
     private fun faceRect() = RectF(
@@ -448,7 +469,7 @@ class KeyView(
         textPaint.textAlign = Paint.Align.LEFT
         MODE_LABEL.forEachIndexed { i, c ->
             textPaint.alpha = if (i == active) alpha else alpha * 2 / 5
-            canvas.drawText(c.toString(), x, y, textPaint)
+            raised(textPaint) { canvas.drawText(c.toString(), x, y, textPaint) }
             x += textPaint.measureText(c.toString())
         }
         textPaint.alpha = alpha
@@ -482,13 +503,16 @@ class KeyView(
             if (keyboard.keyFaceFit) {
                 textPaint.getTextBounds(label, 0, label.length, labelBounds)
                 shiftX = KeyFace.centerShift(textPaint.measureText(label), labelBounds.left.toFloat(), labelBounds.right.toFloat())
-                val faceCenter = keyboardView.keyFace()?.letterCenterY?.takeIf { label.length == 1 && cornerLabel.isNotEmpty() }
-                if (faceCenter != null || KeyFace.isCenteredPunctuation(label)) {
+                val faceCenter = keyboardView.keyFace()?.letterCenterY?.takeIf { isCenteredFace }
+                val digit = label.length == 1 && label[0] in '0'..'9'
+                // 數字用同一個字的高度置中，十個才會在同一條底線
+                if (digit) textPaint.getTextBounds("1", 0, 1, labelBounds)
+                if (faceCenter != null || digit || label.length > 1 || KeyFace.isCenteredPunctuation(label)) {
                     y = (faceCenter?.let { paddingTop + it } ?: centerY) - labelBounds.exactCenterY() + if (key.isPressed) sp(key.keyPressOffsetY) else 0f
                 }
             }
             val x = centerX + shiftX + sp(key.keyTextOffsetX)
-            if (label == MODE_LABEL) drawModeLabel(canvas, x, y) else canvas.drawText(label, x, y, textPaint)
+            if (label == MODE_LABEL) drawModeLabel(canvas, x, y) else raised(textPaint) { canvas.drawText(label, x, y, textPaint) }
         }
     }
 
@@ -510,7 +534,7 @@ class KeyView(
             // 12-29 使用者：Enter、退格、Shift 要像 Mac 鍵盤的圓角細線
             val lineIcon = LINE_ICONS[cmdName]?.takeIf { keyboard.keyFaceFit }
             val icon = if (lineIcon != null) {
-                ContextCompat.getDrawable(context, lineIcon)!!.mutate()
+                ContextCompat.getDrawable(context, lineIcon.res)!!.mutate()
             } else {
                 IconicsDrawable(context, cmdName).apply { sizeDp = size }
             }
@@ -521,6 +545,7 @@ class KeyView(
         }
 
         icon.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN)
+        LINE_ICONS[cmdName]?.takeIf { keyboard.keyFaceFit && isTop == null }?.let { return drawLineIcon(canvas, icon, it.ink, size.toFloat()) }
 
         val centerX = (width - paddingLeft - paddingRight) / 2f + paddingLeft + sp(offsetX)
 
@@ -536,6 +561,32 @@ class KeyView(
             (centerX + halfSize).toInt(),
             (centerY + halfSize).toInt(),
         )
+        icon.draw(canvas)
+    }
+
+    /** 12-30 使用者「黑色字對齊」：圖示跟同一排的字在同一條線；有字母的那排，跟 b 一樣高、同一條底線 */
+    private fun drawLineIcon(canvas: Canvas, icon: Drawable, ink: KeyFace.IconInk, size: Float) {
+        val face = keyboardView.keyFace()
+        val row = keyboardView.rowOf(key)
+        val centerY = (height - paddingTop - paddingBottom) / 2f + paddingTop
+        val (box, top) = if (face != null && face.letterCenterY == null && row.any { it.isLetterFace }) {
+            val baseline = paddingTop + face.letterBaseline
+            ink.fitBetween(baseline + glyphs.ink("b").top * row.first { it.isLetterFace }.faceTextSize, baseline)
+        } else {
+            val center = face?.letterCenterY?.takeIf { row.any { it.isCenteredFace } }?.let { paddingTop + it } ?: centerY
+            size to ink.centerAt(center, size)
+        }
+        val left = (width - paddingLeft - paddingRight) / 2f + paddingLeft - box / 2
+        icon.setBounds(left.roundToInt(), top.roundToInt(), (left + box).roundToInt(), (top + box).roundToInt())
+        Emboss.current?.glaze?.let {
+            val d = Emboss.TEXT_RELIEF * keyboardView.embossUnit
+            val ink = icon.colorFilter
+            for ((offset, color) in listOf(-d to it.textLight, d to it.textShadow)) {
+                icon.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN)
+                canvas.withTranslation(offset, offset) { icon.draw(this) }
+            }
+            icon.colorFilter = ink
+        }
         icon.draw(canvas)
     }
 
@@ -578,10 +629,17 @@ class KeyView(
 
     private companion object {
         const val MODE_LABEL = "中/英"
+
+        /** 底排的標點跟 123、↵ 一起放鍵的正中間，不跟注音字排 */
+        const val BOTTOM_ROW = "，。"
+
+        class LineIcon(val res: Int, val ink: KeyFace.IconInk)
+
+        /** 筆畫上下緣＝圖檔裡的線條加上半條線寬；換圖要一起改 */
         val LINE_ICONS = mapOf(
-            "cmd_keyboard_return" to R.drawable.ic_key_return_line,
-            "cmd_backspace_outline" to R.drawable.ic_key_backspace_line,
-            "cmd_apple_keyboard_shift" to R.drawable.ic_key_shift_line,
+            "cmd_keyboard_return" to LineIcon(R.drawable.ic_key_return_line, KeyFace.IconInk(5.2f, 18.8f)),
+            "cmd_backspace_outline" to LineIcon(R.drawable.ic_key_backspace_line, KeyFace.IconInk(4.2f, 19.8f)),
+            "cmd_apple_keyboard_shift" to LineIcon(R.drawable.ic_key_shift_line, KeyFace.IconInk(2.6f, 20.8f)),
         )
     }
 }
