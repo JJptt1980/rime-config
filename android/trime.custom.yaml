@@ -65,8 +65,96 @@ patch:
     fn_back: 0xaeb4bc                    # 功能鍵（Shift、退格、123、換行）柔和的灰（評審團：#AEB4BC）
     tool_fg: 0xff000000
     dim_gray: 0x8e8e93
-  preset_color_schemes/default:       # 12-08 使用者：跟 X200 搜狗一模一樣（深色）
-    name: 仿搜狗深色
+  preset_color_schemes/default:   # 12-29 使用者：預設淺色浮雕（Muse 定稿 v3；影子畫法在 App 的 Emboss.kt）
+    name: 淺色浮雕
+    author: rime-config
+    back_color: 0xeef1f6
+    border_color: 0xdce3ed
+    candidate_separator_color: 0xeef1f6
+    candidate_text_color: 0xff2e3440
+    comment_text_color: 0x6c7484
+    hilited_back_color: 0x00000000
+    hilited_candidate_back_color: 0x00000000   # 透明，不蓋到板子的圓角
+    hilited_candidate_text_color: 0xe8701f
+    hilited_comment_text_color: 0x6c7484
+    hilited_key_back_color: 0xdce3ed
+    hilited_key_symbol_color: 0xd95d0f
+    hilited_key_text_color: 0xff2e3440
+    hilited_off_key_back_color: 0xdce3ed
+    hilited_off_key_text_color: 0xff2e3440
+    hilited_on_key_back_color: 0xdce3ed
+    hilited_on_key_text_color: 0xff2e3440
+    hilited_text_color: 0xff2e3440
+    key_back_color: 0xeef1f6
+    key_border_color: 0xeef1f6
+    key_symbol_color: 0xd95d0f
+    key_text_color: 0xff2e3440
+    keyboard_back_color: 0xdce3ed
+    label_color: 0x6c7484
+    off_key_back_color: 0xeef1f6
+    off_key_text_color: 0xff2e3440
+    on_key_back_color: 0xc9d3e0         # Shift 鎖定
+    on_key_text_color: 0xff2e3440
+    preview_back_color: 0xeef1f6
+    preview_text_color: 0xff2e3440
+    shadow_color: 0x00000000
+    text_color: 0xff2e3440
+    text_back_color: 0xeef1f6
+    fn_back: 0xeef1f6
+    tool_fg: 0xff2e3440
+    dim_gray: 0x6c7484
+    emboss_highlight_color: 0xffffff   # 左上亮影
+    emboss_shadow_color: 0xb4c0d2      # 右下暗影
+    emboss_rim_color: 0xb8ffffff         # 鍵面內側細邊
+    emboss_corner_color: 0xd95d0f  # 右上角長按小字
+    emboss_shadow_offset: 4
+    emboss_shadow_blur: 8
+  preset_color_schemes/emboss_dark:   # 12-29 使用者：深色浮雕也要，設定裡選（Muse 定稿 v2）
+    name: 深色浮雕
+    author: rime-config
+    back_color: 0x2d3139
+    border_color: 0x23262c
+    candidate_separator_color: 0x2d3139
+    candidate_text_color: 0xffe6e9ef
+    comment_text_color: 0x8e96a4
+    hilited_back_color: 0x00000000
+    hilited_candidate_back_color: 0x00000000   # 透明，不蓋到板子的圓角
+    hilited_candidate_text_color: 0xee8342
+    hilited_comment_text_color: 0x8e96a4
+    hilited_key_back_color: 0x23262c
+    hilited_key_symbol_color: 0xee8342
+    hilited_key_text_color: 0xffe6e9ef
+    hilited_off_key_back_color: 0x23262c
+    hilited_off_key_text_color: 0xffe6e9ef
+    hilited_on_key_back_color: 0x23262c
+    hilited_on_key_text_color: 0xffe6e9ef
+    hilited_text_color: 0xffe6e9ef
+    key_back_color: 0x2d3139
+    key_border_color: 0x2d3139
+    key_symbol_color: 0xee8342
+    key_text_color: 0xffe6e9ef
+    keyboard_back_color: 0x23262c
+    label_color: 0x8e96a4
+    off_key_back_color: 0x2d3139
+    off_key_text_color: 0xffe6e9ef
+    on_key_back_color: 0x4a5160         # Shift 鎖定
+    on_key_text_color: 0xffe6e9ef
+    preview_back_color: 0x2d3139
+    preview_text_color: 0xffe6e9ef
+    shadow_color: 0x00000000
+    text_color: 0xffe6e9ef
+    text_back_color: 0x2d3139
+    fn_back: 0x2d3139
+    tool_fg: 0xffe6e9ef
+    dim_gray: 0x8e96a4
+    emboss_highlight_color: 0x8c424752   # 左上亮影
+    emboss_shadow_color: 0xa60e1014      # 右下暗影
+    emboss_rim_color: 0x3a4150         # 鍵面內側細邊
+    emboss_corner_color: 0xee8342  # 右上角長按小字
+    emboss_shadow_offset: 3
+    emboss_shadow_blur: 6
+  preset_color_schemes/sogou_dark:    # 12-08 使用者：跟 X200 搜狗一模一樣（深色）；12-29 起不是預設，設定裡選
+    name: 原本的深色
     author: rime-config
     back_color: 0x393a40              # 工具列（照 X200 搜狗截圖取色）
     border_color: 0x393a40

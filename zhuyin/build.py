@@ -106,6 +106,9 @@ def once(pat, new, s, flags=re.S | re.M):
 
 # 中文鍵盤整段換掉（到英文鍵盤前的說明為止）
 src = once(r'^  "preset_keyboards/default": &kb\n.*?(?=^  # [^\n]*\n  "preset_keyboards/english"|^  "preset_keyboards/english")', kb, src)
+# 12-29 淺色浮雕只改拼音、雙拼的預設；注音鍵盤沒說要換，預設留原本的深色，浮雕在設定裡選得到
+src = once(r"^  preset_color_schemes/default:", "  preset_color_schemes/emboss_light:", src)
+src = once(r"^  preset_color_schemes/sogou_dark:", "  preset_color_schemes/default:", src)
 # 數字頁：注音模式下數字鍵會變注音，所以固定英數
 src = once(r"^    name: 仿搜狗數字\n", "    name: 數字\n    ascii_mode: 1\n    reset_ascii_mode: true\n", src)
 # 多一排數字，整個鍵盤加高
