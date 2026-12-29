@@ -21,3 +21,7 @@
 ## 已知問題
 - 換新手機或重裝 App 要重寫 `files/clipsync.token`
 - `app/src/main/jni/librime-lua-deps` 子模組有本機異動，不要 commit
+
+## 12-29 21:45 雙拼鍵面檢討（還沒定案、X200 Pro 沒裝）
+- 使用者要：跟字母一樣的小字拿掉（v 也拿掉）、小字全放下方對齊、q w e t u a 的長按符號右移 1 像素（新設定 key_corner_offset_x，畫面寬 720 的 1 格）。草稿 docs/雙拼鍵面草稿-1229.yaml，他說好才寫進 rime-config。
+- 已知：剛部署完，工具列會停在「打字時」的高度（InputBarDelegate.applyBarHeight，V2126 看到一次），推測打一個字就恢復，沒驗。還沒修。

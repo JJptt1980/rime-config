@@ -310,7 +310,7 @@ class KeyView(
         cornerPaint.color = Emboss.current?.corner ?: 0xFFE67E22.toInt()
         cornerPaint.textSize = sp(10f)
         cornerPaint.typeface = theme.fonts.symbol
-        val x = width - paddingRight - sp(3f)
+        val x = width - paddingRight - sp(3f) + key.keyCornerOffsetX * keyboardView.embossUnit
         val y = paddingTop - cornerPaint.fontMetrics.top + sp(1f)
         canvas.drawText(text, x, y, cornerPaint)
     }

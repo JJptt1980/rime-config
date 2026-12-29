@@ -63,6 +63,8 @@ data class TextKeyboard(
         val keySymbolOffsetY: Float = 0f,
         val keyHintOffsetX: Float = 0f,
         val keyHintOffsetY: Float = 0f,
+        // 12-29 右上角長按符號再往右幾格（畫面寬 720 時的 1 像素），0＝原位
+        val keyCornerOffsetX: Float = 0f,
         val keyPressOffsetX: Float = 0f,
         val keyPressOffsetY: Float = 0f,
         val keyTextColor: String = "",

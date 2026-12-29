@@ -16,8 +16,7 @@ object ColorPickerDialog {
     // 12-29 只列自己做的樣式。原作者附的二十幾種跟這個鍵盤的按鍵不合（功能鍵沒底色），不列；主題裡沒有自己的才全列
     private val OWN = listOf("default", "emboss_light", "emboss_dark", "sogou_dark", "iphone_light")
 
-    internal fun <T> selectable(schemes: Map<String, T>): List<Map.Entry<String, T>> =
-        schemes.entries.filter { it.key in OWN }.sortedBy { OWN.indexOf(it.key) }.takeIf { it.size > 1 } ?: schemes.entries.toList()
+    internal fun <T> selectable(schemes: Map<String, T>): List<Map.Entry<String, T>> = schemes.entries.filter { it.key in OWN }.sortedBy { OWN.indexOf(it.key) }.takeIf { it.size > 1 } ?: schemes.entries.toList()
 
     fun build(
         scope: LifecycleCoroutineScope,

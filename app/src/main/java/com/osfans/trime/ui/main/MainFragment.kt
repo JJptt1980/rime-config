@@ -30,8 +30,8 @@ import com.osfans.trime.BuildConfig
 import com.osfans.trime.R
 import com.osfans.trime.ime.keyboard.VoiceModel
 import com.osfans.trime.ui.common.PaddingPreferenceFragment
-import com.osfans.trime.util.addCategory
 import com.osfans.trime.ui.main.settings.ColorPickerDialog
+import com.osfans.trime.util.addCategory
 import com.osfans.trime.util.addPreference
 import com.osfans.trime.util.navigateWithAnim
 import com.osfans.trime.util.setup
