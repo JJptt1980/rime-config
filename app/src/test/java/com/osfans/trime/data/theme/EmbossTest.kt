@@ -40,9 +40,10 @@ class EmbossTest :
             Emboss.from(light - "emboss_rim_color", parse).shouldBeNull()
         }
 
-        test("設定選單：自己的樣式排最上面，其他照原本順序") {
-            ColorPickerDialog.ownFirst(mapOf("steam" to 1, "sogou_dark" to 2, "dota" to 3, "emboss_dark" to 4, "default" to 5))
-                .map { it.key } shouldBe listOf("default", "emboss_dark", "sogou_dark", "steam", "dota")
+        test("設定選單：只列自己的樣式、照固定順序；主題沒有自己的才全列") {
+            ColorPickerDialog.selectable(mapOf("aqua" to 1, "sogou_dark" to 2, "dota" to 3, "emboss_dark" to 4, "default" to 5))
+                .map { it.key } shouldBe listOf("default", "emboss_dark", "sogou_dark")
+            ColorPickerDialog.selectable(mapOf("default" to 1, "aqua" to 2)).map { it.key } shouldBe listOf("default", "aqua")
         }
 
         test("模糊值換算；太小就不模糊") {

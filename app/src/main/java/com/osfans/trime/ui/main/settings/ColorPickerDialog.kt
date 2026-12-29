@@ -13,18 +13,18 @@ import com.osfans.trime.data.theme.ThemeManager
 import kotlinx.coroutines.launch
 
 object ColorPickerDialog {
-    // 12-29 自己的樣式排最上面，原作者附的二十幾種排後面
-    private val OWN = listOf("default", "emboss_light", "emboss_dark", "sogou_dark")
+    // 12-29 只列自己做的樣式。原作者附的二十幾種跟這個鍵盤的按鍵不合（功能鍵沒底色），不列；主題裡沒有自己的才全列
+    private val OWN = listOf("default", "emboss_light", "emboss_dark", "sogou_dark", "iphone_light")
 
-    internal fun <T> ownFirst(schemes: Map<String, T>): List<Map.Entry<String, T>> =
-        schemes.entries.sortedBy { OWN.indexOf(it.key).let { i -> if (i < 0) OWN.size else i } }
+    internal fun <T> selectable(schemes: Map<String, T>): List<Map.Entry<String, T>> =
+        schemes.entries.filter { it.key in OWN }.sortedBy { OWN.indexOf(it.key) }.takeIf { it.size > 1 } ?: schemes.entries.toList()
 
     fun build(
         scope: LifecycleCoroutineScope,
         context: Context,
         afterConfirm: (suspend () -> Unit)? = null,
     ): AlertDialog {
-        val presetSchemes = ownFirst(ThemeManager.activeTheme.presetColorSchemes)
+        val presetSchemes = selectable(ThemeManager.activeTheme.presetColorSchemes)
         val currentScheme = ColorManager.activeColorScheme
         val currentIndex = presetSchemes.indexOfFirst { it.value == currentScheme }
         return AlertDialog
@@ -49,9 +49,5 @@ object ColorPickerDialog {
                 }
                 setNegativeButton(android.R.string.cancel, null)
             }.create()
-            .apply {
-                // 系統會捲到目前選的那個，把第一個藏在上面；選的是自己的樣式就從頭顯示
-                if (currentIndex in 0 until OWN.size) setOnShowListener { listView?.post { listView?.setSelection(0) } }
-            }
     }
 }
