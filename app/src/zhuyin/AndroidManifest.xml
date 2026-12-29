@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 注音鍵盤（給家人、可發布）：不借辨識給別的 App、不讓系統備份打字資料 -->
+<!-- 注音鍵盤（給家人、可發布）：不讓系統備份打字資料。語音包只借給同一把簽章的 App（12-29 浮動語音共用） -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!-- 名字不能跟自己用的雙拼一樣：簽章不同，手機會拒絕安裝（12-29 Y21 實測） -->
     <permission
         android:name="com.jjptt.permission.LOCAL_ASR"
         tools:node="remove" />
+    <permission
+        android:name="com.jjptt.permission.VOICE_PACK"
+        android:protectionLevel="signature" />
     <application
         android:allowBackup="false"
         tools:replace="android:allowBackup">
         <provider
             android:name=".provider.LocalAsrProvider"
             android:authorities="${applicationId}.localasr"
-            tools:node="remove" />
+            android:permission="com.jjptt.permission.VOICE_PACK"
+            tools:replace="android:permission" />
         <!-- 中英文語音模型下載完，App 沒開著也會檢查、啟用 -->
         <receiver
             android:name=".ime.keyboard.VoiceModel$DoneReceiver"

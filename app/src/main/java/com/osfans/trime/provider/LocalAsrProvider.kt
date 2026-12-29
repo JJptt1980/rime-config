@@ -78,7 +78,8 @@ class LocalAsrProvider : ContentProvider() {
     override fun update(uri: Uri, v: ContentValues?, s: String?, a: Array<out String>?) = 0
 
     companion object {
-        const val PERM = "com.jjptt.permission.LOCAL_ASR"
+        /** 公開的注音、拼音鍵盤用 VOICE_PACK，自己用的雙拼用 LOCAL_ASR；要跟 manifest 一致 */
+        val PERM = if (com.osfans.trime.BuildConfig.BUILD_TYPE in setOf("zhuyin", "pinyin")) "com.jjptt.permission.VOICE_PACK" else "com.jjptt.permission.LOCAL_ASR"
 
         /** 有 WAV 檔頭就找 data 區塊；沒有就當成純 PCM。 */
         fun pcmOf(b: ByteArray): ByteArray {
