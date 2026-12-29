@@ -156,6 +156,38 @@ object MacVoice {
         }
     }
 
+    /** 12-14 失敗時講清楚是哪一段斷掉，並寫進 macvoice.log */
+    private class MacFail(val why: String, cause: Exception) : Exception(cause.message, cause)
+
+    /** 送到 Mac 辨識；鍵盤和浮動語音按鈕共用。失敗丟 MacFail。 */
+    private fun askMac(server: String, data: ByteArray): String {
+        val t0 = System.currentTimeMillis()
+        var stage = "連線"
+        try {
+            val conn = URL(server).openConnection() as HttpURLConnection
+            conn.connectTimeout = 3000
+            // 12-16 Mac 卡住時不要等滿 60 秒：正常一句 1～3 秒，給 15 秒＋錄音長度，逾時就換手機辨識
+            conn.readTimeout = 15000 + (data.size * 1000L / (RATE * 2)).toInt()
+            conn.requestMethod = "POST"
+            conn.doOutput = true
+            conn.setRequestProperty("Content-Type", "audio/wav")
+            conn.outputStream.use { it.write(wav(data)) }
+            stage = "等辨識"
+            val code = conn.responseCode
+            if (code != 200) throw RuntimeException("HTTP $code")
+            return conn.inputStream.bufferedReader(Charsets.UTF_8).readText().trim()
+        } catch (e: Exception) {
+            val why = when {
+                e is java.net.SocketTimeoutException && stage == "連線" -> "手機連不到 Mac（3 秒沒回應：手機網路、Tailscale 或 Mac 睡著）"
+                e is java.net.ConnectException || e is java.net.NoRouteToHostException -> "手機連不到 Mac（${e.javaClass.simpleName}：網路或 Tailscale 斷了）"
+                e is java.net.SocketTimeoutException -> "Mac 有收到，但 ${(System.currentTimeMillis() - t0) / 1000} 秒沒辨識完（語音服務卡住）"
+                e.message?.startsWith("HTTP") == true -> "Mac 語音服務出錯（${e.message}）"
+                else -> "$stage 失敗（${e.javaClass.simpleName}）"
+            }
+            throw MacFail(why, e)
+        }
+    }
+
     private fun stopAndSend(ctx: Context, commit: (String) -> Unit, fallback: () -> Unit) {
         releaseRecorder()
         val data = synchronized(pcm) { pcm.toByteArray() }
@@ -167,9 +199,7 @@ object MacVoice {
         }
         toast(ctx, "辨識中…")
         thread(name = "mac-voice-send") {
-            // 12-14 失敗時講清楚是哪一段斷掉，並寫進 macvoice.log
             val t0 = System.currentTimeMillis()
-            var stage = "連線"
             val server = server()
             if (server == null) {
                 val text = try {
@@ -192,28 +222,11 @@ object MacVoice {
                 return@thread
             }
             try {
-                val conn = URL(server).openConnection() as HttpURLConnection
-                conn.connectTimeout = 3000
-                // 12-16 Mac 卡住時不要等滿 60 秒：正常一句 1～3 秒，給 15 秒＋錄音長度，逾時就換手機辨識
-                conn.readTimeout = 15000 + (data.size * 1000L / (RATE * 2)).toInt()
-                conn.requestMethod = "POST"
-                conn.doOutput = true
-                conn.setRequestProperty("Content-Type", "audio/wav")
-                conn.outputStream.use { it.write(wav(data)) }
-                stage = "等辨識"
-                val code = conn.responseCode
-                if (code != 200) throw RuntimeException("HTTP $code")
-                val text = conn.inputStream.bufferedReader(Charsets.UTF_8).readText().trim()
+                val text = askMac(server, data)
                 log(ctx, "ok ${System.currentTimeMillis() - t0}ms ${text.length}字")
                 main.post { if (text.isNotEmpty()) commit(text) else toast(ctx, "沒聽到內容") }
-            } catch (e: Exception) {
-                val why = when {
-                    e is java.net.SocketTimeoutException && stage == "連線" -> "手機連不到 Mac（3 秒沒回應：手機網路、Tailscale 或 Mac 睡著）"
-                    e is java.net.ConnectException || e is java.net.NoRouteToHostException -> "手機連不到 Mac（${e.javaClass.simpleName}：網路或 Tailscale 斷了）"
-                    e is java.net.SocketTimeoutException -> "Mac 有收到，但 ${(System.currentTimeMillis() - t0) / 1000} 秒沒辨識完（語音服務卡住）"
-                    e.message?.startsWith("HTTP") == true -> "Mac 語音服務出錯（${e.message}）"
-                    else -> "$stage 失敗（${e.javaClass.simpleName}）"
-                }
+            } catch (e: MacFail) {
+                val why = e.why
                 log(ctx, "fail ${System.currentTimeMillis() - t0}ms $why ${e.message}")
                 if (localModel(ctx) != null) {
                     toast(ctx, "$why，改用手機辨識…")
@@ -344,6 +357,21 @@ object MacVoice {
             null to "fail"
         } finally {
             localLock.unlock()
+        }
+    }
+
+    /** 12-29 浮動語音按鈕：跟鍵盤的麥克風同一套，先 Mac、不通才手機。回傳 (文字, 錯誤碼) */
+    fun dictateForApp(ctx: Context, pcm: ByteArray): Pair<String?, String?> {
+        val server = server() ?: return transcribeForApp(ctx, pcm)
+        return try {
+            val t0 = System.currentTimeMillis()
+            val text = askMac(server, pcm)
+            log(ctx, "float ok ${System.currentTimeMillis() - t0}ms ${text.length}字")
+            text to null
+        } catch (e: MacFail) {
+            log(ctx, "float fail ${e.why} ${e.message}")
+            val (text, err) = transcribeForApp(ctx, pcm)
+            text to (if (err == "no_model") "mac_fail" else err)
         }
     }
 

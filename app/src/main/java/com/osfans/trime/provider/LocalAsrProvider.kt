@@ -39,7 +39,8 @@ class LocalAsrProvider : ContentProvider() {
                 out.putBoolean("busy", MacVoice.isLocalBusy())
             }
 
-            "transcribe" -> {
+            // dictate＝跟鍵盤麥克風一樣先 Mac、不通才手機（12-29 浮動語音按鈕）；transcribe＝只用手機
+            "transcribe", "dictate" -> {
                 val t0 = System.currentTimeMillis()
                 extras?.classLoader = ParcelFileDescriptor::class.java.classLoader
                 @Suppress("DEPRECATION")
@@ -51,7 +52,7 @@ class LocalAsrProvider : ContentProvider() {
                     out.putString("error", "bad_input")
                     return out
                 }
-                val (text, err) = MacVoice.transcribeForApp(ctx, pcm)
+                val (text, err) = if (method == "dictate") MacVoice.dictateForApp(ctx, pcm) else MacVoice.transcribeForApp(ctx, pcm)
                 out.putBoolean("ok", err == null)
                 text?.let { out.putString("text", it) }
                 err?.let { out.putString("error", it) }
