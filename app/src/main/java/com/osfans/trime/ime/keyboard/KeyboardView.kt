@@ -99,6 +99,21 @@ class KeyboardView(
     internal val embossUnit: Float
         get() = width / Emboss.WIDTH_UNITS
 
+    private var keyFace: KeyFace? = null
+    private var keyFaceWidth = -1
+
+    /** 符號和小字自動排位的結果；大小沒變就不重算。沒開這個設定是 null，照原本的畫 */
+    internal fun keyFace(): KeyFace? {
+        if (!keyboard.keyFaceFit || width <= 0) return null
+        if (keyFaceWidth != width) {
+            keyFaceWidth = width
+            keyFace = children.filterIsInstance<KeyView>().toList().let { views ->
+                views.firstOrNull { it.isLetterFace }?.fitFace(views.filter { it.isLetterFace }, embossUnit)
+            }
+        }
+        return keyFace
+    }
+
     private fun embossShadows(): Bitmap? {
         val emboss = Emboss.current
         if (emboss == null || width <= 0 || height <= 0) {

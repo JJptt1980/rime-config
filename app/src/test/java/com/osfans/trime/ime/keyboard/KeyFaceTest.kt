@@ -1,0 +1,69 @@
+/*
+ * SPDX-FileCopyrightText: 2015 - 2026 Rime community
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package com.osfans.trime.ime.keyboard
+
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.floats.shouldBeGreaterThan
+import io.kotest.matchers.floats.shouldBeLessThanOrEqual
+import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
+
+class KeyFaceTest :
+    FunSpec({
+        // 假字型：一般小寫高 0.55，高個子 0.73，有尾巴的往下 0.2；m、w 特別寬
+        val glyphs =
+            object : KeyFace.Glyphs {
+                private fun wide(c: Char) = when (c) {
+                    'm', 'w' -> 0.85f
+                    'i', 'l', 'j', 'f', 't', 'r', ' ' -> 0.3f
+                    '@', '%', '&' -> 0.95f
+                    else -> 0.58f
+                }
+
+                override fun ink(text: String): KeyFace.Ink {
+                    val tall = text.any { it in "bdfhklti@%&「(" }
+                    val tail = text.any { it in "qpgyj" }
+                    return KeyFace.Ink(0.04f, if (tall) -0.73f else -0.55f, advance(text) - 0.04f, if (tail) 0.2f else 0.01f)
+                }
+
+                override fun advance(text: String) = text.sumOf { wide(it).toDouble() }.toFloat()
+
+                override val centerToBaseline = 0.35f
+            }
+        val phones = listOf(Triple(1260f, 164f, 85f), Triple(1080f, 147f, 70f), Triple(720f, 95f, 49f))
+
+        fun cells(w: Float) = listOf(
+            KeyFace.Cell(w * 0.09f, "q", "%", "iu"),
+            KeyFace.Cell(w * 0.09f, "w", "~", "ei"),
+            KeyFace.Cell(w * 0.09f, "r", "「", "uan van"),
+            KeyFace.Cell(w * 0.102f, "a", "@", " "),
+            KeyFace.Cell(w * 0.102f, "l", ")", "iang uang"),
+            KeyFace.Cell(w * 0.1f, "m", "?", "ian"),
+            KeyFace.Cell(w * 0.09f, "p", "&", "ie"),
+        )
+
+        phones.forEach { (w, h, em) ->
+            test("寬 $w：符號、小字都不碰大字母，也不超出鍵面") {
+                val unit = w / 720
+                val f = KeyFace.fit(glyphs, cells(w), h, em, 0f, unit).shouldNotBeNull()
+                cells(w).forEach { c ->
+                    KeyFace.clear(glyphs, c, f, em, 2 * unit) shouldBe true
+                    if (c.hint.isNotBlank()) {
+                        KeyFace.hintWidth(glyphs, c.hint) * f.hintSize shouldBeLessThanOrEqual c.width - 2 * f.margin + 0.01f
+                        val hintTop = f.hintBaseline + glyphs.ink(c.hint).top * f.hintSize
+                        hintTop shouldBeGreaterThan f.letterBaseline + glyphs.ink(c.letter).bottom * em
+                        f.hintBaseline + glyphs.ink(c.hint).bottom * f.hintSize shouldBeLessThanOrEqual h
+                    }
+                }
+            }
+        }
+
+        test("太大的符號縮到同一個外框，小的不放大") {
+            KeyFace.symbolScale(KeyFace.Ink(0f, -0.73f, 0.96f, 0f)) * 0.96f shouldBeLessThanOrEqual 0.7201f
+            KeyFace.symbolScale(KeyFace.Ink(0f, -0.7f, 0.1f, -0.5f)) shouldBe 1f
+        }
+    })

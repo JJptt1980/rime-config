@@ -295,7 +295,8 @@ class KeyView(
 
         val hint = key.hint
         if (hint.isNotEmpty()) {
-            drawSymbol(canvas, hint, isTop = false)
+            val face = keyboardView.keyFace()?.takeIf { isLetterFace }
+            if (face != null) drawFittedHint(canvas, hint, face) else drawSymbol(canvas, hint, isTop = false)
         }
 
         // 12-11 長按符號畫在右上角，用不同顏色（試做版）
@@ -306,11 +307,79 @@ class KeyView(
 
     private val cornerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.RIGHT }
 
+    /** 量字的邊界用：字級 1000 量一次，換算成字級 1 */
+    private val glyphs = object : KeyFace.Glyphs {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 1000f }
+        private val box = Rect()
+        private fun paintFor(text: String) = p.apply { typeface = if (text.length == 1 && text[0] in 'a'..'z') theme.fonts.key else theme.fonts.symbol }
+
+        override fun ink(text: String): KeyFace.Ink {
+            paintFor(text).getTextBounds(text, 0, text.length, box)
+            return KeyFace.Ink(box.left / 1000f, box.top / 1000f, box.right / 1000f, box.bottom / 1000f)
+        }
+
+        override fun advance(text: String) = paintFor(text).measureText(text) / 1000f
+
+        override val centerToBaseline: Float
+            get() = paintFor("a").fontMetrics.let { -(it.ascent + it.descent) / 2000f }
+    }
+
+    /** 字母鍵才參加自動排位；shift、空白、標點照原本的 */
+    internal val isLetterFace: Boolean
+        get() = key.width > 0 && baseLetter != null
+
+    private val baseLetter: String?
+        get() = key.click?.getLabel(keyboard)?.lowercase()?.takeIf { it.length == 1 && it[0] in 'a'..'z' }
+
+    private val cornerLabel: String
+        get() = key.longClick?.takeIf { !it.isFunctional }?.getLabel(keyboard)?.takeIf { it.isNotBlank() && it.length <= 2 }.orEmpty()
+
+    internal fun fitFace(views: List<KeyView>, unit: Float): KeyFace? = KeyFace.fit(
+        glyphs,
+        views.map { KeyFace.Cell(it.faceRect().width(), it.baseLetter!!, it.cornerLabel, it.key.hint) },
+        faceRect().height(),
+        sp(keyboardView.keyTextSize),
+        sp(if (key.isPressed) key.keyTextOffsetY - key.keyPressOffsetY else key.keyTextOffsetY),
+        unit,
+    )
+
+    private fun drawFittedHint(canvas: Canvas, hint: String, face: KeyFace) {
+        if (keyboardView.hideKeyHint || hint.isBlank()) return
+        symbolPaint.apply {
+            color = key.getSymbolColor()
+            textSize = face.hintSize
+            typeface = theme.fonts.symbol
+            textScaleX = KeyFace.HINT_SCALE_X
+            textAlign = Paint.Align.LEFT
+        }
+        var x = faceRect().centerX() - KeyFace.hintWidth(glyphs, hint) * face.hintSize / 2
+        KeyFace.hintParts(hint).forEach {
+            canvas.drawText(it, x, paddingTop + face.hintBaseline, symbolPaint)
+            x += symbolPaint.measureText(it) + KeyFace.hintGap(glyphs) * face.hintSize
+        }
+        symbolPaint.textScaleX = 1f
+        symbolPaint.textAlign = Paint.Align.CENTER
+    }
+
+    private fun drawFittedCorner(canvas: Canvas, text: String, face: KeyFace) {
+        val ink = glyphs.ink(text)
+        val size = face.symbolSize * if (text.length == 1) KeyFace.symbolScale(ink) else 1f
+        cornerPaint.color = Emboss.current?.corner ?: 0xFFE67E22.toInt()
+        cornerPaint.textSize = size
+        cornerPaint.typeface = theme.fonts.symbol
+        cornerPaint.textAlign = Paint.Align.LEFT
+        val x = width - paddingRight - face.margin - ink.right * size
+        val y = paddingTop + face.symbolCenterY - (ink.top + ink.bottom) / 2 * size
+        canvas.drawText(text, x, y, cornerPaint)
+        cornerPaint.textAlign = Paint.Align.RIGHT
+    }
+
     private fun drawCorner(canvas: Canvas, text: String) {
+        keyboardView.keyFace()?.let { return drawFittedCorner(canvas, text, it) }
         cornerPaint.color = Emboss.current?.corner ?: 0xFFE67E22.toInt()
         cornerPaint.textSize = sp(10f)
         cornerPaint.typeface = theme.fonts.symbol
-        val x = width - paddingRight - sp(3f) + key.keyCornerOffsetX * keyboardView.embossUnit
+        val x = width - paddingRight - sp(3f)
         val y = paddingTop - cornerPaint.fontMetrics.top + sp(1f)
         canvas.drawText(text, x, y, cornerPaint)
     }
@@ -372,7 +441,9 @@ class KeyView(
             val fontMetrics = textPaint.fontMetrics
             val adjustmentY = -(fontMetrics.ascent + fontMetrics.descent) / 2f
 
-            canvas.drawText(label, centerX + sp(key.keyTextOffsetX), centerY + adjustmentY + sp(key.keyTextOffsetY), textPaint)
+            val face = keyboardView.keyFace()?.takeIf { isLetterFace }
+            val y = if (face != null) paddingTop + face.letterBaseline + (if (key.isPressed) sp(key.keyPressOffsetY) else 0f) else centerY + adjustmentY + sp(key.keyTextOffsetY)
+            canvas.drawText(label, centerX + sp(key.keyTextOffsetX), y, textPaint)
         }
     }
 

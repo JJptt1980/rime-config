@@ -82,6 +82,7 @@ class Keyboard(
     /** Keyboard default ascii mode  */
     val asciiMode = selfConfig?.asciiMode == 1
     val resetAsciiMode = selfConfig?.resetAsciiMode ?: true
+    val keyFaceFit = selfConfig?.keyFaceFit ?: false
     var lastAsciiMode: Boolean = asciiMode
 
     val landscapeKeyboard: String? = selfConfig?.landscapeKeyboard

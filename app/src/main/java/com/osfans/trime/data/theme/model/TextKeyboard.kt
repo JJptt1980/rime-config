@@ -37,6 +37,8 @@ data class TextKeyboard(
     val keyHintOffsetY: Float = 0f,
     val keyPressOffsetX: Float = 0f,
     val keyPressOffsetY: Float = 0f,
+    // 12-29 右上角符號、下方小字自動排到不碰大字母，見 KeyFace
+    val keyFaceFit: Boolean = false,
     val importPreset: String = "",
     val keys: List<TextKey> = emptyList(),
 ) {
@@ -63,8 +65,6 @@ data class TextKeyboard(
         val keySymbolOffsetY: Float = 0f,
         val keyHintOffsetX: Float = 0f,
         val keyHintOffsetY: Float = 0f,
-        // 12-29 右上角長按符號再往右幾格（畫面寬 720 時的 1 像素），0＝原位
-        val keyCornerOffsetX: Float = 0f,
         val keyPressOffsetX: Float = 0f,
         val keyPressOffsetY: Float = 0f,
         val keyTextColor: String = "",

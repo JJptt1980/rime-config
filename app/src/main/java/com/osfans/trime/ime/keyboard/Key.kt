@@ -92,7 +92,6 @@ class Key(
         get() = field + keyOffsetX
     var keyHintOffsetY = 0f
         get() = field + keyOffsetY
-    val keyCornerOffsetX: Float = keyDef?.keyCornerOffsetX ?: 0f
     var keyPressOffsetX = 0f
     var keyPressOffsetY = 0f
 
