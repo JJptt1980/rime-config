@@ -13,10 +13,13 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.KeyEvent
+import androidx.core.content.ContextCompat
 import com.mikepenz.iconics.IconicsDrawable
 import com.mikepenz.iconics.utils.sizeDp
+import com.osfans.trime.R
 import com.osfans.trime.data.theme.Emboss
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.ime.core.TrimeInputMethodService
@@ -54,7 +57,7 @@ class KeyView(
         textAlign = Paint.Align.CENTER
     }
 
-    private var cachedIcon: IconicsDrawable? = null
+    private var cachedIcon: Drawable? = null
     private var cachedIconName: String? = null
 
     private val cachedLocation = intArrayOf(0, 0)
@@ -368,7 +371,7 @@ class KeyView(
         cornerPaint.textSize = size
         cornerPaint.typeface = theme.fonts.symbol
         cornerPaint.textAlign = Paint.Align.LEFT
-        val x = width - paddingRight - face.margin - ink.right * size
+        val x = faceRect().centerX() - (ink.left + ink.right) / 2 * size
         val y = paddingTop + face.symbolCenterY - (ink.top + ink.bottom) / 2 * size
         canvas.drawText(text, x, y, cornerPaint)
         cornerPaint.textAlign = Paint.Align.RIGHT
@@ -422,6 +425,23 @@ class KeyView(
     internal val embossRadius: Float
         get() = dp(key.roundCorner)
 
+    /** 12-29 使用者：像 Mac 的「中/英」兩字一樣大；正在用的那個深色，另一個淡色 */
+    private fun drawModeLabel(canvas: Canvas, centerX: Float, y: Float) {
+        val active = if (keyboard.asciiMode) MODE_LABEL.lastIndex else 0
+        var x = centerX - textPaint.measureText(MODE_LABEL) / 2
+        val alpha = textPaint.alpha
+        textPaint.textAlign = Paint.Align.LEFT
+        MODE_LABEL.forEachIndexed { i, c ->
+            textPaint.alpha = if (i == active) alpha else alpha * 2 / 5
+            canvas.drawText(c.toString(), x, y, textPaint)
+            x += textPaint.measureText(c.toString())
+        }
+        textPaint.alpha = alpha
+        textPaint.textAlign = Paint.Align.CENTER
+    }
+
+    private val labelBounds = Rect()
+
     private fun drawLabel(canvas: Canvas, label: String) {
         val textColor = key.getTextColor()
         val textSize = sp(key.keyTextSize.takeIf { it > 0 } ?: if (label.length > 1 && !label.isIconFont) keyboardView.keyLongTextSize else keyboardView.keyTextSize)
@@ -442,8 +462,17 @@ class KeyView(
             val adjustmentY = -(fontMetrics.ascent + fontMetrics.descent) / 2f
 
             val face = keyboardView.keyFace()?.takeIf { isLetterFace }
-            val y = if (face != null) paddingTop + face.letterBaseline + (if (key.isPressed) sp(key.keyPressOffsetY) else 0f) else centerY + adjustmentY + sp(key.keyTextOffsetY)
-            canvas.drawText(label, centerX + sp(key.keyTextOffsetX), y, textPaint)
+            var y = if (face != null) paddingTop + face.letterBaseline + (if (key.isPressed) sp(key.keyPressOffsetY) else 0f) else centerY + adjustmentY + sp(key.keyTextOffsetY)
+            var shiftX = 0f
+            if (keyboardView.keyFace() != null) {
+                textPaint.getTextBounds(label, 0, label.length, labelBounds)
+                shiftX = KeyFace.centerShift(textPaint.measureText(label), labelBounds.left.toFloat(), labelBounds.right.toFloat())
+                if (KeyFace.isFullWidthPunctuation(label)) {
+                    y = centerY - labelBounds.exactCenterY() + if (key.isPressed) sp(key.keyPressOffsetY) else 0f
+                }
+            }
+            val x = centerX + shiftX + sp(key.keyTextOffsetX)
+            if (label == MODE_LABEL) drawModeLabel(canvas, x, y) else canvas.drawText(label, x, y, textPaint)
         }
     }
 
@@ -462,9 +491,14 @@ class KeyView(
         val icon = if (cachedIconName == cmdName) {
             cachedIcon!!
         } else {
-            IconicsDrawable(context, cmdName).apply {
-                sizeDp = size
-            }.also {
+            // 12-29 使用者：Enter、退格、Shift 要像 Mac 鍵盤的圓角細線
+            val lineIcon = LINE_ICONS[cmdName]?.takeIf { keyboard.keyFaceFit }
+            val icon = if (lineIcon != null) {
+                ContextCompat.getDrawable(context, lineIcon)!!.mutate()
+            } else {
+                IconicsDrawable(context, cmdName).apply { sizeDp = size }
+            }
+            icon.also {
                 cachedIcon = it
                 cachedIconName = cmdName
             }
@@ -524,5 +558,14 @@ class KeyView(
                 canvas.drawText(lines[i], centerX, lineY, symbolPaint)
             }
         }
+    }
+
+    private companion object {
+        const val MODE_LABEL = "中/英"
+        val LINE_ICONS = mapOf(
+            "cmd_keyboard_return" to R.drawable.ic_key_return_line,
+            "cmd_backspace_outline" to R.drawable.ic_key_backspace_line,
+            "cmd_apple_keyboard_shift" to R.drawable.ic_key_shift_line,
+        )
     }
 }

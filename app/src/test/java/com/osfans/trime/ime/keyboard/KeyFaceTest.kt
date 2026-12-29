@@ -7,6 +7,7 @@
 package com.osfans.trime.ime.keyboard
 
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.floats.shouldBeGreaterThan
 import io.kotest.matchers.floats.shouldBeLessThanOrEqual
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -60,6 +61,16 @@ class KeyFaceTest :
                     }
                 }
             }
+        }
+
+        test("字母照筆畫置中：左邊空比較多的往左移") {
+            KeyFace.centerShift(0.4f, 0.1f, 0.4f) shouldBe (-0.05f plusOrMinus 0.0001f)
+            KeyFace.centerShift(0.4f, 0.1f, 0.3f) shouldBe (0f plusOrMinus 0.0001f)
+        }
+
+        test("全形逗號、句號要連上下一起置中，字母和數字不用") {
+            listOf("，", "。").all { KeyFace.isFullWidthPunctuation(it) } shouldBe true
+            listOf("q", "1", "123", "!?#", "中").none { KeyFace.isFullWidthPunctuation(it) } shouldBe true
         }
 
         test("太大的符號縮到同一個外框，小的不放大") {

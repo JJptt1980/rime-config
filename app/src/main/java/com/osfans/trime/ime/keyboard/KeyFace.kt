@@ -9,7 +9,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * 12-29 使用者：右上角符號、下方韻母各自一樣大、排在同一條線、都不碰到大字母。
+ * 12-29 使用者：大字母正上方的符號、下方韻母各自一樣大、排在同一條線、都不碰到大字母。
  * 每支手機的字級和鍵寬比例不同，寫死數字總有一支會碰到，所以照字的筆畫邊界算。
  * 鍵盤設定 `key_face_fit: true` 才用；長度單位都是像素，字的邊界以字級 1 為準、相對基準線（上負下正）。
  */
@@ -35,7 +35,7 @@ class KeyFace(
         val centerToBaseline: Float
     }
 
-    /** 一顆字母鍵：鍵面寬、大字母、右上角符號、下方小字 */
+    /** 一顆字母鍵：鍵面寬、大字母、上方符號、下方小字 */
     class Cell(val width: Float, val letter: String, val symbol: String, val hint: String)
 
     companion object {
@@ -60,17 +60,18 @@ class KeyFace(
 
         fun symbolScale(ink: Ink): Float = min(1f, SYMBOL_BOX / max(max(ink.width, ink.height), 0.01f))
 
-        /** 符號碰不到大字母：不是在它右邊，就是在它上面 */
+        /** 照看得到的筆畫左右置中，要比照預留寬度置中多移多少；j 會往右、r p 會往左 */
+        fun centerShift(advance: Float, inkLeft: Float, inkRight: Float): Float = advance / 2 - (inkLeft + inkRight) / 2
+
+        /** 全形逗號、句號的字在框的左下角，要連上下一起置中 */
+        fun isFullWidthPunctuation(label: String) = label.length == 1 && label[0] in "，。、；：！？"
+
+        /** 符號在大字母正上方，中間要留空 */
         internal fun clear(g: Glyphs, c: Cell, f: KeyFace, letterSize: Float, gap: Float): Boolean {
             if (c.symbol.isBlank()) return true
             val s = g.ink(c.symbol)
-            val size = f.symbolSize * symbolScale(s)
-            val letter = g.ink(c.letter)
-            val letterRight = c.width / 2 + (letter.right - g.advance(c.letter) / 2) * letterSize
-            val symbolLeft = c.width - f.margin - s.width * size
-            val letterTop = f.letterBaseline + letter.top * letterSize
-            val symbolBottom = f.symbolCenterY + s.height * size / 2
-            return symbolLeft - letterRight >= gap || letterTop - symbolBottom >= gap
+            val symbolBottom = f.symbolCenterY + s.height * f.symbolSize * symbolScale(s) / 2
+            return f.letterBaseline + g.ink(c.letter).top * letterSize - symbolBottom >= gap
         }
 
         /** [unit]＝畫面寬 720 時的 1 像素 */

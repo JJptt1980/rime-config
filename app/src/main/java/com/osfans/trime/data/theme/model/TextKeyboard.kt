@@ -37,7 +37,7 @@ data class TextKeyboard(
     val keyHintOffsetY: Float = 0f,
     val keyPressOffsetX: Float = 0f,
     val keyPressOffsetY: Float = 0f,
-    // 12-29 右上角符號、下方小字自動排到不碰大字母，見 KeyFace
+    // 12-29 上方符號、下方小字自動排到不碰大字母，見 KeyFace
     val keyFaceFit: Boolean = false,
     val importPreset: String = "",
     val keys: List<TextKey> = emptyList(),
