@@ -77,7 +77,7 @@ class ThemeColors internal constructor(
     val textColor: Int get() = color(ColorKey.TEXT_COLOR)
 
     @ColorInt
-    private fun color(key: ColorKey): Int = when (val value = table[key]) {
+    internal fun color(key: ColorKey): Int = when (val value = table[key]) {
         is ColorTable.Value.Color -> value.argb
         else -> throw IllegalArgumentException("'${key.key}' is not a color")
     }

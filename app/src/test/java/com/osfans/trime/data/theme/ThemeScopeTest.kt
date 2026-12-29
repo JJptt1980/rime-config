@@ -59,6 +59,19 @@ class ThemeScopeTest :
                 s.colors.candidateTextColor shouldBe 0x445566
             }
         }
+        Given("工具列用的顏色名稱，這個配色沒寫") {
+            // 12-29 選「碧水」時 tool_fg 找不到，整個 App 當掉
+            val s = scope()
+            s.updateScheme(schemeA)
+            Then("改用替代色，不當機") {
+                s.colorOr("tool_fg", ColorKey.CANDIDATE_TEXT_COLOR) shouldBe 0x112233
+                s.colorOr("", ColorKey.CANDIDATE_TEXT_COLOR) shouldBe 0x112233
+            }
+            Then("有寫就用寫的") {
+                s.updateScheme(schemeA + ("tool_fg" to "#778899"))
+                s.colorOr("tool_fg", ColorKey.CANDIDATE_TEXT_COLOR) shouldBe 0x778899
+            }
+        }
         Given("a scope with an unresolvable scheme key") {
             val s = scope()
             s.updateScheme(mapOf("candidate_text_color" to "not-a-color"))

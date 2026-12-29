@@ -56,6 +56,13 @@ class ThemeScope internal constructor(
     /** Resolves a color key through this scope; theme-only keys resolve via the fallback chain. */
     fun color(key: String): Int = ColorManager.resolveColor(this, key)
 
+    /** 12-29 主題自己取的顏色名稱（例如 tool_fg），這個配色沒寫就改用 [fallback]，不當機。 */
+    fun colorOr(key: String, fallback: ColorKey): Int {
+        if (key.isEmpty()) return colors.color(fallback)
+        val raw = ColorTable.resolveRaw(key, requireNotNull(activeColorScheme), theme.fallbackColors)
+        return parseColor(raw ?: key) ?: colors.color(fallback)
+    }
+
     /** Resolves a drawable key (a color or an image asset) through this scope. */
     fun drawable(key: String): Drawable? = ColorManager.resolveDrawable(this, key)
 

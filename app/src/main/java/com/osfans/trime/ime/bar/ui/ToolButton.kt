@@ -20,6 +20,7 @@ import androidx.annotation.DrawableRes
 import androidx.core.view.isVisible
 import com.mikepenz.iconics.IconicsDrawable
 import com.mikepenz.iconics.utils.sizeDp
+import com.osfans.trime.data.theme.ColorKey
 import com.osfans.trime.data.theme.ThemeScope
 import com.osfans.trime.data.theme.model.ToolBar
 import com.osfans.trime.ime.core.AutoScaleTextView
@@ -146,8 +147,8 @@ class ToolButton(context: Context, private val scope: ThemeScope) : GestureFrame
         colorStateList = ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
             intArrayOf(
-                scope.color(fg.highlight.ifEmpty { "hilited_candidate_text_color" }),
-                scope.color(fg.normal.ifEmpty { "candidate_text_color" }),
+                scope.colorOr(fg.highlight, ColorKey.HILITED_CANDIDATE_TEXT_COLOR),
+                scope.colorOr(fg.normal, ColorKey.CANDIDATE_TEXT_COLOR),
             ),
         )
         label.setTextColor(colorStateList)
@@ -221,9 +222,9 @@ class ToolButton(context: Context, private val scope: ThemeScope) : GestureFrame
 
     private fun backgroundStateDrawable(bg: ToolBar.Button.Background, highlight: Boolean): Drawable {
         val color = if (highlight) {
-            scope.color(bg.highlight.ifEmpty { "hilited_candidate_button_color" })
+            scope.colorOr(bg.highlight, ColorKey.HILITED_CANDIDATE_BUTTON_COLOR)
         } else {
-            bg.normal.takeIf { it.isNotEmpty() }?.let(scope::color) ?: 0
+            bg.normal.takeIf { it.isNotEmpty() }?.let { scope.colorOr(it, ColorKey.BACK_COLOR) } ?: 0
         }
         return when (bg.type) {
             ToolBar.Button.Background.Type.RECTANGLE -> GradientDrawable().apply {
