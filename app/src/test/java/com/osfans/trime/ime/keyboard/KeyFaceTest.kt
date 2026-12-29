@@ -68,9 +68,26 @@ class KeyFaceTest :
             KeyFace.centerShift(0.4f, 0.1f, 0.3f) shouldBe (0f plusOrMinus 0.0001f)
         }
 
-        test("全形逗號、句號要連上下一起置中，字母和數字不用") {
-            listOf("，", "。").all { KeyFace.isFullWidthPunctuation(it) } shouldBe true
-            listOf("q", "1", "123", "!?#", "中").none { KeyFace.isFullWidthPunctuation(it) } shouldBe true
+        test("標點要連上下一起置中，字母、數字、注音、底線不用") {
+            listOf("，", "。", ",", "-", "(").all { KeyFace.isCenteredPunctuation(it) } shouldBe true
+            listOf("q", "1", "123", "#+=", "中", "ㄅ", "_").none { KeyFace.isCenteredPunctuation(it) } shouldBe true
+        }
+
+        phones.forEach { (w, _, _) ->
+            test("寬 $w 的注音鍵盤：符號在上、注音字在下，不碰到也不超出") {
+                val unit = w / 720
+                val cells = listOf("ㄅ" to "@", "ㄆ" to "%", "g" to "&").map { (z, s) -> KeyFace.Cell(w * 0.08f, z, s, "") }
+                val h = 88 * unit
+                val em = 44 * unit
+                val f = KeyFace.fitCentered(glyphs, cells, h, em, unit).shouldNotBeNull()
+                val center = f.letterCenterY.shouldNotBeNull()
+                cells.forEach { c ->
+                    val half = glyphs.ink(c.letter).height * em / 2
+                    val s = glyphs.ink(c.symbol)
+                    center - half shouldBeGreaterThan f.symbolCenterY + s.height * KeyFace.symbolScale(s) * f.symbolSize / 2
+                    center + half shouldBeLessThanOrEqual h - f.margin
+                }
+            }
         }
 
         test("太大的符號縮到同一個外框，小的不放大") {

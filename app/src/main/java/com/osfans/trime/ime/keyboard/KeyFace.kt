@@ -20,6 +20,8 @@ class KeyFace(
     val symbolCenterY: Float,
     val letterBaseline: Float,
     val margin: Float,
+    /** 注音、數字頁：大字不排在同一條底線，改成各自以這個高度為中心；null＝用 [letterBaseline] */
+    val letterCenterY: Float? = null,
 ) {
     class Ink(val left: Float, val top: Float, val right: Float, val bottom: Float) {
         val width get() = right - left
@@ -63,8 +65,26 @@ class KeyFace(
         /** 照看得到的筆畫左右置中，要比照預留寬度置中多移多少；j 會往右、r p 會往左 */
         fun centerShift(advance: Float, inkLeft: Float, inkRight: Float): Float = advance / 2 - (inkLeft + inkRight) / 2
 
-        /** 全形逗號、句號的字在框的左下角，要連上下一起置中 */
-        fun isFullWidthPunctuation(label: String) = label.length == 1 && label[0] in "，。、；：！？"
+        /** 標點在字框裡有高有低，要連上下一起置中；底線例外，置中會跟減號分不出來 */
+        fun isCenteredPunctuation(label: String) = label.length == 1 && !label[0].isLetterOrDigit() && label[0] != '_'
+
+        /** 沒有英文字母的鍵盤（注音、數字頁）：符號在上面一條線，大字在剩下的地方置中 */
+        fun fitCentered(g: Glyphs, cells: List<Cell>, height: Float, letterSize: Float, unit: Float): KeyFace? {
+            if (cells.isEmpty() || height <= 0 || letterSize <= 0) return null
+            val margin = 2.6f * unit
+            val gap = 2f * unit
+            val tallest = cells.maxOf { g.ink(it.letter).height } * letterSize
+            var ratio = SYMBOL_MAX
+            while (ratio >= SYMBOL_MIN) {
+                val size = letterSize * ratio
+                val top = margin + unit + SYMBOL_BOX * size + gap
+                if (top + tallest <= height - margin) {
+                    return KeyFace(0f, 0f, size, margin + unit + SYMBOL_BOX * size / 2, 0f, margin, (top + height - margin) / 2)
+                }
+                ratio -= 0.01f
+            }
+            return null
+        }
 
         /** 符號在大字母正上方，中間要留空 */
         internal fun clear(g: Glyphs, c: Cell, f: KeyFace, letterSize: Float, gap: Float): Boolean {

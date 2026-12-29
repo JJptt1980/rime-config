@@ -332,7 +332,22 @@ class KeyView(
         get() = key.width > 0 && baseLetter != null
 
     private val baseLetter: String?
-        get() = key.click?.getLabel(keyboard)?.lowercase()?.takeIf { it.length == 1 && it[0] in 'a'..'z' }
+        get() = key.faceText.lowercase().takeIf { it.length == 1 && it[0] in 'a'..'z' }
+
+    /** 注音字、數字頁的 / - +：上面有符號的單一個字 */
+    internal val isCenteredFace: Boolean
+        get() = key.width > 0 && key.faceText.length == 1 && baseLetter == null && cornerLabel.isNotEmpty()
+
+    internal fun fitCenteredFace(views: List<KeyView>, unit: Float): KeyFace? = KeyFace.fitCentered(
+        glyphs,
+        views.map { KeyFace.Cell(it.faceRect().width(), it.key.faceText, it.cornerLabel, "") },
+        faceRect().height(),
+        faceTextSize,
+        unit,
+    )
+
+    private val faceTextSize: Float
+        get() = sp(key.keyTextSize.takeIf { it > 0 } ?: keyboardView.keyTextSize)
 
     private val cornerLabel: String
         get() = key.longClick?.takeIf { !it.isFunctional }?.getLabel(keyboard)?.takeIf { it.isNotBlank() && it.length <= 2 }.orEmpty()
@@ -341,7 +356,7 @@ class KeyView(
         glyphs,
         views.map { KeyFace.Cell(it.faceRect().width(), it.baseLetter!!, it.cornerLabel, it.key.hint) },
         faceRect().height(),
-        sp(keyboardView.keyTextSize),
+        faceTextSize,
         sp(if (key.isPressed) key.keyTextOffsetY - key.keyPressOffsetY else key.keyTextOffsetY),
         unit,
     )
@@ -464,11 +479,12 @@ class KeyView(
             val face = keyboardView.keyFace()?.takeIf { isLetterFace }
             var y = if (face != null) paddingTop + face.letterBaseline + (if (key.isPressed) sp(key.keyPressOffsetY) else 0f) else centerY + adjustmentY + sp(key.keyTextOffsetY)
             var shiftX = 0f
-            if (keyboardView.keyFace() != null) {
+            if (keyboard.keyFaceFit) {
                 textPaint.getTextBounds(label, 0, label.length, labelBounds)
                 shiftX = KeyFace.centerShift(textPaint.measureText(label), labelBounds.left.toFloat(), labelBounds.right.toFloat())
-                if (KeyFace.isFullWidthPunctuation(label)) {
-                    y = centerY - labelBounds.exactCenterY() + if (key.isPressed) sp(key.keyPressOffsetY) else 0f
+                val faceCenter = keyboardView.keyFace()?.letterCenterY?.takeIf { label.length == 1 && cornerLabel.isNotEmpty() }
+                if (faceCenter != null || KeyFace.isCenteredPunctuation(label)) {
+                    y = (faceCenter?.let { paddingTop + it } ?: centerY) - labelBounds.exactCenterY() + if (key.isPressed) sp(key.keyPressOffsetY) else 0f
                 }
             }
             val x = centerX + shiftX + sp(key.keyTextOffsetX)

@@ -108,7 +108,9 @@ class KeyboardView(
         if (keyFaceWidth != width) {
             keyFaceWidth = width
             keyFace = children.filterIsInstance<KeyView>().toList().let { views ->
-                views.firstOrNull { it.isLetterFace }?.fitFace(views.filter { it.isLetterFace }, embossUnit)
+                val letters = views.filter { it.isLetterFace }
+                val centered = views.filter { it.isCenteredFace }
+                letters.firstOrNull()?.fitFace(letters, embossUnit) ?: centered.firstOrNull()?.fitCenteredFace(centered, embossUnit)
             }
         }
         return keyFace

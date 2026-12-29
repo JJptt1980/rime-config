@@ -23,6 +23,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration.Companion.minutes
@@ -120,6 +121,7 @@ class Rime :
                 }
             }
         }
+        awaitMaintenance()
         registerRimeMessageHandler(deployHandler)
         try {
             withRimeContext {
@@ -138,9 +140,17 @@ class Rime :
         }
     }
 
-    override suspend fun updateConfig() = withRimeContext {
-        exitRime()
-        startRime(false)
+    override suspend fun updateConfig() {
+        awaitMaintenance()
+        withRimeContext {
+            exitRime()
+            startRime(false)
+        }
+    }
+
+    /** 12-29 詞庫還在背景建的時候，exitRime 會一直等，這段時間鍵盤一叫出來就卡死；先等它建完再重來 */
+    private suspend fun awaitMaintenance() {
+        withTimeoutOrNull(5.minutes) { while (isRimeMaintaining()) delay(200) }
     }
 
     override suspend fun syncUserData(): Boolean = lock.withLock {

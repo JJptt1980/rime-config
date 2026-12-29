@@ -289,6 +289,10 @@ class Key(
 
     fun getCode(behavior: KeyBehavior): Int = getAction(behavior)!!.code
 
+    /** 鍵面上的大字，不管現在是中文還是英文狀態；排位只算一次，不能跟著狀態變 */
+    val faceText: String
+        get() = label.ifEmpty { click?.getLabel(parent).orEmpty() }
+
     fun getLabel(): String = when {
         label.isNotEmpty() &&
             keyAction == click &&
