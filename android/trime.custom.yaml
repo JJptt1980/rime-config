@@ -68,91 +68,103 @@ patch:
   preset_color_schemes/default:   # 12-29 使用者：預設淺色浮雕（Muse 定稿 v3；影子畫法在 App 的 Emboss.kt）
     name: 淺色浮雕
     author: rime-config
-    back_color: 0xeef1f6
-    border_color: 0xdce3ed
-    candidate_separator_color: 0xeef1f6
-    candidate_text_color: 0xff2e3440
+    back_color: 0xf7f8fa
+    border_color: 0xe3e5ed
+    candidate_separator_color: 0xf7f8fa
+    candidate_text_color: 0xff26282d
     comment_text_color: 0x6c7484
     hilited_back_color: 0x00000000
     hilited_candidate_back_color: 0x00000000   # 透明，不蓋到板子的圓角
     hilited_candidate_text_color: 0xe8701f
     hilited_comment_text_color: 0x6c7484
-    hilited_key_back_color: 0xdce3ed
+    hilited_key_back_color: 0xe3e5ed
     hilited_key_symbol_color: 0xd95d0f
-    hilited_key_text_color: 0xff2e3440
-    hilited_off_key_back_color: 0xdce3ed
-    hilited_off_key_text_color: 0xff2e3440
-    hilited_on_key_back_color: 0xdce3ed
-    hilited_on_key_text_color: 0xff2e3440
-    hilited_text_color: 0xff2e3440
-    key_back_color: 0xeef1f6
-    key_border_color: 0xeef1f6
+    hilited_key_text_color: 0xff26282d
+    hilited_off_key_back_color: 0xe3e5ed
+    hilited_off_key_text_color: 0xff26282d
+    hilited_on_key_back_color: 0xe3e5ed
+    hilited_on_key_text_color: 0xff26282d
+    hilited_text_color: 0xff26282d
+    key_back_color: 0xf7f8fa
+    key_border_color: 0xf7f8fa
     key_symbol_color: 0xd95d0f
-    key_text_color: 0xff2e3440
-    keyboard_back_color: 0xdce3ed
+    key_text_color: 0xff26282d
+    keyboard_back_color: 0xe3e5ed
     label_color: 0x6c7484
-    off_key_back_color: 0xeef1f6
-    off_key_text_color: 0xff2e3440
+    off_key_back_color: 0xf7f8fa
+    off_key_text_color: 0xff26282d
     on_key_back_color: 0xc9d3e0         # Shift 鎖定
-    on_key_text_color: 0xff2e3440
-    preview_back_color: 0xeef1f6
-    preview_text_color: 0xff2e3440
+    on_key_text_color: 0xff26282d
+    preview_back_color: 0xf7f8fa
+    preview_text_color: 0xff26282d
     shadow_color: 0x00000000
-    text_color: 0xff2e3440
-    text_back_color: 0xeef1f6
-    fn_back: 0xeef1f6
-    tool_fg: 0xff2e3440
+    text_color: 0xff26282d
+    text_back_color: 0xf7f8fa
+    fn_back: 0xf7f8fa
+    tool_fg: 0xff26282d
     dim_gray: 0x6c7484
     emboss_highlight_color: 0xffffff   # 左上亮影
-    emboss_shadow_color: 0xb4c0d2      # 右下暗影
-    emboss_rim_color: 0xb8ffffff         # 鍵面內側細邊
+    emboss_shadow_color: 0xccd0da      # 右下暗影
+    emboss_rim_color: 0xffffff         # 鍵面內側細邊
     emboss_corner_color: 0xd95d0f  # 右上角長按小字
-    emboss_shadow_offset: 4
-    emboss_shadow_blur: 8
+    emboss_face_end_color: 0xe8eaf0   # 12-30 使用者「更陶瓷浮雕質感」：照理財 App 月曆，鍵面左上亮、右下暗
+    emboss_text_light_color: 0xffffff   # 字左上的亮邊
+    emboss_text_shadow_color: 0xc6c7cf   # 字右下的暗影
+    emboss_highlight_offset: 2
+    emboss_highlight_blur: 8
+    emboss_shadow_offset: 3
+    emboss_shadow_offset_y: 6
+    emboss_shadow_blur: 14
   preset_color_schemes/emboss_dark:   # 12-29 使用者：深色浮雕也要，設定裡選（Muse 定稿 v2）
     name: 深色浮雕
     author: rime-config
-    back_color: 0x2d3139
-    border_color: 0x23262c
-    candidate_separator_color: 0x2d3139
+    back_color: 0x383b42
+    border_color: 0x24262b
+    candidate_separator_color: 0x383b42
     candidate_text_color: 0xffe6e9ef
     comment_text_color: 0x8e96a4
     hilited_back_color: 0x00000000
     hilited_candidate_back_color: 0x00000000   # 透明，不蓋到板子的圓角
-    hilited_candidate_text_color: 0xee8342
+    hilited_candidate_text_color: 0xf08a4b
     hilited_comment_text_color: 0x8e96a4
-    hilited_key_back_color: 0x23262c
-    hilited_key_symbol_color: 0xee8342
+    hilited_key_back_color: 0x24262b
+    hilited_key_symbol_color: 0xf08a4b
     hilited_key_text_color: 0xffe6e9ef
-    hilited_off_key_back_color: 0x23262c
+    hilited_off_key_back_color: 0x24262b
     hilited_off_key_text_color: 0xffe6e9ef
-    hilited_on_key_back_color: 0x23262c
+    hilited_on_key_back_color: 0x24262b
     hilited_on_key_text_color: 0xffe6e9ef
     hilited_text_color: 0xffe6e9ef
-    key_back_color: 0x2d3139
-    key_border_color: 0x2d3139
-    key_symbol_color: 0xee8342
+    key_back_color: 0x383b42
+    key_border_color: 0x383b42
+    key_symbol_color: 0xf08a4b
     key_text_color: 0xffe6e9ef
-    keyboard_back_color: 0x23262c
+    keyboard_back_color: 0x24262b
     label_color: 0x8e96a4
-    off_key_back_color: 0x2d3139
+    off_key_back_color: 0x383b42
     off_key_text_color: 0xffe6e9ef
     on_key_back_color: 0x4a5160         # Shift 鎖定
     on_key_text_color: 0xffe6e9ef
-    preview_back_color: 0x2d3139
+    preview_back_color: 0x383b42
     preview_text_color: 0xffe6e9ef
     shadow_color: 0x00000000
     text_color: 0xffe6e9ef
-    text_back_color: 0x2d3139
-    fn_back: 0x2d3139
+    text_back_color: 0x383b42
+    fn_back: 0x383b42
     tool_fg: 0xffe6e9ef
     dim_gray: 0x8e96a4
-    emboss_highlight_color: 0x8c424752   # 左上亮影
-    emboss_shadow_color: 0xa60e1014      # 右下暗影
-    emboss_rim_color: 0x3a4150         # 鍵面內側細邊
-    emboss_corner_color: 0xee8342  # 右上角長按小字
+    emboss_highlight_color: 0x434854   # 左上亮影
+    emboss_shadow_color: 0x14161a      # 右下暗影
+    emboss_rim_color: 0x4a4f59         # 鍵面內側細邊
+    emboss_corner_color: 0xf08a4b  # 右上角長按小字
+    emboss_face_end_color: 0x282a30   # 12-30 使用者「更陶瓷浮雕質感」：照理財 App 月曆，鍵面左上亮、右下暗
+    emboss_text_light_color: 0x3a3e46   # 字左上的亮邊
+    emboss_text_shadow_color: 0x111215   # 字右下的暗影
+    emboss_highlight_offset: 2
+    emboss_highlight_blur: 6
     emboss_shadow_offset: 3
-    emboss_shadow_blur: 6
+    emboss_shadow_offset_y: 5
+    emboss_shadow_blur: 10
   preset_color_schemes/sogou_dark:    # 12-08 使用者：跟 X200 搜狗一模一樣（深色）；12-29 起不是預設，設定裡選
     name: 原本的深色
     author: rime-config
@@ -234,6 +246,7 @@ patch:
   # 同文的 buttons 是「從右往左」排，最左邊的繁簡放 primary_button
   tool_bar:
     button_spacing: 45                # 工具列圖示照搜狗平均分開
+    buttons_evenly: true              # 12-30 使用者「五等分 平均」：五顆各占一格、圖示在正中間
     back_style: "ic@arrow-left"
     primary_button:
       foreground: {style: "ic@clipboard_outline", normal: tool_fg, padding: 8}
@@ -302,17 +315,15 @@ patch:
       - {click: 'i', label: 'i', label_symbol: ' ', hint: 'ch', long_click: Half_dollar, swipe_up: Half_dollar}
       - {click: 'o', label: 'o', label_symbol: ' ', hint: 'uo', long_click: Half_caret, swipe_up: Half_caret}
       - {click: 'p', label: 'p', label_symbol: ' ', hint: 'ie', long_click: Half_amp, swipe_up: Half_amp}
-      - {width: 5}
-      - {click: 'a', label: 'a', label_symbol: ' ', hint: ' ', swipe_up: '@', long_click: '@'}
-      - {click: 's', label: 's', label_symbol: ' ', hint: 'ong iong', swipe_up: '*', long_click: '*'}
-      - {click: 'd', label: 'd', label_symbol: ' ', hint: 'ai', swipe_up: '+', long_click: '+'}
-      - {click: 'f', label: 'f', label_symbol: ' ', hint: 'en', swipe_up: '-', long_click: '-'}
-      - {click: 'g', label: 'g', label_symbol: ' ', hint: 'eng', swipe_up: '=', long_click: '='}
-      - {click: 'h', label: 'h', label_symbol: ' ', hint: 'ang', swipe_up: '/', long_click: '/'}
-      - {click: 'j', label: 'j', label_symbol: ' ', hint: 'an', swipe_up: '#', long_click: '#'}
-      - {click: 'k', label: 'k', label_symbol: ' ', hint: 'uai ing', swipe_up: '(', long_click: '('}
-      - {click: 'l', label: 'l', label_symbol: ' ', hint: 'iang uang', swipe_up: ')', long_click: ')'}
-      - {width: 5}
+      - {click: 'a', label: 'a', label_symbol: ' ', hint: ' ', swipe_up: '@', long_click: '@', width: 11.11}
+      - {click: 's', label: 's', label_symbol: ' ', hint: 'ong iong', swipe_up: '*', long_click: '*', width: 11.11}
+      - {click: 'd', label: 'd', label_symbol: ' ', hint: 'ai', swipe_up: '+', long_click: '+', width: 11.11}
+      - {click: 'f', label: 'f', label_symbol: ' ', hint: 'en', swipe_up: '-', long_click: '-', width: 11.11}
+      - {click: 'g', label: 'g', label_symbol: ' ', hint: 'eng', swipe_up: '=', long_click: '=', width: 11.11}
+      - {click: 'h', label: 'h', label_symbol: ' ', hint: 'ang', swipe_up: '/', long_click: '/', width: 11.11}
+      - {click: 'j', label: 'j', label_symbol: ' ', hint: 'an', swipe_up: '#', long_click: '#', width: 11.11}
+      - {click: 'k', label: 'k', label_symbol: ' ', hint: 'uai ing', swipe_up: '(', long_click: '(', width: 11.11}
+      - {click: 'l', label: 'l', label_symbol: ' ', hint: 'iang uang', swipe_up: ')', long_click: ')', width: 11.11}
       - {click: Shift_L, label_symbol: ' ', key_text_size: 19.8, swipe_up: "'", long_click: "'", width: 15, key_back_color: fn_back}   # 12-09 使用者：分詞改 Shift 圖示（上滑還是分詞符號 '）
       - {click: 'z', label: 'z', label_symbol: ' ', hint: 'ou', swipe_up: '"', long_click: '"'}
       - {click: 'x', label: 'x', label_symbol: ' ', hint: 'ia ua', swipe_up: ':', long_click: ':'}
@@ -360,17 +371,15 @@ patch:
       - {click: 'i', label_symbol: ' ', long_click: '[', swipe_up: '['}
       - {click: 'o', label_symbol: ' ', long_click: ']', swipe_up: ']'}
       - {click: 'p', label_symbol: ' ', long_click: '|', swipe_up: '|'}
-      - {width: 5}
-      - {click: 'a', label_symbol: ' ', long_click: '~', swipe_up: '~'}
-      - {click: 's', label_symbol: ' ', long_click: '!', swipe_up: '!'}
-      - {click: 'd', label_symbol: ' ', long_click: '@', swipe_up: '@'}
-      - {click: 'f', label_symbol: ' ', long_click: '#', swipe_up: '#'}
-      - {click: 'g', label_symbol: ' ', long_click: '%', swipe_up: '%'}
-      - {click: 'h', label_symbol: ' ', long_click: '''', swipe_up: ''''}
-      - {click: 'j', label_symbol: ' ', long_click: '&', swipe_up: '&'}
-      - {click: 'k', label_symbol: ' ', long_click: '*', swipe_up: '*'}
-      - {click: 'l', label_symbol: ' ', long_click: '?', swipe_up: '?'}
-      - {width: 5}
+      - {click: 'a', label_symbol: ' ', long_click: '~', swipe_up: '~', width: 11.11}
+      - {click: 's', label_symbol: ' ', long_click: '!', swipe_up: '!', width: 11.11}
+      - {click: 'd', label_symbol: ' ', long_click: '@', swipe_up: '@', width: 11.11}
+      - {click: 'f', label_symbol: ' ', long_click: '#', swipe_up: '#', width: 11.11}
+      - {click: 'g', label_symbol: ' ', long_click: '%', swipe_up: '%', width: 11.11}
+      - {click: 'h', label_symbol: ' ', long_click: '''', swipe_up: '''', width: 11.11}
+      - {click: 'j', label_symbol: ' ', long_click: '&', swipe_up: '&', width: 11.11}
+      - {click: 'k', label_symbol: ' ', long_click: '*', swipe_up: '*', width: 11.11}
+      - {click: 'l', label_symbol: ' ', long_click: '?', swipe_up: '?', width: 11.11}
       - {click: Shift_L, label_symbol: ' ', key_text_size: 19.8, width: 15, key_back_color: fn_back}
       - {click: 'z', label_symbol: ' ', long_click: '(', swipe_up: '('}
       - {click: 'x', label_symbol: ' ', long_click: ')', swipe_up: ')'}
