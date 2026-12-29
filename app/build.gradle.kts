@@ -20,8 +20,8 @@ plugins {
 
 val zhuyinVersion = "1.1.1"
 val zhuyinVersionCode = 10101
-val pinyinVersion = "0.1.0"
-val pinyinVersionCode = 100
+val pinyinVersion = "1.0.0"
+val pinyinVersionCode = 10000
 
 android {
     namespace = "com.osfans.trime"
@@ -120,7 +120,7 @@ android {
             matchingFallbacks += listOf("debug", "release")
             buildConfigField("boolean", "PINYIN", "true")
             buildConfigField("String", "APP_LABEL", "\"拼音鍵盤\"")
-            buildConfigField("String", "UPDATE_URLS", "\"\"") // 還沒公開，先沒有更新按鈕；發正式版時換成 GitHub 網址
+            buildConfigField("String", "UPDATE_URLS", "\"https://github.com/JJptt1980/pinyin-keyboard/releases/latest/download/update.json\"")
             buildConfigField("String", "BUILD_GIT_REPO", "\"https://github.com/JJptt1980/pinyin-keyboard\"")
             buildConfigField("String", "BUILD_VERSION_NAME", "\"$pinyinVersion\"")
             resValue("string", "trime_app_name", "拼音鍵盤")

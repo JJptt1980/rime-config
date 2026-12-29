@@ -562,6 +562,11 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         win.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
+    override fun onWindowShown() {
+        super.onWindowShown()
+        inputView?.recheckBottomInset()
+    }
+
     override fun onStartInput(
         attribute: EditorInfo,
         restarting: Boolean,

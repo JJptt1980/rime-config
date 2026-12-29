@@ -307,10 +307,26 @@ class InputView(
         inputBar.view.setPadding(sidePadding, 0, sidePadding, 0)
     }
 
-    override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
-        bottomPaddingSpace.updateLayoutParams<LayoutParams> {
-            bottomMargin = getNavBarBottomInset(insets)
+    private var bottomInset = -1
+
+    private fun applyBottomInset(insets: WindowInsets) {
+        val bottom = getNavBarBottomInset(insets)
+        if (bottom == bottomInset) return
+        DiagLog.log("鍵盤底部留空 $bottomInset→$bottom")
+        bottomInset = bottom
+        bottomPaddingSpace.updateLayoutParams<LayoutParams> { bottomMargin = bottom }
+    }
+
+    /** 12-29 剛更新完第一次叫出鍵盤會少留底部空間、整塊往下掉：畫面真的出來後，照視窗現在的數字再對一次 */
+    fun recheckBottomInset() {
+        post {
+            rootWindowInsets?.let(::applyBottomInset)
+            requestApplyInsets()
         }
+    }
+
+    override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        applyBottomInset(insets)
         return insets
     }
 

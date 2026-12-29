@@ -45,5 +45,13 @@ subprocess.run([sys.executable, conf / name / "build.py", shared / "trime.custom
 shutil.copy(conf / "android/data/predict.db", shared / "predict.db")
 shutil.copy(font, shared / "fonts/jjsans.ttf")
 
+if PINYIN:  # 授權全文和來源名單跟著安裝檔走（放在 shared 外面，不會解到手機資料夾）
+    lic = out / "licenses"
+    lic.mkdir()
+    for src, dst in [("LICENSE", "GPL-3.0.txt"), ("app/data/rime/luna-pinyin/LICENSE", "LGPL-3.0-rime.txt"), ("app/data/rime/luna-pinyin/AUTHORS", "rime-luna-pinyin-AUTHORS.txt"),
+                     ("app/src/main/jni/librime/LICENSE", "librime-BSD-3-Clause.txt"), ("app/src/zhuyin/OFL.txt", "JJSans-OFL-1.1.txt")]:
+        shutil.copy(root / src, lic / dst)
+    shutil.copy(conf / name / "授權.md", lic / "SOURCES.md")
+
 write_list()
 print("放了", sum(1 for p in out.rglob("*") if p.is_file()), "個檔")
