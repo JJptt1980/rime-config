@@ -12,10 +12,12 @@ import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.view.KeyEvent
 import com.mikepenz.iconics.IconicsDrawable
 import com.mikepenz.iconics.utils.sizeDp
+import com.osfans.trime.data.theme.Emboss
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.ime.core.TrimeInputMethodService
 import com.osfans.trime.ime.popup.PopupAction
@@ -305,7 +307,7 @@ class KeyView(
     private val cornerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.RIGHT }
 
     private fun drawCorner(canvas: Canvas, text: String) {
-        cornerPaint.color = 0xFFE67E22.toInt()
+        cornerPaint.color = Emboss.current?.corner ?: 0xFFE67E22.toInt()
         cornerPaint.textSize = sp(10f)
         cornerPaint.typeface = theme.fonts.symbol
         val x = width - paddingRight - sp(3f)
@@ -328,7 +330,28 @@ class KeyView(
             height - paddingBottom,
         )
         bg.draw(canvas)
+
+        // 12-29 浮雕：影子由 KeyboardView 先畫在底下，這裡只畫鍵面內側的細邊
+        if (bg is GradientDrawable) {
+            Emboss.current?.drawRim(canvas, faceRect(), dp(k.roundCorner), keyboardView.embossUnit, k.isPressed, rimPaint)
+        }
     }
+
+    private val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    /** 鍵面（扣掉四周空隙）在這個 View 裡的位置。 */
+    private fun faceRect() = RectF(
+        paddingLeft.toFloat(),
+        paddingTop.toFloat(),
+        (width - paddingRight).toFloat(),
+        (height - paddingBottom).toFloat(),
+    )
+
+    /** 給 KeyboardView 畫影子用：鍵面在整個鍵盤裡的位置；沒有底色的鍵不畫。 */
+    internal fun embossRect(): RectF? = if (key.getBackgroundDrawable() is GradientDrawable) faceRect().apply { offset(x, y) } else null
+
+    internal val embossRadius: Float
+        get() = dp(key.roundCorner)
 
     private fun drawLabel(canvas: Canvas, label: String) {
         val textColor = key.getTextColor()

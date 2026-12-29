@@ -27,6 +27,8 @@ import com.osfans.trime.daemon.RimeSession
 import com.osfans.trime.daemon.launchOnReady
 import com.osfans.trime.data.db.ClipboardHelper
 import com.osfans.trime.data.prefs.AppPrefs
+import com.osfans.trime.data.theme.Emboss
+import com.osfans.trime.data.theme.EmbossPanelDrawable
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
 import com.osfans.trime.ime.bar.ui.AlwaysUi
@@ -304,12 +306,7 @@ class InputBarDelegate(override val di: DI) :
                     View.VISIBLE
                 }
             background =
-                scope.decorDrawable(
-                    "candidate_background",
-                    "candidate_border_color",
-                    dp(theme.style.candidateBorder),
-                    dp(theme.style.candidateBorderRound),
-                )
+                barBackground()
             add(alwaysUi.root, lParams(matchParent, matchParent))
             add(candidateUi.root, lParams(matchParent, matchParent))
             add(tabUi.root, lParams(matchParent, matchParent))
@@ -320,15 +317,19 @@ class InputBarDelegate(override val di: DI) :
         }
     }
 
+    /** 12-29 浮雕配色：整條候選列是一塊凸起的板子；其他配色照原本。 */
+    private fun barBackground() = Emboss.current?.let { EmbossPanelDrawable(it, context.dp(theme.style.roundCorner)) }
+        ?: scope.decorDrawable(
+            "candidate_background",
+            "candidate_border_color",
+            context.dp(theme.style.candidateBorder),
+            context.dp(theme.style.candidateBorderRound),
+        )
+
     /** Restyles the bar after a scheme switch without rebuilding its views. */
     fun refreshColors() {
         view.background =
-            scope.decorDrawable(
-                "candidate_background",
-                "candidate_border_color",
-                context.dp(theme.style.candidateBorder),
-                context.dp(theme.style.candidateBorderRound),
-            )
+            barBackground()
         alwaysUi.refreshColors()
         candidateUi.refreshColors()
         // the compact candidate rows live inside candidateUi and re-bind via the delegate

@@ -31,6 +31,7 @@ import com.osfans.trime.R
 import com.osfans.trime.ime.keyboard.VoiceModel
 import com.osfans.trime.ui.common.PaddingPreferenceFragment
 import com.osfans.trime.util.addCategory
+import com.osfans.trime.ui.main.settings.ColorPickerDialog
 import com.osfans.trime.util.addPreference
 import com.osfans.trime.util.navigateWithAnim
 import com.osfans.trime.util.setup
@@ -218,6 +219,10 @@ class MainFragment : PaddingPreferenceFragment() {
                 R.drawable.ic_baseline_snippet_folder_24,
                 NavigationRoute.Profile,
             )
+            // 12-29 使用者：淺色浮雕、深色浮雕、原本的深色放在設定裡選
+            addPreference(R.string.normal_mode_color, R.string.normal_mode_color_summary, R.drawable.ic_baseline_color_lens_24) {
+                ColorPickerDialog.build(lifecycleScope, requireContext()).show()
+            }
             // 12-14 使用者：手機上直接編輯快速片語、收藏夾
             if (!BuildConfig.ZHUYIN) { // 快速片語是給小鶴代碼用的，注音版沒接
                 addPreference("快速片語", "代碼對應文字，跟 Mac 同步", R.drawable.ic_baseline_book_24) {

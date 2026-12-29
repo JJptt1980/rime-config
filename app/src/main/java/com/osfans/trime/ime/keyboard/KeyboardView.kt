@@ -7,10 +7,13 @@ package com.osfans.trime.ime.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.widget.FrameLayout
 import androidx.core.view.children
 import com.osfans.trime.data.prefs.AppPrefs
+import com.osfans.trime.data.theme.ColorManager
+import com.osfans.trime.data.theme.Emboss
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.ime.broadcast.EnterKeyDisplayDelegate
 import com.osfans.trime.ime.core.TrimeInputMethodService
@@ -86,9 +89,38 @@ class KeyboardView(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        embossShadows()?.let { canvas.drawBitmap(it, 0f, 0f, null) }
+    }
+
+    // 12-29 浮雕：所有鍵的影子畫成一張圖墊在鍵下面。大小或配色變了才重畫，打字時不重算
+    private var shadowBitmap: Bitmap? = null
+    private var shadowGeneration = -1L
+
+    internal val embossUnit: Float
+        get() = width / Emboss.WIDTH_UNITS
+
+    private fun embossShadows(): Bitmap? {
+        val emboss = Emboss.current
+        if (emboss == null || width <= 0 || height <= 0) {
+            shadowBitmap = null
+            return null
+        }
+        shadowBitmap?.let {
+            if (it.width == width && it.height == height && shadowGeneration == ColorManager.colorGeneration) return it
+        }
+        return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
+            val canvas = Canvas(bitmap)
+            children.filterIsInstance<KeyView>()
+                .mapNotNull { key -> key.embossRect()?.let { key.embossRadius to it } }
+                .groupBy({ it.first }, { it.second })
+                .forEach { (radius, rects) -> emboss.drawShadows(canvas, rects, radius, embossUnit) }
+            shadowBitmap = bitmap
+            shadowGeneration = ColorManager.colorGeneration
+        }
     }
 
     fun invalidateAllKeys() {
+        if (shadowGeneration != ColorManager.colorGeneration) invalidate()
         children.forEach { it.invalidate() }
     }
 
