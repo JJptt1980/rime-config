@@ -254,4 +254,10 @@
     <string name="device_share_summary">剪贴板和语音会传到下面填的电脑。关着就什么都不会传出去</string>
     <string name="device_share_host">电脑地址</string>
     <string name="device_share_token">通行码</string>
+    <string name="draw_undo">退一笔</string>
+    <string name="draw_clear">清掉</string>
+    <string name="draw_send">发送</string>
+    <string name="draw_empty">还没画哦</string>
+    <string name="draw_copied">这里不能直接放图，已复制，长按输入框粘贴</string>
+    <string name="draw_failed">图片保存失败，再按一次发送</string>
 </resources>

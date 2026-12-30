@@ -196,6 +196,7 @@ object ClipboardHelper :
             return
         }
         com.osfans.trime.ime.core.DiagLog.log("clip 收到變更")
+        if (clip.description.label == com.osfans.trime.ime.draw.DrawBoardWindow.CLIP_LABEL) return // 畫板的圖，不當文字存、不傳 Mac
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val timestamp = clip.description.timestamp
             if (timestamp == lastClipTimestamp) return

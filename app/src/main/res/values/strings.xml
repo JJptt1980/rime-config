@@ -255,4 +255,10 @@
     <string name="device_share_summary">Clipboard and voice go to the computer below</string>
     <string name="device_share_host">Computer address</string>
     <string name="device_share_token">Passcode</string>
+    <string name="draw_undo">Undo</string>
+    <string name="draw_clear">Clear</string>
+    <string name="draw_send">Send</string>
+    <string name="draw_empty">Nothing drawn yet</string>
+    <string name="draw_copied">Copied. Long-press the text box to paste</string>
+    <string name="draw_failed">Could not save the picture</string>
 </resources>

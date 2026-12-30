@@ -255,4 +255,10 @@
     <string name="device_share_summary">剪貼簿和語音會傳到下面填的電腦。關著就什麼都不會傳出去</string>
     <string name="device_share_host">電腦位址</string>
     <string name="device_share_token">通行碼</string>
+    <string name="draw_undo">退一筆</string>
+    <string name="draw_clear">清掉</string>
+    <string name="draw_send">送出</string>
+    <string name="draw_empty">還沒畫喔</string>
+    <string name="draw_copied">這裡不能直接放圖，已複製，長按輸入框貼上</string>
+    <string name="draw_failed">圖存不起來，再按一次送出</string>
 </resources>
