@@ -240,6 +240,7 @@ patch:
   preset_keys/Num_ret: {label: 'ic@keyboard_return', send: Return}
   preset_keys/Phrase_window: {label: 常用語, send: FUNCTION, command: clipboard_window, option: '1'}
   preset_keys/Clip_window: {label: 剪貼簿, send: FUNCTION, command: clipboard_window, option: '0'}
+  preset_keys/Draw_board: {label: 畫板, send: FUNCTION, command: draw_board}   # 12-30 使用者：「做一個按鈕，就是畫板…畫畫就會輸出一張圖」
   preset_keys/Voice_input: {label: 語音, send: VOICE_ASSIST}     # 同文內建：切到 Google 語音輸入，講完自動回來
   preset_keys/Handwrite: {label: 手寫, send: LANGUAGE_SWITCH}   # 跳出輸入法選單，選 vivo 輸入法手寫，寫完按地球鍵切回
   # 工具列（12-09 使用者）：左到右＝剪貼簿、常用語、麥克風、繁簡、收起；拿掉筆（跳輸入法選單），X200 左下角就有
@@ -255,6 +256,7 @@ patch:
     buttons:
       - {foreground: {style: "ic@keyboard_close", normal: tool_fg, padding: 8}, action: Hide}
       - {foreground: {option_styles: ["簡", "繁"], normal: tool_fg, font_size: 20}, action: Trad_switch}
+      - {foreground: {style: "ic@draw", normal: tool_fg, padding: 8}, action: Draw_board}
       - {foreground: {style: "ic@microphone", normal: tool_fg, padding: 8}, action: Voice_input}
       - {foreground: {style: "ic@comment_text_outline", normal: tool_fg, padding: 8}, action: Phrase_window}   # 12-09 使用者：常用語改符號（文字會被拉長）
   # ---- 「更多」符號頁（liquid keyboard）----
