@@ -93,8 +93,44 @@ class CompactCandidateDelegate(override val di: DI) :
 
     /** 組字狀態變了（開始打、打完）再算一次要不要展開；排到後面，等輸入框的組字也更新完 */
     fun recheckUnrolled() {
-        view.post { refreshUnrolled(layoutManager.childCount) }
+        view.post { refreshUnrolled(wholeCount()) }
     }
+
+    /** 12-30 使用者：「候選字尾巴被箭頭蓋住」。停下來時只露完整的詞，被切到的整個藏起來（也點不到） */
+    private fun showWholeOnly(moving: Boolean) {
+        val show = CandidateRowFit.whole(childEdges(), view.width)
+        show.forEachIndexed { i, whole ->
+            layoutManager.getChildAt(i)?.visibility =
+                if (moving || whole) android.view.View.VISIBLE else android.view.View.INVISIBLE
+        }
+    }
+
+    private fun childEdges(): List<Pair<Int, Int>> = (0 until layoutManager.childCount).mapNotNull { i ->
+        layoutManager.getChildAt(i)?.let { it.left to it.right }
+    }
+
+    private fun wholeCount(): Int = CandidateRowFit.whole(childEdges(), view.width).count { it }
+
+    private val rowScrollListener =
+        object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState != RecyclerView.SCROLL_STATE_IDLE) {
+                    showWholeOnly(moving = true)
+                    return
+                }
+                // 停下來時對齊到一個詞的開頭，左邊也不留半個字；已經滑到底就不動
+                val dx = CandidateRowFit.snap(childEdges())
+                if (dx != 0 && recyclerView.canScrollHorizontally(1)) {
+                    recyclerView.smoothScrollBy(dx, 0)
+                } else {
+                    showWholeOnly(moving = false)
+                }
+            }
+
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                if (recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE) showWholeOnly(moving = true)
+            }
+        }
 
     /** Restyles the compact list after a scheme switch; visible rows re-bind. */
     fun refreshColors() {
@@ -180,7 +216,8 @@ class CompactCandidateDelegate(override val di: DI) :
         object : LinearLayoutManager(context, HORIZONTAL, false) {
             override fun onLayoutCompleted(state: RecyclerView.State?) {
                 super.onLayoutCompleted(state)
-                refreshUnrolled(this.childCount)
+                showWholeOnly(moving = dragFrom >= 0 || view.scrollState != RecyclerView.SCROLL_STATE_IDLE)
+                refreshUnrolled(wholeCount())
             }
         }
     }
@@ -218,6 +255,7 @@ class CompactCandidateDelegate(override val di: DI) :
             adapter = this@CompactCandidateDelegate.adapter
             layoutManager = this@CompactCandidateDelegate.layoutManager
             addItemDecoration(FlexboxVerticalDecoration(separatorDrawable))
+            addOnScrollListener(rowScrollListener)
         }.also { touchHelper.attachToRecyclerView(it) }
     }
 
