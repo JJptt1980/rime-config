@@ -57,7 +57,7 @@ translator:
 
 zh_hant_tw: {option_name: zh_hant_tw, opencc_config: t2tw.json}
 zh_hans: {option_name: zh_hans, opencc_config: t2s.json, tips: none}
-predictor: {db: predict.db, max_candidates: 6, max_iterations: 1}
+predictor: {db: predict.db, max_candidates: 6, max_iterations: 0}
 
 editor:
   bindings: {space: confirm, Return: commit_raw_input, KP_Enter: commit_raw_input}   # 打 alt 按 Enter 就是 alt

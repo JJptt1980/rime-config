@@ -23,4 +23,4 @@ patch:
     - {name: prediction, states: [關閉聯想, 開啟聯想], reset: 1}
   engine/filters: [simplifier@zh_hant_tw, simplifier@zh_hans, uniquifier]
   zh_hans/tips: none
-  predictor: {db: predict.db, max_candidates: 6, max_iterations: 1}
+  predictor: {db: predict.db, max_candidates: 6, max_iterations: 0}
