@@ -81,6 +81,9 @@ class KeyFace(
 
         fun symbolScale(ink: Ink): Float = min(1f, SYMBOL_BOX / max(max(ink.width, ink.height), 0.01f))
 
+        /** 地球跟 @ % & 一樣大（圖示的筆畫會畫滿整個框，Y21 截圖量過） */
+        fun globeSize(symbolSize: Float): Float = SYMBOL_BOX * symbolSize
+
         /** 照看得到的筆畫左右置中，要比照預留寬度置中多移多少；j 會往右、r p 會往左 */
         fun centerShift(advance: Float, inkLeft: Float, inkRight: Float): Float = advance / 2 - (inkLeft + inkRight) / 2
 

@@ -382,7 +382,21 @@ class KeyView(
         symbolPaint.textAlign = Paint.Align.CENTER
     }
 
+    /** 01-01 使用者：長按中英鍵切到別的輸入法，「放一個橘色的地球…一樣的高度，一樣的大小」。字型沒有地球，用圖示畫在跟其他長按符號同一條線、同一個外框 */
+    private fun drawCornerGlobe(canvas: Canvas, face: KeyFace) {
+        val icon = globe ?: IconicsDrawable(context, "cmd_web").also { globe = it }
+        icon.colorFilter = PorterDuffColorFilter(Emboss.current?.corner ?: 0xFFE67E22.toInt(), PorterDuff.Mode.SRC_IN)
+        val half = KeyFace.globeSize(face.symbolSize) / 2
+        val x = faceRect().centerX()
+        val y = paddingTop + face.symbolCenterY
+        icon.setBounds((x - half).roundToInt(), (y - half).roundToInt(), (x + half).roundToInt(), (y + half).roundToInt())
+        icon.draw(canvas)
+    }
+
+    private var globe: IconicsDrawable? = null
+
     private fun drawFittedCorner(canvas: Canvas, text: String, face: KeyFace) {
+        if (text == GLOBE) return drawCornerGlobe(canvas, face)
         val ink = glyphs.ink(text)
         val size = if (text.length == 1) face.symbolSize * KeyFace.symbolScale(ink) else min(face.symbolSize, keyboardView.wordSize)
         cornerPaint.color = Emboss.current?.corner ?: 0xFFE67E22.toInt()
@@ -629,6 +643,7 @@ class KeyView(
 
     private companion object {
         const val MODE_LABEL = "中/英"
+        const val GLOBE = "🌐"
 
         /** 底排的標點跟 123、↵ 一起放鍵的正中間，不跟注音字排 */
         const val BOTTOM_ROW = "，。"
