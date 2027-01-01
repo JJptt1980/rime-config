@@ -54,9 +54,9 @@ class KeyFaceTest :
                 cells(w).forEach { c ->
                     KeyFace.clear(glyphs, c, f, em, 2 * unit) shouldBe true
                     if (c.hint.isNotBlank()) {
-                        val squeeze = f.hintSqueeze(glyphs, c.hint, c.width)
-                        squeeze shouldBeGreaterThan KeyFace.HINT_SQUEEZE_MIN - 0.001f
-                        KeyFace.hintWidth(glyphs, c.hint) * f.hintSize * squeeze shouldBeLessThanOrEqual c.width - 3 * (f.margin / 2.6f) + 0.01f
+                        val shrink = f.hintShrink(glyphs, c.hint, c.width)
+                        shrink shouldBeGreaterThan KeyFace.HINT_SHRINK_MIN - 0.001f
+                        KeyFace.hintWidth(glyphs, c.hint) * f.hintSize * shrink shouldBeLessThanOrEqual c.width - 3 * (f.margin / 2.6f) + 0.01f
                         val hintTop = f.hintBaseline + glyphs.ink(c.hint).top * f.hintSize
                         hintTop shouldBeGreaterThan f.letterBaseline + glyphs.ink(c.letter).bottom * em
                         f.hintBaseline + glyphs.ink(c.hint).bottom * f.hintSize shouldBeLessThanOrEqual h

@@ -376,21 +376,19 @@ class KeyView(
 
     private fun drawFittedHint(canvas: Canvas, hint: String, face: KeyFace) {
         if (keyboardView.hideKeyHint || hint.isBlank()) return
-        val squeeze = face.hintSqueeze(glyphs, hint, faceRect().width())
+        val size = face.hintSize * face.hintShrink(glyphs, hint, faceRect().width())
         symbolPaint.apply {
             color = key.getSymbolColor()
-            textSize = face.hintSize
+            textSize = size
             typeface = theme.fonts.symbol
-            textScaleX = KeyFace.HINT_SCALE_X * squeeze
             textAlign = Paint.Align.LEFT
         }
         val shift = baseLetter?.let { face.hintShift(glyphs, it, hint, faceTextSize) } ?: 0f
-        var x = faceRect().centerX() + shift - KeyFace.hintWidth(glyphs, hint) * face.hintSize * squeeze / 2
+        var x = faceRect().centerX() + shift - KeyFace.hintWidth(glyphs, hint) * size / 2
         KeyFace.hintParts(hint).forEach {
             canvas.drawText(it, x, paddingTop + face.hintBaseline, symbolPaint)
-            x += symbolPaint.measureText(it) + KeyFace.hintGap(glyphs) * face.hintSize * squeeze
+            x += symbolPaint.measureText(it) + KeyFace.hintGap(glyphs) * size
         }
-        symbolPaint.textScaleX = 1f
         symbolPaint.textAlign = Paint.Align.CENTER
     }
 

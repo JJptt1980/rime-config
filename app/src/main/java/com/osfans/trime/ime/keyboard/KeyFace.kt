@@ -24,8 +24,8 @@ class KeyFace(
     /** 注音、數字頁：大字不排在同一條底線，改成各自以這個高度為中心；null＝用 [letterBaseline] */
     val letterCenterY: Float? = null,
 ) {
-    /** 太寬的小字（iang uang）高度不變、只收窄，才不會拖小其他鍵；1＝不用收 */
-    fun hintSqueeze(g: Glyphs, hint: String, width: Float): Float =
+    /** 01-02 使用者「雙拼符號是不是上下拉長了？」：字形不准壓窄；放不下的（iang uang）整個等比例縮；1＝不用縮 */
+    fun hintShrink(g: Glyphs, hint: String, width: Float): Float =
         ((width - 3 * margin / MARGIN) / (hintWidth(g, hint) * hintSize)).coerceAtMost(1f)
 
     /** 小字要往旁邊讓幾像素，才不會碰到大字母的尾巴（p 的 ie 往右、q 的 iu 往左） */
@@ -69,14 +69,16 @@ class KeyFace(
     class Cell(val width: Float, val letter: String, val symbol: String, val hint: String)
 
     companion object {
-        /** 小字略窄、兩個韻母中間的空格縮小，才能全部同一個字級又看得清楚 */
-        const val HINT_SCALE_X = 0.86f
+        /** 大字母的位置照這個比例算出來的，他已經看順了，改小字時不准跟著動 */
+        private const val LETTER_ROOM = 0.86f
+
+        /** 兩個韻母中間的空格縮小 */
         private const val HINT_SPACE = 0.5f
         private const val HINT_MAX = 0.6f
 
-        /** 最多收窄到原本的幾成；放大後離大字母至少留幾像素（畫面寬 720 時） */
-        const val HINT_SQUEEZE_MIN = 0.8f
-        private const val HINT_SHIFT_MAX = 4f
+        /** 放不下的最多縮到幾成；放大後離大字母至少留幾像素（畫面寬 720 時） */
+        const val HINT_SHRINK_MIN = 0.69f
+        private const val HINT_SHIFT_MAX = 6f
 
         /** 圓的字母會比基準線低一點點，超過這個才算尾巴 */
         const val TAIL_MIN = 0.05f
@@ -117,11 +119,11 @@ class KeyFace(
 
         fun hintParts(hint: String) = hint.trim().split(' ').filter { it.isNotEmpty() }
 
-        fun hintGap(g: Glyphs) = g.advance(" ") * HINT_SPACE * HINT_SCALE_X
+        fun hintGap(g: Glyphs) = g.advance(" ") * HINT_SPACE
 
         fun hintWidth(g: Glyphs, hint: String): Float {
             val parts = hintParts(hint)
-            return parts.sumOf { g.advance(it).toDouble() }.toFloat() * HINT_SCALE_X + (parts.size - 1).coerceAtLeast(0) * hintGap(g)
+            return parts.sumOf { g.advance(it).toDouble() }.toFloat() + (parts.size - 1).coerceAtLeast(0) * hintGap(g)
         }
 
         fun symbolScale(ink: Ink): Float = min(1f, SYMBOL_BOX / max(max(ink.width, ink.height), 0.01f))
@@ -175,10 +177,10 @@ class KeyFace(
                 val hintTop = if (c.hint.isBlank()) height - margin else baselineAt(size) + g.ink(c.hint).top * size - gap
                 hintTop - g.ink(c.letter).bottom * letterSize
             }
-            val plain = widest.coerceAtMost(HINT_MAX * letterSize)
+            val plain = (widest / LETTER_ROOM).coerceAtMost(HINT_MAX * letterSize)
             val letterBaseline = min(height / 2 + g.centerToBaseline * letterSize + letterOffsetY, room(plain, gap))
             // 01-01 使用者「下面那一排還可以大？」：大字母和符號一點都不動，小字長到快碰到為止
-            val largest = (widest / HINT_SQUEEZE_MIN).coerceAtMost(HINT_MAX * letterSize)
+            val largest = (widest / HINT_SHRINK_MIN).coerceAtMost(HINT_MAX * letterSize)
             val hintSize = generateSequence(largest) { it - 0.1f * unit }.takeWhile { it > plain }
                 .firstOrNull { size ->
                     cells.filter { it.hint.isNotBlank() }.all { c ->
