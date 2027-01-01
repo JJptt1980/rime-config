@@ -391,7 +391,7 @@ class Rime :
         }
         val inlinePreedit = when (mode) {
             InlinePreeditMode.DISABLE -> ""
-            InlinePreeditMode.COMPOSING_TEXT -> composition.preedit ?: ""
+            InlinePreeditMode.COMPOSING_TEXT -> InlinePreeditMode.forField(composition.preedit)
             InlinePreeditMode.COMMIT_TEXT_PREVIEW -> composition.commitTextPreview ?: ""
         }
         val composition = if (mode == InlinePreeditMode.COMPOSING_TEXT) {
