@@ -312,8 +312,8 @@ patch:
       - {click: 'w', label: 'w', label_symbol: ' ', hint: 'ei', long_click: Half_tilde, swipe_up: Half_tilde}
       - {click: 'e', label: 'e', label_symbol: ' ', hint: ' ', long_click: Half_ellipsis, swipe_up: Half_ellipsis}
       - {click: 'r', label: 'r', label_symbol: ' ', hint: 'uan', long_click: '「', swipe_up: '「'}
-      - {click: 't', label: 't', label_symbol: ' ', hint: 'ue ve', long_click: '」', swipe_up: '」'}
-      - {click: 'y', label: 'y', label_symbol: ' ', hint: 'un vn', long_click: '『', swipe_up: '『'}
+      - {click: 't', label: 't', label_symbol: ' ', hint: 'ue', long_click: '」', swipe_up: '」'}
+      - {click: 'y', label: 'y', label_symbol: ' ', hint: 'un', long_click: '『', swipe_up: '『'}
       - {click: 'u', label: 'u', label_symbol: ' ', hint: 'sh', long_click: '』', swipe_up: '』'}
       - {click: 'i', label: 'i', label_symbol: ' ', hint: 'ch', long_click: Half_dollar, swipe_up: Half_dollar}
       - {click: 'o', label: 'o', label_symbol: ' ', hint: 'uo', long_click: Half_caret, swipe_up: Half_caret}
