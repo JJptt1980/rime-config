@@ -39,6 +39,7 @@ import com.osfans.trime.core.KeyValue
 import com.osfans.trime.core.RimeApi
 import com.osfans.trime.core.RimeKeyMapping
 import com.osfans.trime.core.RimeMessage
+import com.osfans.trime.core.data.SharedPull
 import com.osfans.trime.daemon.RimeDaemon
 import com.osfans.trime.daemon.RimeSession
 import com.osfans.trime.data.prefs.AppPrefs
@@ -57,10 +58,13 @@ import com.osfans.trime.util.monitorCursorAnchor
 import com.osfans.trime.util.styledFloat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.consumeEach
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import splitties.systemservices.clipboardManager
 import splitties.systemservices.inputMethodManager
 import timber.log.Timber
@@ -656,6 +660,20 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
             clearComposition()
         }
         InputFeedbackManager.finishInput()
+        pullShared()
+    }
+
+    /** 01-01 Mac 加了新詞、錯字：鍵盤收著的時候自己載入，不用按部署 */
+    private fun pullShared() {
+        lifecycleScope.launch {
+            delay(3000)
+            if (isInputViewShown) return@launch
+            val phrase = withContext(Dispatchers.IO) { SharedPull.pull() }
+            if (phrase) {
+                DiagLog.log("短語有新的，重新載入")
+                postRimeJob { updateConfig() }
+            }
+        }
     }
 
     fun commitText(text: String) {
