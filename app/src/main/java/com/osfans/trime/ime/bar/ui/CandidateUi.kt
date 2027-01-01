@@ -6,7 +6,9 @@ package com.osfans.trime.ime.bar.ui
 
 import android.content.Context
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.updateLayoutParams
 import com.osfans.trime.R
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
@@ -49,6 +51,9 @@ class CandidateUi(
     fun setPreedit(text: String?) {
         preeditView.text = text ?: ""
         preeditView.visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        // 01-01 使用者要兩排候選字：字母顯示在輸入框時，上面這條空著，讓給第二排；整條高度不變
+        val top = if (text.isNullOrEmpty()) 0 else ctx.dp(theme.style.commentHeight)
+        compatView.updateLayoutParams<ViewGroup.MarginLayoutParams> { if (topMargin != top) topMargin = top }
     }
 
     override val root =
@@ -70,7 +75,7 @@ class CandidateUi(
             add(
                 compatView,
                 lParams {
-                    topOfParent(dp(theme.style.commentHeight))
+                    topOfParent()
                     bottomOfParent()
                     startOfParent(dp(theme.style.candidatePadding / 2))
                     before(unrollButton)

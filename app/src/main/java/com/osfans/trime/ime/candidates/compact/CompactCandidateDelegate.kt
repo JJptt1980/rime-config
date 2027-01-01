@@ -11,7 +11,6 @@ import android.graphics.drawable.shapes.RectShape
 import android.view.ContextThemeWrapper
 import android.widget.Toast
 import androidx.recyclerview.widget.ItemTouchHelper
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.osfans.trime.R
 import com.osfans.trime.core.Candidates
@@ -93,42 +92,38 @@ class CompactCandidateDelegate(override val di: DI) :
 
     /** 組字狀態變了（開始打、打完）再算一次要不要展開；排到後面，等輸入框的組字也更新完 */
     fun recheckUnrolled() {
-        view.post { refreshUnrolled(wholeCount()) }
+        view.post { refreshUnrolled(layoutManager.firstPageCount) }
     }
 
-    /** 12-30 使用者：「候選字尾巴被箭頭蓋住」。停下來時只露完整的詞，被切到的整個藏起來（也點不到） */
-    private fun showWholeOnly(moving: Boolean) {
-        val show = CandidateRowFit.whole(childEdges(), view.width)
-        show.forEachIndexed { i, whole ->
-            layoutManager.getChildAt(i)?.visibility =
-                if (moving || whole) android.view.View.VISIBLE else android.view.View.INVISIBLE
-        }
-    }
+    // 左右滑一次換一頁；每頁都只有完整的詞（12-30 使用者：「候選字尾巴被箭頭蓋住」）
+    private var pageBefore = 0
 
-    private fun childEdges(): List<Pair<Int, Int>> = (0 until layoutManager.childCount).mapNotNull { i ->
-        layoutManager.getChildAt(i)?.let { it.left to it.right }
+    private fun settleOn(page: Int) {
+        pageBefore = page.coerceAtLeast(0)
+        val dx = pageBefore * layoutManager.width - layoutManager.scrollOffset
+        if (dx == 0) view.stopScroll() else view.smoothScrollBy(dx, 0)
     }
-
-    private fun wholeCount(): Int = CandidateRowFit.whole(childEdges(), view.width).count { it }
 
     private val rowScrollListener =
         object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState != RecyclerView.SCROLL_STATE_IDLE) {
-                    showWholeOnly(moving = true)
-                    return
-                }
-                // 停下來時對齊到一個詞的開頭，左邊也不留半個字；已經滑到底就不動
-                val dx = CandidateRowFit.snap(childEdges())
-                if (dx != 0 && recyclerView.canScrollHorizontally(1)) {
-                    recyclerView.smoothScrollBy(dx, 0)
-                } else {
-                    showWholeOnly(moving = false)
+                when (newState) {
+                    RecyclerView.SCROLL_STATE_DRAGGING ->
+                        pageBefore = (layoutManager.scrollOffset + layoutManager.width / 2) / layoutManager.width.coerceAtLeast(1)
+
+                    RecyclerView.SCROLL_STATE_IDLE -> {
+                        val page = CandidatePages.settle(pageBefore, layoutManager.scrollOffset, layoutManager.width)
+                        if (page * layoutManager.width != layoutManager.scrollOffset) settleOn(page)
+                    }
                 }
             }
+        }
 
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE) showWholeOnly(moving = true)
+    private val rowFlingListener =
+        object : RecyclerView.OnFlingListener() {
+            override fun onFling(velocityX: Int, velocityY: Int): Boolean {
+                settleOn(pageBefore + if (velocityX > 0) 1 else -1)
+                return true
             }
         }
 
@@ -165,7 +160,7 @@ class CompactCandidateDelegate(override val di: DI) :
 
     private val touchHelper: ItemTouchHelper by lazy {
         ItemTouchHelper(
-            object : ItemTouchHelper.SimpleCallback(ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT, 0) {
+            object : ItemTouchHelper.SimpleCallback(ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT or ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0) {
                 override fun isLongPressDragEnabled() = false
 
                 override fun onMove(rv: RecyclerView, vh: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean {
@@ -211,15 +206,13 @@ class CompactCandidateDelegate(override val di: DI) :
         layoutFlexGrow = flexGrow
     }
 
-    // JJ：候選字列改成可以左右滑（原本 Flexbox 寫死不能滑）
-    val layoutManager by lazy {
-        object : LinearLayoutManager(context, HORIZONTAL, false) {
-            override fun onLayoutCompleted(state: RecyclerView.State?) {
-                super.onLayoutCompleted(state)
-                showWholeOnly(moving = dragFrom >= 0 || view.scrollState != RecyclerView.SCROLL_STATE_IDLE)
-                refreshUnrolled(wholeCount())
-            }
-        }
+    // JJ：候選字列可以左右滑；01-01 改成高度夠就排兩排
+    val layoutManager: CandidatePageLayoutManager by lazy {
+        CandidatePageLayoutManager(context.dp(theme.style.candidateViewHeight)) { refreshCount() }
+    }
+
+    private fun refreshCount() {
+        refreshUnrolled(layoutManager.firstPageCount)
     }
 
     private val separatorDrawable by lazy {
@@ -256,6 +249,7 @@ class CompactCandidateDelegate(override val di: DI) :
             layoutManager = this@CompactCandidateDelegate.layoutManager
             addItemDecoration(FlexboxVerticalDecoration(separatorDrawable))
             addOnScrollListener(rowScrollListener)
+            onFlingListener = rowFlingListener
         }.also { touchHelper.attachToRecyclerView(it) }
     }
 

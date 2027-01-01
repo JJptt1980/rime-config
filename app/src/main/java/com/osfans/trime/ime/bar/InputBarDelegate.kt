@@ -229,6 +229,8 @@ class InputBarDelegate(override val di: DI) :
 
     private fun setUnrollButtonToAttach() {
         candidateUi.unrollButton.setOnClickListener {
+            // 展開的那片從第一頁之後接著排，上面要先回第一頁，不然同一批字會出現兩次
+            candidate.layoutManager.scrollToPosition(0)
             windowManager.attachWindow(FlexboxUnrolledCandidateWindow(di))
         }
         candidateUi.unrollButton.setIcon(R.drawable.ic_baseline_expand_more_24)
