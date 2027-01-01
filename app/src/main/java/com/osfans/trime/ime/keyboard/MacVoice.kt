@@ -399,7 +399,7 @@ object MacVoice {
 
     /** 失敗回 null，程式一定收掉，不留一份模型在記憶體 */
     private fun run(e: Engine, data: ByteArray): String? = try {
-        feed(e.process, data)?.let { if (e.qwen) VoiceText.fromQwen(it) else it }
+        feed(e.process, data)?.let { VoiceFix.fix(if (e.qwen) VoiceText.fromQwen(it) else it) }
     } catch (_: java.io.IOException) {
         null
     } finally {
