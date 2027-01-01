@@ -242,6 +242,7 @@ patch:
   preset_keys/Clip_window: {label: 剪貼簿, send: FUNCTION, command: clipboard_window, option: '0'}
   preset_keys/Draw_board: {label: 畫板, send: FUNCTION, command: draw_board}   # 12-30 使用者：「做一個按鈕，就是畫板…畫畫就會輸出一張圖」
   preset_keys/Voice_input: {label: 語音, send: VOICE_ASSIST}     # 同文內建：切到 Google 語音輸入，講完自動回來
+  preset_keys/Other_ime: {label: "🌐", send: LANGUAGE_SWITCH, functional: false}   # 01-01 使用者：長按中英鍵切到別的輸入法（日文、韓文），角落放橘色小地球
   preset_keys/Handwrite: {label: 手寫, send: LANGUAGE_SWITCH}   # 跳出輸入法選單，選 vivo 輸入法手寫，寫完按地球鍵切回
   # 工具列（12-09 使用者）：左到右＝剪貼簿、常用語、麥克風、繁簡、收起；拿掉筆（跳輸入法選單），X200 左下角就有
   # 同文的 buttons 是「從右往左」排，最左邊的繁簡放 primary_button
@@ -340,7 +341,7 @@ patch:
       - {click: ',', label: '，', label_symbol: ' ', long_click: Half_comma, width: 10, key_back_color: fn_back}   # 12-16 /ui 評審：半形標示改成跟其他鍵一樣的右上角小字（長按出半形）
       - {click: space, label: ' ', label_symbol: ' ', hint: '雙拼', long_click: Voice_input, swipe_left: Left, swipe_right: Right, width: 26}
       - {click: '.', label: '。', label_symbol: ' ', long_click: Half_period, width: 10, key_back_color: fn_back}
-      - {click: To_english, label: '中/英', label_symbol: ' ', key_text_size: 11, width: 12, key_back_color: fn_back}
+      - {click: To_english, label: '中/英', label_symbol: ' ', long_click: Other_ime, key_text_size: 11, width: 12, key_back_color: fn_back}
       - {click: Return, label_symbol: ' ', key_text_size: 24, composing: Return1, width: 15, key_back_color: fn_back}
   # 12-09 使用者：英文模式要看得出來 → 獨立的英文鍵盤：只有字母、沒有小鶴提示，空白鍵寫 English，標點是半形
   "preset_keyboards/english":
@@ -396,7 +397,7 @@ patch:
       - {click: ',', label_symbol: ' ', width: 10, key_back_color: fn_back}
       - {click: En_space, label_symbol: ' ', hint: 'En', key_text_size: 14, long_click: Voice_input, swipe_left: Left, swipe_right: Right, width: 26}
       - {click: '.', label_symbol: ' ', width: 10, key_back_color: fn_back}
-      - {click: To_chinese, label: '中/英', label_symbol: ' ', key_text_size: 11, width: 12, key_back_color: fn_back}
+      - {click: To_chinese, label: '中/英', label_symbol: ' ', long_click: Other_ime, key_text_size: 11, width: 12, key_back_color: fn_back}
       - {click: Return, label_symbol: ' ', key_text_size: 24, width: 15, key_back_color: fn_back}
   # 12-09 使用者：符號頁照 X200 搜狗截圖：1～0、@#$_&-+()/、更多 *"':;!? 退格、中/英 123 , 空白 . ↵
   "preset_keyboards/symbols":

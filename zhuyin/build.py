@@ -45,7 +45,7 @@ keys += [
     f"{{click: '<', label: '，', long_click: Half_comma, label_symbol: ' ', width: 10, {FN}}}",
     "{click: space, label: ' ', label_symbol: ' ', hint: '注音', long_click: Voice_input, swipe_left: Left, swipe_right: Right, width: 26}",
     f"{{click: '>', label: '。', long_click: Half_period, label_symbol: ' ', width: 10, {FN}}}",
-    "{click: To_english, label: '中/英', label_symbol: ' ', key_text_size: 11, width: 12, key_back_color: fn_back}",
+    "{click: To_english, label: '中/英', label_symbol: ' ', long_click: Other_ime, key_text_size: 11, width: 12, key_back_color: fn_back}",
     f"{{click: Return, label_symbol: ' ', key_text_size: 24, width: 15, {FN}}}",
 ]
 kb = "\n".join(presets.values()) + """
