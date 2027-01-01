@@ -152,7 +152,7 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
 
                         KeyEvent.KEYCODE_MENU -> showEnabledSchemaPicker()
 
-                        KeyEvent.KEYCODE_VOICE_ASSIST -> MacVoice.toggle(service, { service.commitText(it) }) { switchToVoiceInputMethod() }
+                        KeyEvent.KEYCODE_VOICE_ASSIST -> MacVoice.toggle(service, { t -> VoiceEdit.inserted(service, service.currentInputConnection, t) { service.commitText(t) } }) { switchToVoiceInputMethod() }
 
                         // 12-11 先送 Mac Breeze，連不上才用系統語音
                         else -> handleDefaultKeyAction(action)

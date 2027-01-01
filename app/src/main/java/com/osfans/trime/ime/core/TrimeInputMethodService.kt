@@ -478,6 +478,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         cursorUpdateIndex += 1
         handleCursorUpdate(newSelStart, newSelEnd, candidatesStart, candidatesEnd, cursorUpdateIndex)
         inputView?.updateSelection(newSelStart, newSelEnd)
+        com.osfans.trime.ime.keyboard.VoiceEdit.changed(this, currentInputConnection, candidatesStart != candidatesEnd)
     }
 
     private fun handleCursorUpdate(
@@ -647,6 +648,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         Timber.d("onFinishInputView: finishingInput=$finishingInput")
         DiagLog.log("finishInputView finishing=$finishingInput")
         com.osfans.trime.ime.keyboard.MacVoice.cancelIfRecording(this)
+        com.osfans.trime.ime.keyboard.VoiceEdit.flush(this)
         decorLocationUpdated = false
         inputView?.dismissCandidateActionMenu()
         candidatesView?.dismissCandidateActionMenu()

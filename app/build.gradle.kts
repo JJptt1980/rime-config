@@ -49,6 +49,8 @@ android {
         // 12-22 App 內更新的清單網址（逗號分隔），一樣放 local.properties；公開的注音鍵盤在下面換成 GitHub
         buildConfigField("String", "UPDATE_URLS", "\"${localProps.getProperty("update.urls", "")}\"")
         buildConfigField("String", "MAC_HOST", "\"$macHost\"")
+        // 01-02 語音打的字被改掉時，記「原本→改成」給自己的電腦學。公開的一律關，只有 debug（自己用的）而且 local.properties 有寫才開
+        buildConfigField("boolean", "VOICE_LEARN", "false")
         buildConfigField("String", "BUILDER", "\"${project.builder}\"")
         buildConfigField("long", "BUILD_TIMESTAMP", project.buildTimestamp)
         buildConfigField("String", "BUILD_COMMIT_HASH", "\"${project.buildCommitHash}\"")
@@ -89,6 +91,7 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
+            buildConfigField("boolean", "VOICE_LEARN", "${rootProject.file("local.properties").let { it.exists() && "voice.learn=true" in it.readLines() }}")
 
             resValue("string", "trime_app_name", "@string/app_name_debug")
         }
@@ -99,6 +102,7 @@ android {
             applicationIdSuffix = ".zhuyin"
             matchingFallbacks += listOf("debug", "release")
             buildConfigField("boolean", "ZHUYIN", "true")
+            buildConfigField("boolean", "VOICE_LEARN", "false")
             buildConfigField("String", "MAC_HOST", "\"\"")
             if (!project.hasProperty("family")) buildConfigField("String", "UPDATE_URLS", "\"https://github.com/JJptt1980/zhuyin-keyboard/releases/latest/download/update.json\"")
             buildConfigField("String", "BUILD_GIT_REPO", "\"https://github.com/JJptt1980/zhuyin-keyboard\"")
