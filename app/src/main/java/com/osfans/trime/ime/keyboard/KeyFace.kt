@@ -5,6 +5,7 @@
 
 package com.osfans.trime.ime.keyboard
 
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -23,6 +24,14 @@ class KeyFace(
     /** 注音、數字頁：大字不排在同一條底線，改成各自以這個高度為中心；null＝用 [letterBaseline] */
     val letterCenterY: Float? = null,
 ) {
+    /** 太寬的小字（iang uang）高度不變、只收窄，才不會拖小其他鍵；1＝不用收 */
+    fun hintSqueeze(g: Glyphs, hint: String, width: Float): Float =
+        ((width - 3 * margin / MARGIN) / (hintWidth(g, hint) * hintSize)).coerceAtMost(1f)
+
+    /** 小字要往旁邊讓幾像素，才不會碰到大字母的尾巴（p 的 ie 往右、q 的 iu 往左） */
+    fun hintShift(g: Glyphs, letter: String, hint: String, letterSize: Float): Float =
+        hintShift(g, letter, hint, letterSize, letterBaseline, hintSize, hintBaseline, HINT_GROWN_GAP * margin / MARGIN)
+
     class Ink(val left: Float, val top: Float, val right: Float, val bottom: Float) {
         val width get() = right - left
         val height get() = bottom - top
@@ -32,6 +41,9 @@ class KeyFace(
         fun ink(text: String): Ink
 
         fun advance(text: String): Float
+
+        /** 只算基準線下面那一截（q p g y j 的尾巴）；沒有就是 null */
+        fun tail(text: String): Ink? = ink(text).takeIf { it.bottom > TAIL_MIN }
 
         /** 一般畫法的基準線在字框中心下方多少（字級 1） */
         val centerToBaseline: Float
@@ -61,6 +73,39 @@ class KeyFace(
         const val HINT_SCALE_X = 0.86f
         private const val HINT_SPACE = 0.5f
         private const val HINT_MAX = 0.6f
+
+        /** 最多收窄到原本的幾成；放大後離大字母至少留幾像素（畫面寬 720 時） */
+        const val HINT_SQUEEZE_MIN = 0.8f
+        private const val HINT_SHIFT_MAX = 4f
+
+        /** 圓的字母會比基準線低一點點，超過這個才算尾巴 */
+        const val TAIL_MIN = 0.05f
+        private const val HINT_GROWN_GAP = 1.5f
+        private const val MARGIN = 2.6f
+
+        /** 大字母照筆畫左右置中，所以尾巴的位置從筆畫中心算起 */
+        private fun hintShift(
+            g: Glyphs,
+            letter: String,
+            hint: String,
+            letterSize: Float,
+            letterBaseline: Float,
+            hintSize: Float,
+            hintBaseline: Float,
+            gap: Float,
+        ): Float {
+            val tail = g.tail(letter) ?: return 0f
+            if (hint.isBlank()) return 0f
+            if (hintBaseline + g.ink(hint).top * hintSize - gap >= letterBaseline + tail.bottom * letterSize) return 0f
+            val ink = g.ink(letter)
+            val middle = (ink.left + ink.right) / 2
+            val half = hintWidth(g, hint) * hintSize / 2
+            return if ((tail.left + tail.right) / 2 < middle) {
+                max(0f, (tail.right - middle) * letterSize + gap + half)
+            } else {
+                min(0f, (tail.left - middle) * letterSize - gap - half)
+            }
+        }
 
         /** 太大的符號（@ % &、括號）縮到這個外框，看起來才會一樣大 */
         private const val SYMBOL_BOX = 0.72f
@@ -122,16 +167,27 @@ class KeyFace(
             val margin = 2.6f * unit
             val gap = 2f * unit
             val hints = cells.map { it.hint }.filter { it.isNotBlank() }
-            val hintSize = cells.filter { it.hint.isNotBlank() }
-                .minOfOrNull { (it.width - 3 * unit) / hintWidth(g, it.hint) }
-                ?.coerceAtMost(HINT_MAX * letterSize) ?: 0f
-            val hintBaseline = height - margin - (hints.maxOfOrNull { g.ink(it).bottom } ?: 0f) * hintSize
+            val widest = cells.filter { it.hint.isNotBlank() }.minOfOrNull { (it.width - 3 * unit) / hintWidth(g, it.hint) } ?: 0f
+            val deepest = hints.maxOfOrNull { g.ink(it).bottom } ?: 0f
+            fun baselineAt(size: Float) = height - margin - deepest * size
             // 大字母只在自己的尾巴（q p g y j）會碰到自己的小字時才往上讓；12-30 使用者「符號放大」，逐顆算才擠得出空間
-            val room = cells.minOf { c ->
-                val hintTop = if (c.hint.isBlank()) height - margin else hintBaseline + g.ink(c.hint).top * hintSize - gap
+            fun room(size: Float, gap: Float) = cells.minOf { c ->
+                val hintTop = if (c.hint.isBlank()) height - margin else baselineAt(size) + g.ink(c.hint).top * size - gap
                 hintTop - g.ink(c.letter).bottom * letterSize
             }
-            val letterBaseline = min(height / 2 + g.centerToBaseline * letterSize + letterOffsetY, room)
+            val plain = widest.coerceAtMost(HINT_MAX * letterSize)
+            val letterBaseline = min(height / 2 + g.centerToBaseline * letterSize + letterOffsetY, room(plain, gap))
+            // 01-01 使用者「下面那一排還可以大？」：大字母和符號一點都不動，小字長到快碰到為止
+            val largest = (widest / HINT_SQUEEZE_MIN).coerceAtMost(HINT_MAX * letterSize)
+            val hintSize = generateSequence(largest) { it - 0.1f * unit }.takeWhile { it > plain }
+                .firstOrNull { size ->
+                    cells.filter { it.hint.isNotBlank() }.all { c ->
+                        val body = if (g.tail(c.letter) == null) g.ink(c.letter).bottom else 0f
+                        baselineAt(size) + g.ink(c.hint).top * size - gap >= letterBaseline + body * letterSize &&
+                            abs(hintShift(g, c.letter, c.hint, letterSize, letterBaseline, size, baselineAt(size), HINT_GROWN_GAP * unit)) <= HINT_SHIFT_MAX * unit
+                    }
+                } ?: plain
+            val hintBaseline = baselineAt(hintSize)
             var ratio = SYMBOL_MAX
             while (ratio >= SYMBOL_MIN) {
                 val size = letterSize * ratio

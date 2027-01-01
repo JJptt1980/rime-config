@@ -54,13 +54,40 @@ class KeyFaceTest :
                 cells(w).forEach { c ->
                     KeyFace.clear(glyphs, c, f, em, 2 * unit) shouldBe true
                     if (c.hint.isNotBlank()) {
-                        KeyFace.hintWidth(glyphs, c.hint) * f.hintSize shouldBeLessThanOrEqual c.width - 3 * (f.margin / 2.6f) + 0.01f
+                        val squeeze = f.hintSqueeze(glyphs, c.hint, c.width)
+                        squeeze shouldBeGreaterThan KeyFace.HINT_SQUEEZE_MIN - 0.001f
+                        KeyFace.hintWidth(glyphs, c.hint) * f.hintSize * squeeze shouldBeLessThanOrEqual c.width - 3 * (f.margin / 2.6f) + 0.01f
                         val hintTop = f.hintBaseline + glyphs.ink(c.hint).top * f.hintSize
                         hintTop shouldBeGreaterThan f.letterBaseline + glyphs.ink(c.letter).bottom * em
                         f.hintBaseline + glyphs.ink(c.hint).bottom * f.hintSize shouldBeLessThanOrEqual h
                     }
                 }
             }
+        }
+
+        test("p 的尾巴在左邊：ie 往右讓開就能放大，不會碰到") {
+            val tailed = object : KeyFace.Glyphs by glyphs {
+                override fun tail(text: String) = if (text == "p") KeyFace.Ink(0.04f, 0.05f, 0.12f, 0.2f) else null
+            }
+            val p = KeyFace.Cell(68f, "p", "&", "ie")
+            val f = KeyFace.fit(tailed, listOf(p, KeyFace.Cell(68f, "l", ")", "iang uang")), 95f, 49f, 0f, 1f).shouldNotBeNull()
+            val shift = f.hintShift(tailed, "p", "ie", 49f)
+            val left = shift - KeyFace.hintWidth(tailed, "ie") * f.hintSize / 2
+            val hintTop = f.hintBaseline + tailed.ink("ie").top * f.hintSize
+            val apart = left >= (0.12f - 0.29f) * 49f + 1.49f || hintTop >= f.letterBaseline + 0.2f * 49f + 1.49f
+            apart shouldBe true
+            shift shouldBeLessThanOrEqual 4f
+        }
+
+        test("小字放大時，大字母、符號的位置和大小都不動") {
+            // 沒有寬的小字當對照：大字母本來該在的地方
+            val wide = KeyFace.Cell(68f, "l", ")", "iang uang")
+            val f = KeyFace.fit(glyphs, listOf(wide), 110f, 49f, 0f, 1f).shouldNotBeNull()
+            val bare = KeyFace.fit(glyphs, listOf(KeyFace.Cell(68f, "l", ")", " ")), 110f, 49f, 0f, 1f).shouldNotBeNull()
+            f.letterBaseline shouldBe bare.letterBaseline
+            f.symbolSize shouldBe bare.symbolSize
+            f.symbolCenterY shouldBe bare.symbolCenterY
+            f.hintSize shouldBeGreaterThan (68f - 3) / KeyFace.hintWidth(glyphs, "iang uang")
         }
 
         test("字母照筆畫置中：左邊空比較多的往左移") {

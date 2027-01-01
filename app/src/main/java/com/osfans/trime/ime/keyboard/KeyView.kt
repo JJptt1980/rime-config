@@ -9,6 +9,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.Rect
@@ -324,6 +325,15 @@ class KeyView(
             return KeyFace.Ink(box.left / 1000f, box.top / 1000f, box.right / 1000f, box.bottom / 1000f)
         }
 
+        override fun tail(text: String): KeyFace.Ink? {
+            val path = Path()
+            paintFor(text).getTextPath(text, 0, text.length, 0f, 0f, path)
+            val below = Path().apply { addRect(-1000f, KeyFace.TAIL_MIN * 1000, 3000f, 1000f, Path.Direction.CW) }
+            if (!path.op(below, Path.Op.INTERSECT) || path.isEmpty) return null
+            val b = RectF().also { path.computeBounds(it, true) }
+            return KeyFace.Ink(b.left / 1000f, b.top / 1000f, b.right / 1000f, b.bottom / 1000f)
+        }
+
         override fun advance(text: String) = paintFor(text).measureText(text) / 1000f
 
         override val centerToBaseline: Float
@@ -366,17 +376,19 @@ class KeyView(
 
     private fun drawFittedHint(canvas: Canvas, hint: String, face: KeyFace) {
         if (keyboardView.hideKeyHint || hint.isBlank()) return
+        val squeeze = face.hintSqueeze(glyphs, hint, faceRect().width())
         symbolPaint.apply {
             color = key.getSymbolColor()
             textSize = face.hintSize
             typeface = theme.fonts.symbol
-            textScaleX = KeyFace.HINT_SCALE_X
+            textScaleX = KeyFace.HINT_SCALE_X * squeeze
             textAlign = Paint.Align.LEFT
         }
-        var x = faceRect().centerX() - KeyFace.hintWidth(glyphs, hint) * face.hintSize / 2
+        val shift = baseLetter?.let { face.hintShift(glyphs, it, hint, faceTextSize) } ?: 0f
+        var x = faceRect().centerX() + shift - KeyFace.hintWidth(glyphs, hint) * face.hintSize * squeeze / 2
         KeyFace.hintParts(hint).forEach {
             canvas.drawText(it, x, paddingTop + face.hintBaseline, symbolPaint)
-            x += symbolPaint.measureText(it) + KeyFace.hintGap(glyphs) * face.hintSize
+            x += symbolPaint.measureText(it) + KeyFace.hintGap(glyphs) * face.hintSize * squeeze
         }
         symbolPaint.textScaleX = 1f
         symbolPaint.textAlign = Paint.Align.CENTER
