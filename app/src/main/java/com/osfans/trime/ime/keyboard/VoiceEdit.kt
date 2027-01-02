@@ -51,8 +51,8 @@ object VoiceEdit {
         }
         val all = read(ic)?.let { it.first + it.second } ?: return
         val part = middle(all, t.before, t.after)
-        if (part == null || part.isEmpty()) {
-            flush(ctx) // 送出後清空、或前後文整個換掉：用最後看到的那份比
+        if (part == null || !sameLine(t.said, part)) {
+            flush(ctx) // 送出後清空、又接著打下一句、或前後文整個換掉：用最後看到的那份比
         } else {
             t.now = part
         }
@@ -106,13 +106,25 @@ object VoiceEdit {
 
     private val token = Regex("[A-Za-z0-9.+]+|\\p{IsHan}")
 
+    /** 還是同一句（一半以上的字還在）。送出後系統不一定通知清空，下一句的字會直接進來 */
+    internal fun sameLine(said: String, now: String): Boolean {
+        val a = token.findAll(said).map { it.value }.toList()
+        val b = token.findAll(now).map { it.value }.toList()
+        return a.size <= 300 && b.size <= 400 && common(a, b)[0][0] * 2 >= a.size
+    }
+
+    private fun common(a: List<String>, b: List<String>): Array<IntArray> {
+        val n = Array(a.size + 1) { IntArray(b.size + 1) }
+        for (i in a.indices.reversed()) for (j in b.indices.reversed()) n[i][j] = if (a[i] == b[j]) n[i + 1][j + 1] + 1 else maxOf(n[i + 1][j], n[i][j + 1])
+        return n
+    }
+
     /** 換掉的那幾個字。規則和 Mac 的點講、電腦的 learn.py 一樣，同一份題目 edit-cases.tsv */
     internal fun diff(said: String, now: String): List<Pair<String, String>> {
         val a = token.findAll(said).map { it.value }.toList()
         val b = token.findAll(now).map { it.value }.toList()
         if (a == b || a.isEmpty() || b.isEmpty() || a.size > 300 || b.size > 400) return emptyList()
-        val n = Array(a.size + 1) { IntArray(b.size + 1) }
-        for (i in a.indices.reversed()) for (j in b.indices.reversed()) n[i][j] = if (a[i] == b[j]) n[i + 1][j + 1] + 1 else maxOf(n[i + 1][j], n[i][j + 1])
+        val n = common(a, b)
         if (n[0][0] * 2 < a.size) return emptyList() // 一半以上不一樣＝重講，不是改字
         val out = mutableListOf<Pair<String, String>>()
         var i = 0

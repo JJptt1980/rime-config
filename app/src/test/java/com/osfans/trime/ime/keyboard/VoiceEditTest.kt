@@ -23,6 +23,12 @@ class VoiceEditTest :
             VoiceEdit.middle("別的對話", "前面", "後面") shouldBe null
         }
 
+        "送出後接著打下一句，不算還在改" {
+            VoiceEdit.sameLine("測試我在去一次好了", "測試我再去一次好了") shouldBe true
+            VoiceEdit.sameLine("測試我在去一次好了", "") shouldBe false
+            VoiceEdit.sameLine("測試我在去一次好了", "加") shouldBe false
+        }
+
         // 跟電腦同一份題目，電腦上沒有就跳過
         val cases = File(System.getProperty("user.home").orEmpty(), "Projects/voice-server/edit-cases.tsv")
         "跟電腦的題目結果一樣".config(enabled = cases.exists()) {
